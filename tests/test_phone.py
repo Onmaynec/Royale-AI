@@ -14,7 +14,7 @@ try:
 except ImportError:
     cv2 = np = None
 
-from royale_ai.phone.adb import AdbClient, AdbError
+from royale_ai.phone.adb import AdbClient, AdbError, parse_focus, find_adb
 
 
 class AdbTests(unittest.TestCase):
@@ -33,6 +33,69 @@ class AdbTests(unittest.TestCase):
         self.assertEqual(run.call_args_list[-1].args[0],
                          ["adb","-s","usb-device","shell","input","tap","30","40"])
         self.assertTrue(all("shell" not in call.kwargs for call in run.call_args_list))
+
+    def test_modern_display_dump_and_package_only_window(self):
+        dump = """WINDOW MANAGER DISPLAY CONTENTS (dumpsys window displays)
+  Display: mDisplayId=0
+    mCurrentFocus=Window{f u0 com.supercell.clashroyale}
+  Display: mDisplayId=5
+    mCurrentFocus=null
+"""
+        with patch("royale_ai.phone.adb.subprocess.run", side_effect=[
+            self.result(b"usb-device"),self.result(b"device"),self.result(dump.encode())
+        ]) as run:
+            adb = AdbClient("adb")
+            info = adb.foreground_info()
+        self.assertEqual(info.package,"com.supercell.clashroyale")
+        self.assertEqual(info.status,"focused")
+        self.assertEqual(info.source,"dumpsys window displays")
+        self.assertEqual(run.call_args.args[0],["adb","-s","usb-device","shell","dumpsys","window","displays"])
+
+    def test_legacy_dump_fallback_only_for_missing_field(self):
+        with patch("royale_ai.phone.adb.subprocess.run", side_effect=[
+            self.result(b"usb-device"),self.result(b"device"),
+            self.result(b"WINDOW MANAGER DISPLAY CONTENTS"),
+            self.result(b"mCurrentFocus=Window{f u0 com.supercell.clashroyale/.Game}")
+        ]) as run:
+            info=AdbClient("adb").foreground_info()
+        self.assertEqual(info.package,"com.supercell.clashroyale")
+        self.assertEqual(info.source,"dumpsys window windows")
+        self.assertEqual(run.call_count,4)
+
+    def test_explicit_null_never_falls_back_to_game_history(self):
+        with patch("royale_ai.phone.adb.subprocess.run", side_effect=[
+            self.result(b"usb-device"),self.result(b"device"),
+            self.result(b"mCurrentFocus=null\nmFocusedApp=ActivityRecord{ com.supercell.clashroyale/.Game}")
+        ]) as run:
+            adb = AdbClient("adb")
+            with self.assertRaises(AdbError):
+                adb.tap(1,1,width=100,height=100)
+        self.assertEqual(run.call_count,3)
+
+    def test_ambiguous_or_foreign_display_not_accepted(self):
+        game = "mCurrentFocus=Window{f u0 com.supercell.clashroyale/.Game}"
+        settings = "mCurrentFocus=Window{f u0 com.android.settings/.Settings}"
+        self.assertEqual(parse_focus(game+"\n"+settings,"test").status,"ambiguous_focus")
+        self.assertEqual(parse_focus("mTopFocusedDisplayId=5\n"+game,"test").status,"non_primary_focus")
+        self.assertIsNone(parse_focus("mCurrentFocus=Window{f u0 NotificationShade}\n"
+                                     "mFocusedApp=ActivityRecord{ com.supercell.clashroyale/.Game}","test").package)
+        self.assertIsNone(parse_focus("WINDOW MANAGER LAST ANR\n"+game,"test").package)
+
+    def test_nested_windows_tools_autodiscovery(self):
+        from unittest.mock import patch
+        import os
+        with tempfile.TemporaryDirectory() as work:
+            folder=Path(work)/"platform-tools-latest-windows"/"platform-tools"
+            folder.mkdir(parents=True)
+            adb=folder/"adb.exe"
+            adb.touch()
+            original=Path.cwd()
+            try:
+                os.chdir(work)
+                with patch.dict(os.environ,{},clear=True):
+                    self.assertEqual(find_adb(),str(adb.resolve()))
+            finally:
+                os.chdir(original)
 
     def test_refuses_wrong_app_and_stale_focused_app(self):
         with patch("royale_ai.phone.adb.subprocess.run", side_effect=[

@@ -7,7 +7,7 @@ from pathlib import Path
 import time
 import uuid
 
-from .adb import AdbClient, find_adb
+from .adb import AdbClient, GAME_PACKAGE, find_adb
 
 DEFAULT_PROFILE = Path("data/phone/profile.json")
 
@@ -291,9 +291,11 @@ def handle(args):
         return 0
     client = _client(args)
     if action=="doctor":
-        package = client.foreground_package()
-        print(json.dumps({"adb":client.executable,"usb_serial":client.serial,"foreground":package,
-                          "game_visible":package=="com.supercell.clashroyale"},ensure_ascii=False,indent=2))
+        focus = client.foreground_info()
+        print(json.dumps({"adb":client.executable,"usb_serial":client.serial,
+                          "usb_connected":True,"foreground":focus.package,
+                          "foreground_status":focus.status,"foreground_source":focus.source,
+                          "game_visible":focus.package==GAME_PACKAGE},ensure_ascii=False,indent=2))
         return 0
     if action=="capture":
         from .profile import write_image

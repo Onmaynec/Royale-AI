@@ -5,6 +5,7 @@ import os
 import re
 import shutil
 import subprocess
+from dataclasses import dataclass
 from pathlib import Path
 
 GAME_PACKAGE = "com.supercell.clashroyale"
@@ -18,6 +19,7 @@ def find_adb(explicit: str | None = None) -> str:
     requested = explicit or os.environ.get("ROYALE_ADB")
     candidates = [requested] if requested else [
         str(Path("platform-tools") / ("adb.exe" if os.name == "nt" else "adb")),
+        str(Path("platform-tools-latest-windows") / "platform-tools" / "adb.exe"),
         shutil.which("adb"),
     ]
     for candidate in candidates:
@@ -30,6 +32,67 @@ def find_adb(explicit: str | None = None) -> str:
                 return path
     raise AdbError("ADB не найден. Установите Android SDK Platform-Tools и добавьте adb в PATH "
                    "или положите platform-tools в корень проекта.")
+
+
+@dataclass(frozen=True)
+class FocusInfo:
+    package: str | None
+    status: str
+    source: str
+
+
+# Only the live mCurrentFocus field represents a focused input window.
+# mFocusedApp and topResumedActivity may refer to a game behind a dialog.
+_DISPLAY = re.compile(r"^\s*Display:\s*mDisplayId\s*=\s*(\d+)\b")
+_TOP_DISPLAY = re.compile(r"^\s*mTopFocusedDisplayId\s*=\s*(-?\d+)\b")
+_FOCUS = re.compile(r"^\s*mCurrentFocus\s*[:=]\s*(.*?)\s*$")
+_WINDOW = re.compile(r"^Window\{[^\s{}]+\s+u\d+\s+([A-Za-z0-9_]+(?:\.[A-Za-z0-9_]+)+)(?:/[A-Za-z0-9_.$]+)?\s*\}$")
+
+
+def parse_focus(text: str, source: str) -> FocusInfo:
+    """Parse live focus, prefer display 0; never infer focus from app history."""
+    primary = []
+    unscoped = []
+    display = None
+    has_displays = False
+    has_primary = False
+    top_displays = set()
+    for line in text.splitlines():
+        # Do not consume a historical ANR/current-focus snapshot.
+        heading = line.strip()
+        if heading.startswith("WINDOW MANAGER LAST ANR"):
+            break
+        top = _TOP_DISPLAY.match(line)
+        if top:
+            top_displays.add(int(top.group(1)))
+        header = _DISPLAY.match(line)
+        if header:
+            display = int(header.group(1))
+            has_displays = True
+            has_primary = has_primary or display == 0
+        match = _FOCUS.match(line)
+        if match:
+            if display == 0:
+                primary.append(match.group(1))
+            elif display is None:
+                unscoped.append(match.group(1))
+    if (top_displays and top_displays != {0}) or (has_displays and not has_primary):
+        return FocusInfo(None, "non_primary_focus", source)
+    values = primary if has_displays else unscoped
+    if not values:
+        # Primary display present but no live focus line: another live
+        # WindowManager view may still expose it.
+        return FocusInfo(None, "missing_focus_field", source)
+    packages = set()
+    for value in values:
+        match = _WINDOW.fullmatch(value)
+        if not match:
+            return FocusInfo(None, "no_focus" if value in ("null", "None", "") else
+                             "unrecognized_focus_format", source)
+        packages.add(match.group(1))
+    if len(packages) != 1:
+        return FocusInfo(None, "ambiguous_focus", source)
+    return FocusInfo(packages.pop(), "focused", source)
 
 
 class AdbClient:
@@ -62,20 +125,28 @@ class AdbClient:
     def command(self, *args: str) -> bytes:
         return self._run(["-s", self.serial, *args])
 
+    def foreground_info(self) -> FocusInfo:
+        # Newer Android versions print focus in the display dump, while the
+        # legacy windows dump may omit mCurrentFocus entirely. Only fall
+        # back if a source lacks the field; explicit null/foreign focus
+        # must block execution, not be overridden by another source.
+        result = FocusInfo(None, "missing_focus_field", "none")
+        for args in (("displays",), ("windows",), ()):
+            source = "dumpsys window" + (" " + args[0] if args else "")
+            text = self.command("shell", "dumpsys", "window", *args).decode(errors="replace")
+            result = parse_focus(text, source)
+            if result.status != "missing_focus_field":
+                return result
+        return result
+
     def foreground_package(self) -> str | None:
-        text = self.command("shell", "dumpsys", "window", "windows").decode(errors="replace")
-        # Require the CURRENT focused window, never a stale mFocusedApp.
-        for line in text.splitlines():
-            if "mCurrentFocus=" in line:
-                match = re.search(r"\b([\w.]+)/[\w.$]+", line)
-                return match.group(1) if match else None
-        return None
+        return self.foreground_info().package
 
     def require_game(self) -> None:
-        package = self.foreground_package()
-        if package != GAME_PACKAGE:
-            raise AdbError(f"Clash Royale не активна (текущее окно: {package or 'не определено'}). "
-                           "Команды заблокированы.")
+        info = self.foreground_info()
+        if info.package != GAME_PACKAGE:
+            raise AdbError(f"Clash Royale не активна (текущее окно: {info.package or 'не определено'}, "
+                           f"статус: {info.status}, источник: {info.source}). Команды заблокированы.")
 
     def screenshot(self):
         import cv2
