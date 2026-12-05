@@ -152,6 +152,23 @@ class GeometryTests(unittest.TestCase):
         self.assertIsNotNone(scan.layout)
         self.assertEqual(scan.level,6)
 
+    def test_quick_chat_buttons_are_not_cards(self):
+        for scale in (1,2,3):
+            f=make_frame(6,scale=scale)
+            layout=detect_layout(f)
+            # Two rows of broad, bright, separated chat buttons.
+            for y in (790,834):
+                for x in (82,188,294):
+                    f[y*scale:(y+28)*scale,x*scale:(x+94)*scale]=(245,245,245)
+            scan=scan_layout(f)
+            self.assertEqual(scan.hand_overlay,"quick_chat")
+            self.assertEqual(scan.level,6)
+            self.assertEqual(scan.slot_visible,(False,)*4)
+            self.assertIsNone(scan.layout)
+        f=make_frame(6)
+        f[790:818,82:376]=(245,245,245)
+        self.assertIsNone(scan_layout(f).hand_overlay)
+
     def test_disconnected_elixir_cells_return_unknown(self):
         f=make_frame()
         rect=detect_layout(f).elixir
@@ -243,6 +260,11 @@ class LiveLoopTests(unittest.TestCase):
             summary=json.loads((out/"summary.json").read_text())
             self.assertEqual(summary["actions_sent"],0)
             self.assertEqual(summary["captured_frames"],5)
+            from royale_ai import __version__
+            from royale_ai.phone.autocal import VISION_REVISION
+            self.assertEqual(summary["software_version"],__version__)
+            self.assertEqual(summary["vision_revision"],VISION_REVISION)
+            self.assertEqual(events[0]["software_version"],__version__)
             self.assertEqual(summary["stop_reason"],"time_limit")
             self.assertEqual(len(list((out/"diagnostics").glob("*.png"))),4)
 

@@ -7,7 +7,8 @@ from pathlib import Path
 import time
 
 from .adb import AdbError
-from .autocal import LayoutScan, crop, scan_layout
+from royale_ai import __version__
+from .autocal import LayoutScan, crop, scan_layout, VISION_REVISION
 
 
 def _write_png(path, frame):
@@ -102,6 +103,7 @@ def run_live(args,client,*,clock=time.monotonic,sleep=time.sleep,write_png=_writ
     last_sample=start
     # Do not keep showing the previous battle when another app is foreground.
     blank=np.zeros((600,300,3),dtype=np.uint8)
+    print(f"Vision engine: Royale AI {__version__} / {VISION_REVISION}",flush=True)
     print(f"LiveVision: профиль не нужен. {'A — разрешить касания после проверки.' if args.execute else 'Только наблюдение, без касаний.'}\n"
           f"Можно открыть бой после запуска. Q / SPACE / Ctrl+C — выход. Отчёт: {out}",flush=True)
     try:
@@ -109,7 +111,8 @@ def run_live(args,client,*,clock=time.monotonic,sleep=time.sleep,write_png=_writ
             def emit(kind,**extra):
                 log.write(json.dumps({"event":kind,"utc":datetime.now(timezone.utc).isoformat(),
                                       "frame":count,**extra},ensure_ascii=False,allow_nan=False)+"\n")
-            emit("start",execution_enabled=args.execute,policy="live-visual-v0.3")
+            emit("start",execution_enabled=args.execute,policy="live-visual-v0.3",
+                 software_version=__version__,vision_revision=VISION_REVISION)
             if cv2 is not None:
                 cv2.namedWindow(window,cv2.WINDOW_AUTOSIZE)
             while clock()-start<args.max_seconds:
@@ -125,7 +128,8 @@ def run_live(args,client,*,clock=time.monotonic,sleep=time.sleep,write_png=_writ
                     error=str(exc)
                     scan=LayoutScan(issues=(error,))
                 status=("ADB WAIT" if error else "WAITING FOR BATTLE" if scan.hud_y is None
-                        else "PARTIAL HUD" if scan.layout is None else "BATTLE HUD")
+                        else "CHAT OPEN" if scan.hand_overlay else
+                        "PARTIAL HUD" if scan.layout is None else "BATTLE HUD")
                 move=None
                 scene=None
                 if armed:
@@ -157,7 +161,7 @@ def run_live(args,client,*,clock=time.monotonic,sleep=time.sleep,write_png=_writ
                 # A detector stuck on one status must still retain actual battle frames.
                 state=("adb" if error else "no_hud" if scan.hud_y is None else
                        "partial" if scan.layout is None else "geometry",
-                       tuple(scan.slot_visible),scan.elixir is not None,scan.deploy is not None,len(scan.anchors))
+                       tuple(scan.slot_visible),scan.elixir is not None,scan.deploy is not None,len(scan.anchors),scan.hand_overlay)
                 new_state=state not in diagnostics and len(diagnostics)<6
                 timed=clock()-last_sample>=25 and timed_samples<6
                 if frame is not None and (new_state or timed):
@@ -214,7 +218,7 @@ def run_live(args,client,*,clock=time.monotonic,sleep=time.sleep,write_png=_writ
     finally:
         if cv2 is not None:
             cv2.destroyAllWindows()
-        summary={"frames":count,"captured_frames":captured,"actions_sent":ctrl.actions if ctrl else 0,
+        summary={"software_version":__version__,"vision_revision":VISION_REVISION,"frames":count,"captured_frames":captured,"actions_sent":ctrl.actions if ctrl else 0,
                  "placements_confirmed":ctrl.confirmed if ctrl else 0,"stop_reason":reason,
                  "pending_unconfirmed":ctrl is not None and ctrl.pending is not None,
                  "execution_locked":locked,"policy":"live-visual-v0.3","last_scene":latest,

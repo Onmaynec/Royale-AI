@@ -8,7 +8,7 @@ import numpy as np
 
 from royale_ai.schema import Card, Observation
 from .profile import Profile
-from .autocal import slot_signature, appearance_score, read_visual_elixir
+from .autocal import slot_signature, appearance_score, read_visual_elixir, quick_chat_open
 
 
 def similarity(a, b) -> float:
@@ -158,7 +158,8 @@ class Vision:
 
     def analyse(self, frame):
         scores = self.anchor_scores(frame)
-        if min(scores) < self.profile.anchor_threshold:
+        if (min(scores) < self.profile.anchor_threshold or
+                (self.profile.automatic and quick_chat_open(frame,self.profile.arena.y+self.profile.arena.h))):
             return Scene(scores,False,(),None,(),None,None)
         slots = tuple(self.slot(frame,i) for i in range(4))
         # The same card cannot normally occupy two hand slots. Reject both

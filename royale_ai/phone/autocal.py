@@ -11,6 +11,8 @@ from dataclasses import dataclass
 
 import numpy as np
 
+VISION_REVISION = "hud-v4-training-overlay"
+
 
 class LayoutError(ValueError):
     pass
@@ -106,11 +108,12 @@ class LayoutScan:
     fractions: tuple = ()
     issues: tuple = ()
     hud_y: int | None = None
+    hand_overlay: str | None = None
 
     @property
     def layout(self):
         # Card appearance is NOT a geometric calibration requirement.
-        if (self.arena is None or self.deploy is None or self.elixir is None
+        if (self.hand_overlay is not None or self.arena is None or self.deploy is None or self.elixir is None
                 or len(self.slots)!=4 or len(self.anchors)!=2):
             return None
         return Layout(self.arena,self.deploy,self.slots,self.elixir,self.anchors)
@@ -122,7 +125,7 @@ class LayoutScan:
                 "slots":[{"slot":i+1,"rect":rect,"visible":visible,
                           "card":None,"cost":None,"identity":"visual_only" if visible else "unknown"}
                          for i,(rect,visible) in enumerate(zip(self.slots,self.slot_visible))],
-                "issues":self.issues}
+                "issues":self.issues,"hand_overlay":self.hand_overlay}
 
 
 def slot_signature(image):
@@ -133,6 +136,22 @@ def slot_signature(image):
     if blue.mean()>.94:
         return None
     return appearance_signature(image)
+
+
+def quick_chat_open(frame,hud_y):
+    """Recognize the two broad rows of white chat buttons, not card artwork."""
+    h,w=frame.shape[:2]
+    region=frame[round(hud_y+.035*w):min(h,round(hud_y+.26*w)),
+                 round(.19*w):round(.96*w)]
+    if not region.size:
+        return False
+    pixels=region.astype(np.int16)
+    white=(pixels.min(axis=2)>215)&(pixels.max(axis=2)-pixels.min(axis=2)<30)
+    rows=white.mean(axis=1)
+    bands=[(a,z) for a,z in _runs(rows>=.65)
+           if .025*w<=z-a<=.09*w]
+    return any(.008*w<=b-a_end<=.09*w
+               for (_,a_end),(b,_) in zip(bands,bands[1:]))
 
 
 def scan_layout(frame) -> LayoutScan:
@@ -204,7 +223,11 @@ def scan_layout(frame) -> LayoutScan:
     duplicate={i for i in range(4) for j in range(4)
                if i!=j and appearance_score(signatures[i],signatures[j])>.94}
     visible=tuple(sig is not None and i not in duplicate for i,sig in enumerate(signatures))
-    if not all(visible):
+    hand_overlay="quick_chat" if quick_chat_open(frame,hud_y) else None
+    if hand_overlay:
+        visible=(False,)*4
+        issues.append("Открыто меню эмоций/сообщений; карты закрыты.")
+    elif not all(visible):
         issues.append("Не видны карты: "+", ".join(str(i+1) for i,v in enumerate(visible) if not v))
     elixir=None
     level=None
@@ -234,7 +257,7 @@ def scan_layout(frame) -> LayoutScan:
             pass
     if deploy is None:
         issues.append("Река или территория для размещения пока не подтверждены.")
-    return LayoutScan(arena,deploy,slots,elixir,anchors,visible,level,tuple(fractions),tuple(issues),hud_y)
+    return LayoutScan(arena,deploy,slots,elixir,anchors,visible,level,tuple(fractions),tuple(issues),hud_y,hand_overlay)
 
 
 def detect_layout(frame) -> Layout:

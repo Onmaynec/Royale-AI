@@ -19,6 +19,9 @@ def register(sub):
     phone.add_argument("--serial", help="Ожидаемый serial единственного USB-устройства")
     commands = phone.add_subparsers(dest="phone_command", required=True)
     commands.add_parser("doctor", help="Проверить ADB и активное приложение")
+    commands.add_parser("version", help="Фактически загруженная версия и пути модулей (без ADB)")
+    replay = commands.add_parser("replay", help="Проверить сохранённые снимки/ZIP без телефона")
+    replay.add_argument("source", type=Path, nargs="?", default=Path("reports/phone"))
     cap = commands.add_parser("capture", help="Сохранить PNG текущего игрового экрана")
     cap.add_argument("--output", type=Path)
     cal = commands.add_parser("calibrate", help="Автоматически определить интерфейс боя")
@@ -293,6 +296,16 @@ def run_loop(args, client):
 
 def handle(args):
     action = args.phone_command
+    if action=="version":
+        from royale_ai import __version__
+        from . import autocal, live
+        print(json.dumps({"software_version":__version__,"vision_revision":autocal.VISION_REVISION,
+                          "autocal_source":str(Path(autocal.__file__).resolve()),
+                          "live_source":str(Path(live.__file__).resolve())},ensure_ascii=False,indent=2))
+        return 0
+    if action=="replay":
+        from .replay import replay_cli
+        return replay_cli(args.source)
     if action=="sample" and args.image:
         from .profile import Profile, read_image
         sample_cards(Profile.load(args.profile,require_cards=False),read_image(args.image))

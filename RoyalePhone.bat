@@ -10,7 +10,7 @@ if not exist ".venv\Scripts\python.exe" (
 :menu
 cls
 echo ========================================================
-echo             ROYALE AI v0.5.5 - ANDROID USB
+echo             ROYALE AI v0.5.6 - ANDROID USB
 echo ========================================================
 echo 1. Check USB and foreground game
 echo 2. Optional: save automatic geometry profile
@@ -19,9 +19,13 @@ echo 4. Capture screenshot
 echo 5. LIVE observe vision (NO PROFILE, NO TOUCHES)
 echo 6. LIVE test with touches (A to arm; Q to stop)
 echo 7. Legacy manual calibration (optional)
+echo 8. OFFLINE replay saved reports (NO USB, NO TOUCHES)
+echo 9. Show loaded version and file paths
 echo 0. Exit
-choice /c 12345670 /n /m "Choose: "
-if errorlevel 8 exit /b 0
+choice /c 1234567890 /n /m "Choose: "
+if errorlevel 10 exit /b 0
+if errorlevel 9 goto version
+if errorlevel 8 goto replay
 if errorlevel 7 goto manual
 if errorlevel 6 goto execute
 if errorlevel 5 goto observe
@@ -30,6 +34,12 @@ if errorlevel 3 goto sample
 if errorlevel 2 goto calibrate
 if errorlevel 1 goto doctor
 goto menu
+:version
+".venv\Scripts\python.exe" -u main.py phone version
+goto done
+:replay
+".venv\Scripts\python.exe" -u main.py phone replay
+goto done
 :doctor
 ".venv\Scripts\python.exe" -u main.py phone doctor
 goto done
