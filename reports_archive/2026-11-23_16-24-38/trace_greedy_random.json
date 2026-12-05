@@ -1,0 +1,162 @@
+{
+  "schema": 1,
+  "created_utc": "2026-11-23T11:05:22.913135+00:00",
+  "candidate_a": "D:\\Worck\\Мои проекты GitHub\\Royale-AI-v0.2.0\\royale-ai-v0.2.0\\archive_models\\universal_v020\\000000067032",
+  "reference_b": "random",
+  "seed_start": 47101,
+  "greedy": true,
+  "factory_config": "D:\\Worck\\Мои проекты GitHub\\Royale-AI-v0.2.0\\royale-ai-v0.2.0\\runs\\universal_v020\\environment_factory_config.json",
+  "opponent_kind": "scripted",
+  "evaluation": {
+    "pairs": 2,
+    "games": 4,
+    "a_wins": 0,
+    "draws": 0,
+    "a_losses": 4,
+    "a_score": 0.0,
+    "a_score_ci95_bootstrap_pairs": [
+      0.0,
+      0.0
+    ],
+    "a_demonstrably_better": false,
+    "notes": [
+      "Score counts draws as half a point.",
+      "Bootstrap resamples pairs; interval is approximate and simulator-only.",
+      "Same seed is used for both seat assignments; seat swap may change deck assignment."
+    ],
+    "diagnostics": {
+      "zero_zero_crown_games": 0,
+      "tied_crowns_but_winner_decided": 0,
+      "games_without_engine_winner": 0,
+      "warnings": [
+        "Candidate never issued a card-placement action during tracked battles; investigate greedy NOOP collapse."
+      ],
+      "action_traces_available": 4,
+      "action_totals": {
+        "a": {
+          "calls": 1112,
+          "noop": 1112,
+          "non_noop": 0,
+          "unclassified": 0,
+          "noop_ratio_of_classified": 1.0
+        },
+        "b": {
+          "calls": 0,
+          "noop": 0,
+          "non_noop": 0,
+          "unclassified": 0,
+          "noop_ratio_of_classified": null
+        }
+      }
+    },
+    "games_detail": [
+      {
+        "seed": 47101,
+        "a_blue_crowns": [
+          0,
+          3
+        ],
+        "a_red_crowns": [
+          3,
+          0
+        ],
+        "a_blue_winner": 1,
+        "a_red_winner": 0,
+        "a_scores": [
+          0.0,
+          0.0
+        ],
+        "action_traces": [
+          {
+            "blue": {
+              "calls": 153,
+              "noop": 153,
+              "non_noop": 0,
+              "unclassified": 0,
+              "noop_ratio_of_classified": 1.0,
+              "top_action_ids": [
+                [
+                  0,
+                  153
+                ]
+              ],
+              "unclassified_types": {}
+            },
+            "red": null
+          },
+          {
+            "blue": null,
+            "red": {
+              "calls": 272,
+              "noop": 272,
+              "non_noop": 0,
+              "unclassified": 0,
+              "noop_ratio_of_classified": 1.0,
+              "top_action_ids": [
+                [
+                  0,
+                  272
+                ]
+              ],
+              "unclassified_types": {}
+            }
+          }
+        ]
+      },
+      {
+        "seed": 47102,
+        "a_blue_crowns": [
+          0,
+          1
+        ],
+        "a_red_crowns": [
+          3,
+          0
+        ],
+        "a_blue_winner": 1,
+        "a_red_winner": 0,
+        "a_scores": [
+          0.0,
+          0.0
+        ],
+        "action_traces": [
+          {
+            "blue": {
+              "calls": 360,
+              "noop": 360,
+              "non_noop": 0,
+              "unclassified": 0,
+              "noop_ratio_of_classified": 1.0,
+              "top_action_ids": [
+                [
+                  0,
+                  360
+                ]
+              ],
+              "unclassified_types": {}
+            },
+            "red": null
+          },
+          {
+            "blue": null,
+            "red": {
+              "calls": 327,
+              "noop": 327,
+              "non_noop": 0,
+              "unclassified": 0,
+              "noop_ratio_of_classified": 1.0,
+              "top_action_ids": [
+                [
+                  0,
+                  327
+                ]
+              ],
+              "unclassified_types": {}
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "claim": "Only a paired evaluation in the offline simulator; not a real-match win rate."
+}

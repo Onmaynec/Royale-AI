@@ -1,0 +1,116 @@
+{
+  "run": "D:\\Worck\\Мои проекты GitHub\\Royale-AI-v0.2.0\\royale-ai-v0.2.0\\runs\\universal_v020",
+  "window": 10,
+  "total_updates": 61,
+  "statistics": {
+    "ppo/kl": {
+      "last": 2.4446938695632525e-08,
+      "mean_recent": 6.966658716578422e-08,
+      "samples": 10
+    },
+    "ppo/clip_fraction": {
+      "last": 0.0,
+      "mean_recent": 0.0,
+      "samples": 10
+    },
+    "ppo/entropy_normalised": {
+      "last": 0.9999927282333374,
+      "mean_recent": 0.999991911649704,
+      "samples": 10
+    },
+    "ppo/grad_norm_actor": {
+      "last": 3.324026584625244,
+      "mean_recent": 6.256411814689637,
+      "samples": 10
+    },
+    "ppo/update_magnitude_actor": {
+      "last": 0.08473967760801315,
+      "mean_recent": 0.07663331627845764,
+      "samples": 10
+    },
+    "ppo/advantage_std_choice_pre_norm": {
+      "last": 0.45839759707450867,
+      "mean_recent": 0.5689927875995636,
+      "samples": 10
+    },
+    "ppo/actor_rows": {
+      "last": 8208.0,
+      "mean_recent": 8208.0,
+      "samples": 10
+    },
+    "ppo/n_optimizer_steps": {
+      "last": 4.0,
+      "mean_recent": 4.0,
+      "samples": 10
+    },
+    "policy/forced_noop_frac": {
+      "last": 0.9147173489278753,
+      "mean_recent": 0.911598440545809,
+      "samples": 10
+    },
+    "policy/rollout_choice_frac": {
+      "last": 0.08528265107212475,
+      "mean_recent": 0.08840155945419102,
+      "samples": 10
+    },
+    "policy/legal_actions_mean": {
+      "last": 42.32699805068226,
+      "mean_recent": 41.56135477582846,
+      "samples": 10
+    },
+    "policy/cards_per_match": {
+      "last": 30.666666666666668,
+      "mean_recent": 28.559166666666666,
+      "samples": 10
+    },
+    "throughput/rollout_capacity_ratio": {
+      "last": 0.367754069693575,
+      "mean_recent": 0.3793630819435752,
+      "samples": 10
+    },
+    "throughput/discarded_rows_frac": {
+      "last": 0.25,
+      "mean_recent": 0.25,
+      "samples": 10
+    }
+  },
+  "findings": [
+    {
+      "code": "tiny_kl",
+      "severity": "warning",
+      "evidence": "Last PPO KL below 1e-5",
+      "action": "Check actor gradients, update magnitude, actor-choice rows and epoch KL. A small KL alone does not prove the optimizer is broken."
+    },
+    {
+      "code": "mask_dominates",
+      "severity": "information",
+      "evidence": "Most decisions have only the forced waiting action",
+      "action": "Separate forced waiting from voluntary waiting; verify 500 ms timing and legal action masks with test scenarios, not by disabling the masks."
+    },
+    {
+      "code": "high_entropy",
+      "severity": "warning",
+      "evidence": "Choice entropy remains near maximum",
+      "action": "Evaluate greedy and stochastic policies separately. Run a one-variable PPO ablation, not arbitrary reward hacks."
+    },
+    {
+      "code": "rollout_capacity",
+      "severity": "warning",
+      "evidence": "Rollout generation is slower than preferred update capacity",
+      "action": "Profile collection and worker counts before increasing environments."
+    },
+    {
+      "code": "discarded_rows",
+      "severity": "warning",
+      "evidence": "Experience collection discards a nontrivial fraction of rows",
+      "action": "Inspect buffer/learner batch accounting and PPO forced-rows semantics."
+    }
+  ],
+  "ladder": {
+    "env_steps": 83448,
+    "candidate_every_env_steps": 1000000,
+    "next_candidate_in_env_steps": 916552,
+    "note": "No historical league opponents are expected before the first candidate gate"
+  },
+  "recommendation": "Archive checkpoints and run paired evaluations before any experimental PPO changes. No upstream optimizer defect has been proven by these metrics."
+}

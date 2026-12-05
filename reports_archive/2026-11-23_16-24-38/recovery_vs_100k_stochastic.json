@@ -1,0 +1,4288 @@
+{
+  "schema": 1,
+  "created_utc": "2026-11-23T11:21:18.536752+00:00",
+  "candidate_a": "D:\\Worck\\Мои проекты GitHub\\Royale-AI-v0.2.0\\royale-ai-v0.2.0\\runs\\universal_v020\\checkpoints\\000000083448",
+  "reference_b": "D:\\Worck\\Мои проекты GitHub\\Royale-AI-v0.2.0\\royale-ai-v0.2.0\\archive_models\\universal_v020\\000000067032",
+  "seed_start": 48001,
+  "greedy": false,
+  "factory_config": "D:\\Worck\\Мои проекты GitHub\\Royale-AI-v0.2.0\\royale-ai-v0.2.0\\runs\\universal_v020\\environment_factory_config.json",
+  "opponent_kind": "checkpoint",
+  "evaluation": {
+    "pairs": 20,
+    "games": 40,
+    "a_wins": 21,
+    "draws": 0,
+    "a_losses": 19,
+    "a_score": 0.525,
+    "a_score_ci95_bootstrap_pairs": [
+      0.5,
+      0.575
+    ],
+    "a_demonstrably_better": false,
+    "notes": [
+      "Score counts draws as half a point.",
+      "Bootstrap resamples pairs; interval is approximate and simulator-only.",
+      "Same seed is used for both seat assignments; seat swap may change deck assignment."
+    ],
+    "diagnostics": {
+      "zero_zero_crown_games": 0,
+      "tied_crowns_but_winner_decided": 0,
+      "games_without_engine_winner": 0,
+      "warnings": [],
+      "action_traces_available": 80,
+      "action_totals": {
+        "a": {
+          "calls": 13586,
+          "noop": 12393,
+          "non_noop": 1193,
+          "unclassified": 0,
+          "noop_ratio_of_classified": 0.912189
+        },
+        "b": {
+          "calls": 13586,
+          "noop": 12410,
+          "non_noop": 1176,
+          "unclassified": 0,
+          "noop_ratio_of_classified": 0.91344
+        }
+      },
+      "action_mask_totals": {
+        "a": {
+          "mask_samples": 13586,
+          "forced_noop_observed": 12390,
+          "voluntary_noop_when_card_legal": 3,
+          "play_when_card_legal": 1193
+        },
+        "b": {
+          "mask_samples": 13586,
+          "forced_noop_observed": 12405,
+          "voluntary_noop_when_card_legal": 5,
+          "play_when_card_legal": 1176
+        }
+      }
+    },
+    "games_detail": [
+      {
+        "seed": 48001,
+        "a_blue_crowns": [
+          0,
+          1
+        ],
+        "a_red_crowns": [
+          0,
+          1
+        ],
+        "a_blue_winner": 1,
+        "a_red_winner": 1,
+        "a_scores": [
+          0.0,
+          1.0
+        ],
+        "action_traces": [
+          {
+            "blue": {
+              "calls": 360,
+              "noop": 319,
+              "non_noop": 41,
+              "unclassified": 0,
+              "noop_ratio_of_classified": 0.886111,
+              "top_action_ids": [
+                [
+                  0,
+                  319
+                ],
+                [
+                  1350,
+                  2
+                ],
+                [
+                  1911,
+                  2
+                ],
+                [
+                  598,
+                  1
+                ],
+                [
+                  610,
+                  1
+                ],
+                [
+                  699,
+                  1
+                ],
+                [
+                  703,
+                  1
+                ],
+                [
+                  729,
+                  1
+                ]
+              ],
+              "unclassified_types": {},
+              "mask_samples": 360,
+              "forced_noop_observed": 319,
+              "voluntary_noop_when_card_legal": 0,
+              "play_when_card_legal": 41,
+              "mean_legal_actions_when_observed": 55.55
+            },
+            "red": {
+              "calls": 360,
+              "noop": 328,
+              "non_noop": 32,
+              "unclassified": 0,
+              "noop_ratio_of_classified": 0.911111,
+              "top_action_ids": [
+                [
+                  0,
+                  328
+                ],
+                [
+                  1174,
+                  2
+                ],
+                [
+                  1293,
+                  2
+                ],
+                [
+                  720,
+                  1
+                ],
+                [
+                  777,
+                  1
+                ],
+                [
+                  1164,
+                  1
+                ],
+                [
+                  1180,
+                  1
+                ],
+                [
+                  1206,
+                  1
+                ]
+              ],
+              "unclassified_types": {},
+              "mask_samples": 360,
+              "forced_noop_observed": 328,
+              "voluntary_noop_when_card_legal": 0,
+              "play_when_card_legal": 32,
+              "mean_legal_actions_when_observed": 38.397
+            }
+          },
+          {
+            "blue": {
+              "calls": 360,
+              "noop": 320,
+              "non_noop": 40,
+              "unclassified": 0,
+              "noop_ratio_of_classified": 0.888889,
+              "top_action_ids": [
+                [
+                  0,
+                  320
+                ],
+                [
+                  222,
+                  2
+                ],
+                [
+                  71,
+                  1
+                ],
+                [
+                  109,
+                  1
+                ],
+                [
+                  125,
+                  1
+                ],
+                [
+                  131,
+                  1
+                ],
+                [
+                  161,
+                  1
+                ],
+                [
+                  221,
+                  1
+                ]
+              ],
+              "unclassified_types": {},
+              "mask_samples": 360,
+              "forced_noop_observed": 320,
+              "voluntary_noop_when_card_legal": 0,
+              "play_when_card_legal": 40,
+              "mean_legal_actions_when_observed": 53.225
+            },
+            "red": {
+              "calls": 360,
+              "noop": 328,
+              "non_noop": 32,
+              "unclassified": 0,
+              "noop_ratio_of_classified": 0.911111,
+              "top_action_ids": [
+                [
+                  0,
+                  328
+                ],
+                [
+                  840,
+                  2
+                ],
+                [
+                  161,
+                  1
+                ],
+                [
+                  588,
+                  1
+                ],
+                [
+                  614,
+                  1
+                ],
+                [
+                  615,
+                  1
+                ],
+                [
+                  619,
+                  1
+                ],
+                [
+                  632,
+                  1
+                ]
+              ],
+              "unclassified_types": {},
+              "mask_samples": 360,
+              "forced_noop_observed": 328,
+              "voluntary_noop_when_card_legal": 0,
+              "play_when_card_legal": 32,
+              "mean_legal_actions_when_observed": 36.719
+            }
+          }
+        ]
+      },
+      {
+        "seed": 48002,
+        "a_blue_crowns": [
+          0,
+          2
+        ],
+        "a_red_crowns": [
+          0,
+          3
+        ],
+        "a_blue_winner": 1,
+        "a_red_winner": 1,
+        "a_scores": [
+          0.0,
+          1.0
+        ],
+        "action_traces": [
+          {
+            "blue": {
+              "calls": 360,
+              "noop": 322,
+              "non_noop": 38,
+              "unclassified": 0,
+              "noop_ratio_of_classified": 0.894444,
+              "top_action_ids": [
+                [
+                  0,
+                  322
+                ],
+                [
+                  255,
+                  1
+                ],
+                [
+                  517,
+                  1
+                ],
+                [
+                  583,
+                  1
+                ],
+                [
+                  597,
+                  1
+                ],
+                [
+                  598,
+                  1
+                ],
+                [
+                  614,
+                  1
+                ],
+                [
+                  617,
+                  1
+                ]
+              ],
+              "unclassified_types": {},
+              "mask_samples": 360,
+              "forced_noop_observed": 322,
+              "voluntary_noop_when_card_legal": 0,
+              "play_when_card_legal": 38,
+              "mean_legal_actions_when_observed": 38.15
+            },
+            "red": {
+              "calls": 360,
+              "noop": 326,
+              "non_noop": 34,
+              "unclassified": 0,
+              "noop_ratio_of_classified": 0.905556,
+              "top_action_ids": [
+                [
+                  0,
+                  326
+                ],
+                [
+                  32,
+                  1
+                ],
+                [
+                  48,
+                  1
+                ],
+                [
+                  55,
+                  1
+                ],
+                [
+                  67,
+                  1
+                ],
+                [
+                  90,
+                  1
+                ],
+                [
+                  116,
+                  1
+                ],
+                [
+                  119,
+                  1
+                ]
+              ],
+              "unclassified_types": {},
+              "mask_samples": 360,
+              "forced_noop_observed": 326,
+              "voluntary_noop_when_card_legal": 0,
+              "play_when_card_legal": 34,
+              "mean_legal_actions_when_observed": 34.919
+            }
+          },
+          {
+            "blue": {
+              "calls": 353,
+              "noop": 316,
+              "non_noop": 37,
+              "unclassified": 0,
+              "noop_ratio_of_classified": 0.895184,
+              "top_action_ids": [
+                [
+                  0,
+                  316
+                ],
+                [
+                  331,
+                  1
+                ],
+                [
+                  577,
+                  1
+                ],
+                [
+                  600,
+                  1
+                ],
+                [
+                  609,
+                  1
+                ],
+                [
+                  613,
+                  1
+                ],
+                [
+                  621,
+                  1
+                ],
+                [
+                  646,
+                  1
+                ]
+              ],
+              "unclassified_types": {},
+              "mask_samples": 353,
+              "forced_noop_observed": 316,
+              "voluntary_noop_when_card_legal": 0,
+              "play_when_card_legal": 37,
+              "mean_legal_actions_when_observed": 39.159
+            },
+            "red": {
+              "calls": 353,
+              "noop": 319,
+              "non_noop": 34,
+              "unclassified": 0,
+              "noop_ratio_of_classified": 0.903683,
+              "top_action_ids": [
+                [
+                  0,
+                  319
+                ],
+                [
+                  1804,
+                  2
+                ],
+                [
+                  1857,
+                  2
+                ],
+                [
+                  175,
+                  1
+                ],
+                [
+                  503,
+                  1
+                ],
+                [
+                  1736,
+                  1
+                ],
+                [
+                  1761,
+                  1
+                ],
+                [
+                  1779,
+                  1
+                ]
+              ],
+              "unclassified_types": {},
+              "mask_samples": 353,
+              "forced_noop_observed": 319,
+              "voluntary_noop_when_card_legal": 0,
+              "play_when_card_legal": 34,
+              "mean_legal_actions_when_observed": 35.816
+            }
+          }
+        ]
+      },
+      {
+        "seed": 48003,
+        "a_blue_crowns": [
+          1,
+          0
+        ],
+        "a_red_crowns": [
+          1,
+          0
+        ],
+        "a_blue_winner": 0,
+        "a_red_winner": 0,
+        "a_scores": [
+          1.0,
+          0.0
+        ],
+        "action_traces": [
+          {
+            "blue": {
+              "calls": 360,
+              "noop": 328,
+              "non_noop": 32,
+              "unclassified": 0,
+              "noop_ratio_of_classified": 0.911111,
+              "top_action_ids": [
+                [
+                  0,
+                  328
+                ],
+                [
+                  184,
+                  2
+                ],
+                [
+                  214,
+                  2
+                ],
+                [
+                  231,
+                  2
+                ],
+                [
+                  10,
+                  1
+                ],
+                [
+                  37,
+                  1
+                ],
+                [
+                  48,
+                  1
+                ],
+                [
+                  81,
+                  1
+                ]
+              ],
+              "unclassified_types": {},
+              "mask_samples": 360,
+              "forced_noop_observed": 328,
+              "voluntary_noop_when_card_legal": 0,
+              "play_when_card_legal": 32,
+              "mean_legal_actions_when_observed": 36.672
+            },
+            "red": {
+              "calls": 360,
+              "noop": 328,
+              "non_noop": 32,
+              "unclassified": 0,
+              "noop_ratio_of_classified": 0.911111,
+              "top_action_ids": [
+                [
+                  0,
+                  328
+                ],
+                [
+                  1333,
+                  2
+                ],
+                [
+                  85,
+                  1
+                ],
+                [
+                  583,
+                  1
+                ],
+                [
+                  1164,
+                  1
+                ],
+                [
+                  1191,
+                  1
+                ],
+                [
+                  1194,
+                  1
+                ],
+                [
+                  1203,
+                  1
+                ]
+              ],
+              "unclassified_types": {},
+              "mask_samples": 360,
+              "forced_noop_observed": 328,
+              "voluntary_noop_when_card_legal": 0,
+              "play_when_card_legal": 32,
+              "mean_legal_actions_when_observed": 34.0
+            }
+          },
+          {
+            "blue": {
+              "calls": 360,
+              "noop": 328,
+              "non_noop": 32,
+              "unclassified": 0,
+              "noop_ratio_of_classified": 0.911111,
+              "top_action_ids": [
+                [
+                  0,
+                  328
+                ],
+                [
+                  39,
+                  1
+                ],
+                [
+                  209,
+                  1
+                ],
+                [
+                  251,
+                  1
+                ],
+                [
+                  265,
+                  1
+                ],
+                [
+                  283,
+                  1
+                ],
+                [
+                  583,
+                  1
+                ],
+                [
+                  597,
+                  1
+                ]
+              ],
+              "unclassified_types": {},
+              "mask_samples": 360,
+              "forced_noop_observed": 328,
+              "voluntary_noop_when_card_legal": 0,
+              "play_when_card_legal": 32,
+              "mean_legal_actions_when_observed": 38.128
+            },
+            "red": {
+              "calls": 360,
+              "noop": 328,
+              "non_noop": 32,
+              "unclassified": 0,
+              "noop_ratio_of_classified": 0.911111,
+              "top_action_ids": [
+                [
+                  0,
+                  328
+                ],
+                [
+                  1748,
+                  2
+                ],
+                [
+                  35,
+                  1
+                ],
+                [
+                  890,
+                  1
+                ],
+                [
+                  1208,
+                  1
+                ],
+                [
+                  1732,
+                  1
+                ],
+                [
+                  1737,
+                  1
+                ],
+                [
+                  1749,
+                  1
+                ]
+              ],
+              "unclassified_types": {},
+              "mask_samples": 360,
+              "forced_noop_observed": 328,
+              "voluntary_noop_when_card_legal": 0,
+              "play_when_card_legal": 32,
+              "mean_legal_actions_when_observed": 34.894
+            }
+          }
+        ]
+      },
+      {
+        "seed": 48004,
+        "a_blue_crowns": [
+          2,
+          0
+        ],
+        "a_red_crowns": [
+          0,
+          1
+        ],
+        "a_blue_winner": 0,
+        "a_red_winner": 1,
+        "a_scores": [
+          1.0,
+          1.0
+        ],
+        "action_traces": [
+          {
+            "blue": {
+              "calls": 360,
+              "noop": 328,
+              "non_noop": 32,
+              "unclassified": 0,
+              "noop_ratio_of_classified": 0.911111,
+              "top_action_ids": [
+                [
+                  0,
+                  328
+                ],
+                [
+                  205,
+                  1
+                ],
+                [
+                  593,
+                  1
+                ],
+                [
+                  599,
+                  1
+                ],
+                [
+                  613,
+                  1
+                ],
+                [
+                  628,
+                  1
+                ],
+                [
+                  649,
+                  1
+                ],
+                [
+                  668,
+                  1
+                ]
+              ],
+              "unclassified_types": {},
+              "mask_samples": 360,
+              "forced_noop_observed": 328,
+              "voluntary_noop_when_card_legal": 0,
+              "play_when_card_legal": 32,
+              "mean_legal_actions_when_observed": 37.186
+            },
+            "red": {
+              "calls": 360,
+              "noop": 328,
+              "non_noop": 32,
+              "unclassified": 0,
+              "noop_ratio_of_classified": 0.911111,
+              "top_action_ids": [
+                [
+                  0,
+                  328
+                ],
+                [
+                  20,
+                  1
+                ],
+                [
+                  49,
+                  1
+                ],
+                [
+                  59,
+                  1
+                ],
+                [
+                  61,
+                  1
+                ],
+                [
+                  70,
+                  1
+                ],
+                [
+                  109,
+                  1
+                ],
+                [
+                  110,
+                  1
+                ]
+              ],
+              "unclassified_types": {},
+              "mask_samples": 360,
+              "forced_noop_observed": 328,
+              "voluntary_noop_when_card_legal": 0,
+              "play_when_card_legal": 32,
+              "mean_legal_actions_when_observed": 33.086
+            }
+          },
+          {
+            "blue": {
+              "calls": 360,
+              "noop": 328,
+              "non_noop": 32,
+              "unclassified": 0,
+              "noop_ratio_of_classified": 0.911111,
+              "top_action_ids": [
+                [
+                  0,
+                  328
+                ],
+                [
+                  801,
+                  3
+                ],
+                [
+                  1049,
+                  2
+                ],
+                [
+                  195,
+                  1
+                ],
+                [
+                  208,
+                  1
+                ],
+                [
+                  601,
+                  1
+                ],
+                [
+                  629,
+                  1
+                ],
+                [
+                  635,
+                  1
+                ]
+              ],
+              "unclassified_types": {},
+              "mask_samples": 360,
+              "forced_noop_observed": 328,
+              "voluntary_noop_when_card_legal": 0,
+              "play_when_card_legal": 32,
+              "mean_legal_actions_when_observed": 35.847
+            },
+            "red": {
+              "calls": 360,
+              "noop": 328,
+              "non_noop": 32,
+              "unclassified": 0,
+              "noop_ratio_of_classified": 0.911111,
+              "top_action_ids": [
+                [
+                  0,
+                  328
+                ],
+                [
+                  685,
+                  3
+                ],
+                [
+                  113,
+                  1
+                ],
+                [
+                  609,
+                  1
+                ],
+                [
+                  610,
+                  1
+                ],
+                [
+                  664,
+                  1
+                ],
+                [
+                  674,
+                  1
+                ],
+                [
+                  679,
+                  1
+                ]
+              ],
+              "unclassified_types": {},
+              "mask_samples": 360,
+              "forced_noop_observed": 327,
+              "voluntary_noop_when_card_legal": 1,
+              "play_when_card_legal": 32,
+              "mean_legal_actions_when_observed": 34.747
+            }
+          }
+        ]
+      },
+      {
+        "seed": 48005,
+        "a_blue_crowns": [
+          0,
+          3
+        ],
+        "a_red_crowns": [
+          0,
+          3
+        ],
+        "a_blue_winner": 1,
+        "a_red_winner": 1,
+        "a_scores": [
+          0.0,
+          1.0
+        ],
+        "action_traces": [
+          {
+            "blue": {
+              "calls": 267,
+              "noop": 250,
+              "non_noop": 17,
+              "unclassified": 0,
+              "noop_ratio_of_classified": 0.93633,
+              "top_action_ids": [
+                [
+                  0,
+                  250
+                ],
+                [
+                  1254,
+                  1
+                ],
+                [
+                  1268,
+                  1
+                ],
+                [
+                  1288,
+                  1
+                ],
+                [
+                  1337,
+                  1
+                ],
+                [
+                  1353,
+                  1
+                ],
+                [
+                  1365,
+                  1
+                ],
+                [
+                  1383,
+                  1
+                ]
+              ],
+              "unclassified_types": {},
+              "mask_samples": 267,
+              "forced_noop_observed": 250,
+              "voluntary_noop_when_card_legal": 0,
+              "play_when_card_legal": 17,
+              "mean_legal_actions_when_observed": 34.498
+            },
+            "red": {
+              "calls": 267,
+              "noop": 249,
+              "non_noop": 18,
+              "unclassified": 0,
+              "noop_ratio_of_classified": 0.932584,
+              "top_action_ids": [
+                [
+                  0,
+                  249
+                ],
+                [
+                  1917,
+                  2
+                ],
+                [
+                  125,
+                  1
+                ],
+                [
+                  356,
+                  1
+                ],
+                [
+                  625,
+                  1
+                ],
+                [
+                  633,
+                  1
+                ],
+                [
+                  674,
+                  1
+                ],
+                [
+                  1799,
+                  1
+                ]
+              ],
+              "unclassified_types": {},
+              "mask_samples": 267,
+              "forced_noop_observed": 249,
+              "voluntary_noop_when_card_legal": 0,
+              "play_when_card_legal": 18,
+              "mean_legal_actions_when_observed": 31.524
+            }
+          },
+          {
+            "blue": {
+              "calls": 279,
+              "noop": 261,
+              "non_noop": 18,
+              "unclassified": 0,
+              "noop_ratio_of_classified": 0.935484,
+              "top_action_ids": [
+                [
+                  0,
+                  261
+                ],
+                [
+                  1213,
+                  1
+                ],
+                [
+                  1254,
+                  1
+                ],
+                [
+                  1296,
+                  1
+                ],
+                [
+                  1322,
+                  1
+                ],
+                [
+                  1338,
+                  1
+                ],
+                [
+                  1521,
+                  1
+                ],
+                [
+                  1748,
+                  1
+                ]
+              ],
+              "unclassified_types": {},
+              "mask_samples": 279,
+              "forced_noop_observed": 261,
+              "voluntary_noop_when_card_legal": 0,
+              "play_when_card_legal": 18,
+              "mean_legal_actions_when_observed": 35.416
+            },
+            "red": {
+              "calls": 279,
+              "noop": 260,
+              "non_noop": 19,
+              "unclassified": 0,
+              "noop_ratio_of_classified": 0.9319,
+              "top_action_ids": [
+                [
+                  0,
+                  260
+                ],
+                [
+                  110,
+                  1
+                ],
+                [
+                  175,
+                  1
+                ],
+                [
+                  254,
+                  1
+                ],
+                [
+                  311,
+                  1
+                ],
+                [
+                  638,
+                  1
+                ],
+                [
+                  662,
+                  1
+                ],
+                [
+                  666,
+                  1
+                ]
+              ],
+              "unclassified_types": {},
+              "mask_samples": 279,
+              "forced_noop_observed": 260,
+              "voluntary_noop_when_card_legal": 0,
+              "play_when_card_legal": 19,
+              "mean_legal_actions_when_observed": 30.584
+            }
+          }
+        ]
+      },
+      {
+        "seed": 48006,
+        "a_blue_crowns": [
+          1,
+          0
+        ],
+        "a_red_crowns": [
+          1,
+          0
+        ],
+        "a_blue_winner": 0,
+        "a_red_winner": 0,
+        "a_scores": [
+          1.0,
+          0.0
+        ],
+        "action_traces": [
+          {
+            "blue": {
+              "calls": 360,
+              "noop": 336,
+              "non_noop": 24,
+              "unclassified": 0,
+              "noop_ratio_of_classified": 0.933333,
+              "top_action_ids": [
+                [
+                  0,
+                  336
+                ],
+                [
+                  40,
+                  1
+                ],
+                [
+                  202,
+                  1
+                ],
+                [
+                  266,
+                  1
+                ],
+                [
+                  1171,
+                  1
+                ],
+                [
+                  1207,
+                  1
+                ],
+                [
+                  1210,
+                  1
+                ],
+                [
+                  1222,
+                  1
+                ]
+              ],
+              "unclassified_types": {},
+              "mask_samples": 360,
+              "forced_noop_observed": 336,
+              "voluntary_noop_when_card_legal": 0,
+              "play_when_card_legal": 24,
+              "mean_legal_actions_when_observed": 26.239
+            },
+            "red": {
+              "calls": 360,
+              "noop": 327,
+              "non_noop": 33,
+              "unclassified": 0,
+              "noop_ratio_of_classified": 0.908333,
+              "top_action_ids": [
+                [
+                  0,
+                  327
+                ],
+                [
+                  1768,
+                  2
+                ],
+                [
+                  402,
+                  1
+                ],
+                [
+                  1367,
+                  1
+                ],
+                [
+                  1740,
+                  1
+                ],
+                [
+                  1747,
+                  1
+                ],
+                [
+                  1748,
+                  1
+                ],
+                [
+                  1750,
+                  1
+                ]
+              ],
+              "unclassified_types": {},
+              "mask_samples": 360,
+              "forced_noop_observed": 327,
+              "voluntary_noop_when_card_legal": 0,
+              "play_when_card_legal": 33,
+              "mean_legal_actions_when_observed": 35.828
+            }
+          },
+          {
+            "blue": {
+              "calls": 360,
+              "noop": 336,
+              "non_noop": 24,
+              "unclassified": 0,
+              "noop_ratio_of_classified": 0.933333,
+              "top_action_ids": [
+                [
+                  0,
+                  336
+                ],
+                [
+                  88,
+                  1
+                ],
+                [
+                  222,
+                  1
+                ],
+                [
+                  242,
+                  1
+                ],
+                [
+                  1176,
+                  1
+                ],
+                [
+                  1177,
+                  1
+                ],
+                [
+                  1184,
+                  1
+                ],
+                [
+                  1209,
+                  1
+                ]
+              ],
+              "unclassified_types": {},
+              "mask_samples": 360,
+              "forced_noop_observed": 336,
+              "voluntary_noop_when_card_legal": 0,
+              "play_when_card_legal": 24,
+              "mean_legal_actions_when_observed": 25.861
+            },
+            "red": {
+              "calls": 360,
+              "noop": 328,
+              "non_noop": 32,
+              "unclassified": 0,
+              "noop_ratio_of_classified": 0.911111,
+              "top_action_ids": [
+                [
+                  0,
+                  328
+                ],
+                [
+                  1201,
+                  2
+                ],
+                [
+                  1208,
+                  2
+                ],
+                [
+                  540,
+                  1
+                ],
+                [
+                  713,
+                  1
+                ],
+                [
+                  1174,
+                  1
+                ],
+                [
+                  1177,
+                  1
+                ],
+                [
+                  1192,
+                  1
+                ]
+              ],
+              "unclassified_types": {},
+              "mask_samples": 360,
+              "forced_noop_observed": 328,
+              "voluntary_noop_when_card_legal": 0,
+              "play_when_card_legal": 32,
+              "mean_legal_actions_when_observed": 32.875
+            }
+          }
+        ]
+      },
+      {
+        "seed": 48007,
+        "a_blue_crowns": [
+          1,
+          3
+        ],
+        "a_red_crowns": [
+          1,
+          2
+        ],
+        "a_blue_winner": 1,
+        "a_red_winner": 1,
+        "a_scores": [
+          0.0,
+          1.0
+        ],
+        "action_traces": [
+          {
+            "blue": {
+              "calls": 576,
+              "noop": 518,
+              "non_noop": 58,
+              "unclassified": 0,
+              "noop_ratio_of_classified": 0.899306,
+              "top_action_ids": [
+                [
+                  0,
+                  518
+                ],
+                [
+                  1778,
+                  2
+                ],
+                [
+                  1840,
+                  2
+                ],
+                [
+                  170,
+                  1
+                ],
+                [
+                  1184,
+                  1
+                ],
+                [
+                  1201,
+                  1
+                ],
+                [
+                  1212,
+                  1
+                ],
+                [
+                  1247,
+                  1
+                ]
+              ],
+              "unclassified_types": {},
+              "mask_samples": 576,
+              "forced_noop_observed": 517,
+              "voluntary_noop_when_card_legal": 1,
+              "play_when_card_legal": 58,
+              "mean_legal_actions_when_observed": 41.943
+            },
+            "red": {
+              "calls": 576,
+              "noop": 536,
+              "non_noop": 40,
+              "unclassified": 0,
+              "noop_ratio_of_classified": 0.930556,
+              "top_action_ids": [
+                [
+                  0,
+                  536
+                ],
+                [
+                  770,
+                  2
+                ],
+                [
+                  1332,
+                  2
+                ],
+                [
+                  84,
+                  1
+                ],
+                [
+                  85,
+                  1
+                ],
+                [
+                  155,
+                  1
+                ],
+                [
+                  615,
+                  1
+                ],
+                [
+                  627,
+                  1
+                ]
+              ],
+              "unclassified_types": {},
+              "mask_samples": 576,
+              "forced_noop_observed": 534,
+              "voluntary_noop_when_card_legal": 2,
+              "play_when_card_legal": 40,
+              "mean_legal_actions_when_observed": 29.995
+            }
+          },
+          {
+            "blue": {
+              "calls": 360,
+              "noop": 332,
+              "non_noop": 28,
+              "unclassified": 0,
+              "noop_ratio_of_classified": 0.922222,
+              "top_action_ids": [
+                [
+                  0,
+                  332
+                ],
+                [
+                  71,
+                  2
+                ],
+                [
+                  114,
+                  2
+                ],
+                [
+                  20,
+                  1
+                ],
+                [
+                  34,
+                  1
+                ],
+                [
+                  47,
+                  1
+                ],
+                [
+                  98,
+                  1
+                ],
+                [
+                  132,
+                  1
+                ]
+              ],
+              "unclassified_types": {},
+              "mask_samples": 360,
+              "forced_noop_observed": 332,
+              "voluntary_noop_when_card_legal": 0,
+              "play_when_card_legal": 28,
+              "mean_legal_actions_when_observed": 32.383
+            },
+            "red": {
+              "calls": 360,
+              "noop": 341,
+              "non_noop": 19,
+              "unclassified": 0,
+              "noop_ratio_of_classified": 0.947222,
+              "top_action_ids": [
+                [
+                  0,
+                  341
+                ],
+                [
+                  100,
+                  1
+                ],
+                [
+                  261,
+                  1
+                ],
+                [
+                  535,
+                  1
+                ],
+                [
+                  596,
+                  1
+                ],
+                [
+                  616,
+                  1
+                ],
+                [
+                  642,
+                  1
+                ],
+                [
+                  645,
+                  1
+                ]
+              ],
+              "unclassified_types": {},
+              "mask_samples": 360,
+              "forced_noop_observed": 341,
+              "voluntary_noop_when_card_legal": 0,
+              "play_when_card_legal": 19,
+              "mean_legal_actions_when_observed": 23.0
+            }
+          }
+        ]
+      },
+      {
+        "seed": 48008,
+        "a_blue_crowns": [
+          0,
+          1
+        ],
+        "a_red_crowns": [
+          0,
+          1
+        ],
+        "a_blue_winner": 1,
+        "a_red_winner": 1,
+        "a_scores": [
+          0.0,
+          1.0
+        ],
+        "action_traces": [
+          {
+            "blue": {
+              "calls": 360,
+              "noop": 328,
+              "non_noop": 32,
+              "unclassified": 0,
+              "noop_ratio_of_classified": 0.911111,
+              "top_action_ids": [
+                [
+                  0,
+                  328
+                ],
+                [
+                  686,
+                  1
+                ],
+                [
+                  743,
+                  1
+                ],
+                [
+                  802,
+                  1
+                ],
+                [
+                  938,
+                  1
+                ],
+                [
+                  1162,
+                  1
+                ],
+                [
+                  1172,
+                  1
+                ],
+                [
+                  1183,
+                  1
+                ]
+              ],
+              "unclassified_types": {},
+              "mask_samples": 360,
+              "forced_noop_observed": 328,
+              "voluntary_noop_when_card_legal": 0,
+              "play_when_card_legal": 32,
+              "mean_legal_actions_when_observed": 33.961
+            },
+            "red": {
+              "calls": 360,
+              "noop": 328,
+              "non_noop": 32,
+              "unclassified": 0,
+              "noop_ratio_of_classified": 0.911111,
+              "top_action_ids": [
+                [
+                  0,
+                  328
+                ],
+                [
+                  15,
+                  1
+                ],
+                [
+                  41,
+                  1
+                ],
+                [
+                  51,
+                  1
+                ],
+                [
+                  87,
+                  1
+                ],
+                [
+                  89,
+                  1
+                ],
+                [
+                  92,
+                  1
+                ],
+                [
+                  102,
+                  1
+                ]
+              ],
+              "unclassified_types": {},
+              "mask_samples": 360,
+              "forced_noop_observed": 328,
+              "voluntary_noop_when_card_legal": 0,
+              "play_when_card_legal": 32,
+              "mean_legal_actions_when_observed": 37.358
+            }
+          },
+          {
+            "blue": {
+              "calls": 613,
+              "noop": 543,
+              "non_noop": 70,
+              "unclassified": 0,
+              "noop_ratio_of_classified": 0.885808,
+              "top_action_ids": [
+                [
+                  0,
+                  543
+                ],
+                [
+                  588,
+                  2
+                ],
+                [
+                  695,
+                  2
+                ],
+                [
+                  740,
+                  2
+                ],
+                [
+                  777,
+                  2
+                ],
+                [
+                  798,
+                  2
+                ],
+                [
+                  821,
+                  2
+                ],
+                [
+                  587,
+                  1
+                ]
+              ],
+              "unclassified_types": {},
+              "mask_samples": 613,
+              "forced_noop_observed": 543,
+              "voluntary_noop_when_card_legal": 0,
+              "play_when_card_legal": 70,
+              "mean_legal_actions_when_observed": 39.38
+            },
+            "red": {
+              "calls": 613,
+              "noop": 543,
+              "non_noop": 70,
+              "unclassified": 0,
+              "noop_ratio_of_classified": 0.885808,
+              "top_action_ids": [
+                [
+                  0,
+                  543
+                ],
+                [
+                  31,
+                  2
+                ],
+                [
+                  48,
+                  2
+                ],
+                [
+                  49,
+                  2
+                ],
+                [
+                  131,
+                  2
+                ],
+                [
+                  141,
+                  2
+                ],
+                [
+                  171,
+                  2
+                ],
+                [
+                  189,
+                  2
+                ]
+              ],
+              "unclassified_types": {},
+              "mask_samples": 613,
+              "forced_noop_observed": 543,
+              "voluntary_noop_when_card_legal": 0,
+              "play_when_card_legal": 70,
+              "mean_legal_actions_when_observed": 39.894
+            }
+          }
+        ]
+      },
+      {
+        "seed": 48009,
+        "a_blue_crowns": [
+          3,
+          0
+        ],
+        "a_red_crowns": [
+          2,
+          0
+        ],
+        "a_blue_winner": 0,
+        "a_red_winner": 0,
+        "a_scores": [
+          1.0,
+          0.0
+        ],
+        "action_traces": [
+          {
+            "blue": {
+              "calls": 162,
+              "noop": 151,
+              "non_noop": 11,
+              "unclassified": 0,
+              "noop_ratio_of_classified": 0.932099,
+              "top_action_ids": [
+                [
+                  0,
+                  151
+                ],
+                [
+                  33,
+                  1
+                ],
+                [
+                  49,
+                  1
+                ],
+                [
+                  75,
+                  1
+                ],
+                [
+                  664,
+                  1
+                ],
+                [
+                  668,
+                  1
+                ],
+                [
+                  673,
+                  1
+                ],
+                [
+                  728,
+                  1
+                ]
+              ],
+              "unclassified_types": {},
+              "mask_samples": 162,
+              "forced_noop_observed": 151,
+              "voluntary_noop_when_card_legal": 0,
+              "play_when_card_legal": 11,
+              "mean_legal_actions_when_observed": 32.012
+            },
+            "red": {
+              "calls": 162,
+              "noop": 147,
+              "non_noop": 15,
+              "unclassified": 0,
+              "noop_ratio_of_classified": 0.907407,
+              "top_action_ids": [
+                [
+                  0,
+                  147
+                ],
+                [
+                  684,
+                  1
+                ],
+                [
+                  1232,
+                  1
+                ],
+                [
+                  1769,
+                  1
+                ],
+                [
+                  1771,
+                  1
+                ],
+                [
+                  1779,
+                  1
+                ],
+                [
+                  1781,
+                  1
+                ],
+                [
+                  1806,
+                  1
+                ]
+              ],
+              "unclassified_types": {},
+              "mask_samples": 162,
+              "forced_noop_observed": 147,
+              "voluntary_noop_when_card_legal": 0,
+              "play_when_card_legal": 15,
+              "mean_legal_actions_when_observed": 45.031
+            }
+          },
+          {
+            "blue": {
+              "calls": 360,
+              "noop": 328,
+              "non_noop": 32,
+              "unclassified": 0,
+              "noop_ratio_of_classified": 0.911111,
+              "top_action_ids": [
+                [
+                  0,
+                  328
+                ],
+                [
+                  9,
+                  1
+                ],
+                [
+                  97,
+                  1
+                ],
+                [
+                  189,
+                  1
+                ],
+                [
+                  584,
+                  1
+                ],
+                [
+                  618,
+                  1
+                ],
+                [
+                  619,
+                  1
+                ],
+                [
+                  669,
+                  1
+                ]
+              ],
+              "unclassified_types": {},
+              "mask_samples": 360,
+              "forced_noop_observed": 328,
+              "voluntary_noop_when_card_legal": 0,
+              "play_when_card_legal": 32,
+              "mean_legal_actions_when_observed": 38.061
+            },
+            "red": {
+              "calls": 360,
+              "noop": 320,
+              "non_noop": 40,
+              "unclassified": 0,
+              "noop_ratio_of_classified": 0.888889,
+              "top_action_ids": [
+                [
+                  0,
+                  320
+                ],
+                [
+                  1874,
+                  2
+                ],
+                [
+                  224,
+                  1
+                ],
+                [
+                  585,
+                  1
+                ],
+                [
+                  692,
+                  1
+                ],
+                [
+                  985,
+                  1
+                ],
+                [
+                  1264,
+                  1
+                ],
+                [
+                  1331,
+                  1
+                ]
+              ],
+              "unclassified_types": {},
+              "mask_samples": 360,
+              "forced_noop_observed": 320,
+              "voluntary_noop_when_card_legal": 0,
+              "play_when_card_legal": 40,
+              "mean_legal_actions_when_observed": 48.569
+            }
+          }
+        ]
+      },
+      {
+        "seed": 48010,
+        "a_blue_crowns": [
+          0,
+          2
+        ],
+        "a_red_crowns": [
+          0,
+          1
+        ],
+        "a_blue_winner": 1,
+        "a_red_winner": 1,
+        "a_scores": [
+          0.0,
+          1.0
+        ],
+        "action_traces": [
+          {
+            "blue": {
+              "calls": 360,
+              "noop": 319,
+              "non_noop": 41,
+              "unclassified": 0,
+              "noop_ratio_of_classified": 0.886111,
+              "top_action_ids": [
+                [
+                  0,
+                  319
+                ],
+                [
+                  1869,
+                  2
+                ],
+                [
+                  59,
+                  1
+                ],
+                [
+                  98,
+                  1
+                ],
+                [
+                  207,
+                  1
+                ],
+                [
+                  208,
+                  1
+                ],
+                [
+                  209,
+                  1
+                ],
+                [
+                  237,
+                  1
+                ]
+              ],
+              "unclassified_types": {},
+              "mask_samples": 360,
+              "forced_noop_observed": 319,
+              "voluntary_noop_when_card_legal": 0,
+              "play_when_card_legal": 41,
+              "mean_legal_actions_when_observed": 53.703
+            },
+            "red": {
+              "calls": 360,
+              "noop": 328,
+              "non_noop": 32,
+              "unclassified": 0,
+              "noop_ratio_of_classified": 0.911111,
+              "top_action_ids": [
+                [
+                  0,
+                  328
+                ],
+                [
+                  1778,
+                  2
+                ],
+                [
+                  220,
+                  1
+                ],
+                [
+                  222,
+                  1
+                ],
+                [
+                  703,
+                  1
+                ],
+                [
+                  746,
+                  1
+                ],
+                [
+                  1758,
+                  1
+                ],
+                [
+                  1787,
+                  1
+                ]
+              ],
+              "unclassified_types": {},
+              "mask_samples": 360,
+              "forced_noop_observed": 328,
+              "voluntary_noop_when_card_legal": 0,
+              "play_when_card_legal": 32,
+              "mean_legal_actions_when_observed": 35.622
+            }
+          },
+          {
+            "blue": {
+              "calls": 360,
+              "noop": 320,
+              "non_noop": 40,
+              "unclassified": 0,
+              "noop_ratio_of_classified": 0.888889,
+              "top_action_ids": [
+                [
+                  0,
+                  320
+                ],
+                [
+                  59,
+                  2
+                ],
+                [
+                  1907,
+                  2
+                ],
+                [
+                  81,
+                  1
+                ],
+                [
+                  112,
+                  1
+                ],
+                [
+                  128,
+                  1
+                ],
+                [
+                  138,
+                  1
+                ],
+                [
+                  157,
+                  1
+                ]
+              ],
+              "unclassified_types": {},
+              "mask_samples": 360,
+              "forced_noop_observed": 320,
+              "voluntary_noop_when_card_legal": 0,
+              "play_when_card_legal": 40,
+              "mean_legal_actions_when_observed": 53.036
+            },
+            "red": {
+              "calls": 360,
+              "noop": 328,
+              "non_noop": 32,
+              "unclassified": 0,
+              "noop_ratio_of_classified": 0.911111,
+              "top_action_ids": [
+                [
+                  0,
+                  328
+                ],
+                [
+                  7,
+                  1
+                ],
+                [
+                  10,
+                  1
+                ],
+                [
+                  23,
+                  1
+                ],
+                [
+                  40,
+                  1
+                ],
+                [
+                  50,
+                  1
+                ],
+                [
+                  55,
+                  1
+                ],
+                [
+                  76,
+                  1
+                ]
+              ],
+              "unclassified_types": {},
+              "mask_samples": 360,
+              "forced_noop_observed": 328,
+              "voluntary_noop_when_card_legal": 0,
+              "play_when_card_legal": 32,
+              "mean_legal_actions_when_observed": 35.111
+            }
+          }
+        ]
+      },
+      {
+        "seed": 48011,
+        "a_blue_crowns": [
+          0,
+          3
+        ],
+        "a_red_crowns": [
+          0,
+          3
+        ],
+        "a_blue_winner": 1,
+        "a_red_winner": 1,
+        "a_scores": [
+          0.0,
+          1.0
+        ],
+        "action_traces": [
+          {
+            "blue": {
+              "calls": 311,
+              "noop": 282,
+              "non_noop": 29,
+              "unclassified": 0,
+              "noop_ratio_of_classified": 0.906752,
+              "top_action_ids": [
+                [
+                  0,
+                  282
+                ],
+                [
+                  260,
+                  1
+                ],
+                [
+                  613,
+                  1
+                ],
+                [
+                  614,
+                  1
+                ],
+                [
+                  679,
+                  1
+                ],
+                [
+                  693,
+                  1
+                ],
+                [
+                  706,
+                  1
+                ],
+                [
+                  708,
+                  1
+                ]
+              ],
+              "unclassified_types": {},
+              "mask_samples": 311,
+              "forced_noop_observed": 282,
+              "voluntary_noop_when_card_legal": 0,
+              "play_when_card_legal": 29,
+              "mean_legal_actions_when_observed": 40.141
+            },
+            "red": {
+              "calls": 311,
+              "noop": 291,
+              "non_noop": 20,
+              "unclassified": 0,
+              "noop_ratio_of_classified": 0.935691,
+              "top_action_ids": [
+                [
+                  0,
+                  291
+                ],
+                [
+                  1257,
+                  2
+                ],
+                [
+                  22,
+                  1
+                ],
+                [
+                  125,
+                  1
+                ],
+                [
+                  135,
+                  1
+                ],
+                [
+                  601,
+                  1
+                ],
+                [
+                  653,
+                  1
+                ],
+                [
+                  673,
+                  1
+                ]
+              ],
+              "unclassified_types": {},
+              "mask_samples": 311,
+              "forced_noop_observed": 291,
+              "voluntary_noop_when_card_legal": 0,
+              "play_when_card_legal": 20,
+              "mean_legal_actions_when_observed": 43.376
+            }
+          },
+          {
+            "blue": {
+              "calls": 273,
+              "noop": 249,
+              "non_noop": 24,
+              "unclassified": 0,
+              "noop_ratio_of_classified": 0.912088,
+              "top_action_ids": [
+                [
+                  0,
+                  249
+                ],
+                [
+                  211,
+                  1
+                ],
+                [
+                  649,
+                  1
+                ],
+                [
+                  682,
+                  1
+                ],
+                [
+                  718,
+                  1
+                ],
+                [
+                  734,
+                  1
+                ],
+                [
+                  743,
+                  1
+                ],
+                [
+                  769,
+                  1
+                ]
+              ],
+              "unclassified_types": {},
+              "mask_samples": 273,
+              "forced_noop_observed": 249,
+              "voluntary_noop_when_card_legal": 0,
+              "play_when_card_legal": 24,
+              "mean_legal_actions_when_observed": 38.154
+            },
+            "red": {
+              "calls": 273,
+              "noop": 257,
+              "non_noop": 16,
+              "unclassified": 0,
+              "noop_ratio_of_classified": 0.941392,
+              "top_action_ids": [
+                [
+                  0,
+                  257
+                ],
+                [
+                  136,
+                  1
+                ],
+                [
+                  664,
+                  1
+                ],
+                [
+                  789,
+                  1
+                ],
+                [
+                  1304,
+                  1
+                ],
+                [
+                  1340,
+                  1
+                ],
+                [
+                  1778,
+                  1
+                ],
+                [
+                  1799,
+                  1
+                ]
+              ],
+              "unclassified_types": {},
+              "mask_samples": 273,
+              "forced_noop_observed": 257,
+              "voluntary_noop_when_card_legal": 0,
+              "play_when_card_legal": 16,
+              "mean_legal_actions_when_observed": 40.597
+            }
+          }
+        ]
+      },
+      {
+        "seed": 48012,
+        "a_blue_crowns": [
+          1,
+          0
+        ],
+        "a_red_crowns": [
+          1,
+          0
+        ],
+        "a_blue_winner": 0,
+        "a_red_winner": 0,
+        "a_scores": [
+          1.0,
+          0.0
+        ],
+        "action_traces": [
+          {
+            "blue": {
+              "calls": 360,
+              "noop": 328,
+              "non_noop": 32,
+              "unclassified": 0,
+              "noop_ratio_of_classified": 0.911111,
+              "top_action_ids": [
+                [
+                  0,
+                  328
+                ],
+                [
+                  249,
+                  2
+                ],
+                [
+                  22,
+                  1
+                ],
+                [
+                  34,
+                  1
+                ],
+                [
+                  43,
+                  1
+                ],
+                [
+                  56,
+                  1
+                ],
+                [
+                  61,
+                  1
+                ],
+                [
+                  75,
+                  1
+                ]
+              ],
+              "unclassified_types": {},
+              "mask_samples": 360,
+              "forced_noop_observed": 328,
+              "voluntary_noop_when_card_legal": 0,
+              "play_when_card_legal": 32,
+              "mean_legal_actions_when_observed": 34.144
+            },
+            "red": {
+              "calls": 360,
+              "noop": 318,
+              "non_noop": 42,
+              "unclassified": 0,
+              "noop_ratio_of_classified": 0.883333,
+              "top_action_ids": [
+                [
+                  0,
+                  318
+                ],
+                [
+                  588,
+                  1
+                ],
+                [
+                  604,
+                  1
+                ],
+                [
+                  608,
+                  1
+                ],
+                [
+                  612,
+                  1
+                ],
+                [
+                  646,
+                  1
+                ],
+                [
+                  672,
+                  1
+                ],
+                [
+                  674,
+                  1
+                ]
+              ],
+              "unclassified_types": {},
+              "mask_samples": 360,
+              "forced_noop_observed": 318,
+              "voluntary_noop_when_card_legal": 0,
+              "play_when_card_legal": 42,
+              "mean_legal_actions_when_observed": 58.714
+            }
+          },
+          {
+            "blue": {
+              "calls": 360,
+              "noop": 328,
+              "non_noop": 32,
+              "unclassified": 0,
+              "noop_ratio_of_classified": 0.911111,
+              "top_action_ids": [
+                [
+                  0,
+                  328
+                ],
+                [
+                  109,
+                  2
+                ],
+                [
+                  7,
+                  1
+                ],
+                [
+                  24,
+                  1
+                ],
+                [
+                  26,
+                  1
+                ],
+                [
+                  39,
+                  1
+                ],
+                [
+                  54,
+                  1
+                ],
+                [
+                  68,
+                  1
+                ]
+              ],
+              "unclassified_types": {},
+              "mask_samples": 360,
+              "forced_noop_observed": 328,
+              "voluntary_noop_when_card_legal": 0,
+              "play_when_card_legal": 32,
+              "mean_legal_actions_when_observed": 32.6
+            },
+            "red": {
+              "calls": 360,
+              "noop": 319,
+              "non_noop": 41,
+              "unclassified": 0,
+              "noop_ratio_of_classified": 0.886111,
+              "top_action_ids": [
+                [
+                  0,
+                  319
+                ],
+                [
+                  78,
+                  1
+                ],
+                [
+                  128,
+                  1
+                ],
+                [
+                  135,
+                  1
+                ],
+                [
+                  157,
+                  1
+                ],
+                [
+                  198,
+                  1
+                ],
+                [
+                  614,
+                  1
+                ],
+                [
+                  636,
+                  1
+                ]
+              ],
+              "unclassified_types": {},
+              "mask_samples": 360,
+              "forced_noop_observed": 319,
+              "voluntary_noop_when_card_legal": 0,
+              "play_when_card_legal": 41,
+              "mean_legal_actions_when_observed": 53.683
+            }
+          }
+        ]
+      },
+      {
+        "seed": 48013,
+        "a_blue_crowns": [
+          2,
+          3
+        ],
+        "a_red_crowns": [
+          0,
+          3
+        ],
+        "a_blue_winner": 1,
+        "a_red_winner": 1,
+        "a_scores": [
+          0.0,
+          1.0
+        ],
+        "action_traces": [
+          {
+            "blue": {
+              "calls": 345,
+              "noop": 319,
+              "non_noop": 26,
+              "unclassified": 0,
+              "noop_ratio_of_classified": 0.924638,
+              "top_action_ids": [
+                [
+                  0,
+                  319
+                ],
+                [
+                  1802,
+                  2
+                ],
+                [
+                  613,
+                  1
+                ],
+                [
+                  676,
+                  1
+                ],
+                [
+                  699,
+                  1
+                ],
+                [
+                  719,
+                  1
+                ],
+                [
+                  762,
+                  1
+                ],
+                [
+                  825,
+                  1
+                ]
+              ],
+              "unclassified_types": {},
+              "mask_samples": 345,
+              "forced_noop_observed": 319,
+              "voluntary_noop_when_card_legal": 0,
+              "play_when_card_legal": 26,
+              "mean_legal_actions_when_observed": 33.638
+            },
+            "red": {
+              "calls": 345,
+              "noop": 320,
+              "non_noop": 25,
+              "unclassified": 0,
+              "noop_ratio_of_classified": 0.927536,
+              "top_action_ids": [
+                [
+                  0,
+                  320
+                ],
+                [
+                  647,
+                  2
+                ],
+                [
+                  4,
+                  1
+                ],
+                [
+                  29,
+                  1
+                ],
+                [
+                  128,
+                  1
+                ],
+                [
+                  164,
+                  1
+                ],
+                [
+                  230,
+                  1
+                ],
+                [
+                  263,
+                  1
+                ]
+              ],
+              "unclassified_types": {},
+              "mask_samples": 345,
+              "forced_noop_observed": 320,
+              "voluntary_noop_when_card_legal": 0,
+              "play_when_card_legal": 25,
+              "mean_legal_actions_when_observed": 38.38
+            }
+          },
+          {
+            "blue": {
+              "calls": 121,
+              "noop": 113,
+              "non_noop": 8,
+              "unclassified": 0,
+              "noop_ratio_of_classified": 0.933884,
+              "top_action_ids": [
+                [
+                  0,
+                  113
+                ],
+                [
+                  664,
+                  1
+                ],
+                [
+                  669,
+                  1
+                ],
+                [
+                  895,
+                  1
+                ],
+                [
+                  1313,
+                  1
+                ],
+                [
+                  1314,
+                  1
+                ],
+                [
+                  1551,
+                  1
+                ],
+                [
+                  1877,
+                  1
+                ]
+              ],
+              "unclassified_types": {},
+              "mask_samples": 121,
+              "forced_noop_observed": 113,
+              "voluntary_noop_when_card_legal": 0,
+              "play_when_card_legal": 8,
+              "mean_legal_actions_when_observed": 35.017
+            },
+            "red": {
+              "calls": 121,
+              "noop": 113,
+              "non_noop": 8,
+              "unclassified": 0,
+              "noop_ratio_of_classified": 0.933884,
+              "top_action_ids": [
+                [
+                  0,
+                  113
+                ],
+                [
+                  35,
+                  1
+                ],
+                [
+                  156,
+                  1
+                ],
+                [
+                  504,
+                  1
+                ],
+                [
+                  842,
+                  1
+                ],
+                [
+                  950,
+                  1
+                ],
+                [
+                  1349,
+                  1
+                ],
+                [
+                  1877,
+                  1
+                ]
+              ],
+              "unclassified_types": {},
+              "mask_samples": 121,
+              "forced_noop_observed": 113,
+              "voluntary_noop_when_card_legal": 0,
+              "play_when_card_legal": 8,
+              "mean_legal_actions_when_observed": 37.339
+            }
+          }
+        ]
+      },
+      {
+        "seed": 48014,
+        "a_blue_crowns": [
+          1,
+          0
+        ],
+        "a_red_crowns": [
+          1,
+          0
+        ],
+        "a_blue_winner": 0,
+        "a_red_winner": 0,
+        "a_scores": [
+          1.0,
+          0.0
+        ],
+        "action_traces": [
+          {
+            "blue": {
+              "calls": 465,
+              "noop": 420,
+              "non_noop": 45,
+              "unclassified": 0,
+              "noop_ratio_of_classified": 0.903226,
+              "top_action_ids": [
+                [
+                  0,
+                  420
+                ],
+                [
+                  696,
+                  2
+                ],
+                [
+                  714,
+                  2
+                ],
+                [
+                  842,
+                  2
+                ],
+                [
+                  586,
+                  1
+                ],
+                [
+                  587,
+                  1
+                ],
+                [
+                  595,
+                  1
+                ],
+                [
+                  600,
+                  1
+                ]
+              ],
+              "unclassified_types": {},
+              "mask_samples": 465,
+              "forced_noop_observed": 420,
+              "voluntary_noop_when_card_legal": 0,
+              "play_when_card_legal": 45,
+              "mean_legal_actions_when_observed": 36.8
+            },
+            "red": {
+              "calls": 465,
+              "noop": 420,
+              "non_noop": 45,
+              "unclassified": 0,
+              "noop_ratio_of_classified": 0.903226,
+              "top_action_ids": [
+                [
+                  0,
+                  420
+                ],
+                [
+                  632,
+                  2
+                ],
+                [
+                  687,
+                  2
+                ],
+                [
+                  696,
+                  2
+                ],
+                [
+                  751,
+                  2
+                ],
+                [
+                  842,
+                  2
+                ],
+                [
+                  128,
+                  1
+                ],
+                [
+                  595,
+                  1
+                ]
+              ],
+              "unclassified_types": {},
+              "mask_samples": 465,
+              "forced_noop_observed": 420,
+              "voluntary_noop_when_card_legal": 0,
+              "play_when_card_legal": 45,
+              "mean_legal_actions_when_observed": 37.862
+            }
+          },
+          {
+            "blue": {
+              "calls": 360,
+              "noop": 328,
+              "non_noop": 32,
+              "unclassified": 0,
+              "noop_ratio_of_classified": 0.911111,
+              "top_action_ids": [
+                [
+                  0,
+                  328
+                ],
+                [
+                  1172,
+                  1
+                ],
+                [
+                  1203,
+                  1
+                ],
+                [
+                  1209,
+                  1
+                ],
+                [
+                  1211,
+                  1
+                ],
+                [
+                  1212,
+                  1
+                ],
+                [
+                  1220,
+                  1
+                ],
+                [
+                  1222,
+                  1
+                ]
+              ],
+              "unclassified_types": {},
+              "mask_samples": 360,
+              "forced_noop_observed": 328,
+              "voluntary_noop_when_card_legal": 0,
+              "play_when_card_legal": 32,
+              "mean_legal_actions_when_observed": 35.161
+            },
+            "red": {
+              "calls": 360,
+              "noop": 328,
+              "non_noop": 32,
+              "unclassified": 0,
+              "noop_ratio_of_classified": 0.911111,
+              "top_action_ids": [
+                [
+                  0,
+                  328
+                ],
+                [
+                  633,
+                  2
+                ],
+                [
+                  830,
+                  2
+                ],
+                [
+                  158,
+                  1
+                ],
+                [
+                  583,
+                  1
+                ],
+                [
+                  584,
+                  1
+                ],
+                [
+                  624,
+                  1
+                ],
+                [
+                  626,
+                  1
+                ]
+              ],
+              "unclassified_types": {},
+              "mask_samples": 360,
+              "forced_noop_observed": 328,
+              "voluntary_noop_when_card_legal": 0,
+              "play_when_card_legal": 32,
+              "mean_legal_actions_when_observed": 37.886
+            }
+          }
+        ]
+      },
+      {
+        "seed": 48015,
+        "a_blue_crowns": [
+          1,
+          3
+        ],
+        "a_red_crowns": [
+          1,
+          2
+        ],
+        "a_blue_winner": 1,
+        "a_red_winner": 1,
+        "a_scores": [
+          0.0,
+          1.0
+        ],
+        "action_traces": [
+          {
+            "blue": {
+              "calls": 436,
+              "noop": 399,
+              "non_noop": 37,
+              "unclassified": 0,
+              "noop_ratio_of_classified": 0.915138,
+              "top_action_ids": [
+                [
+                  0,
+                  399
+                ],
+                [
+                  132,
+                  1
+                ],
+                [
+                  1163,
+                  1
+                ],
+                [
+                  1174,
+                  1
+                ],
+                [
+                  1179,
+                  1
+                ],
+                [
+                  1186,
+                  1
+                ],
+                [
+                  1193,
+                  1
+                ],
+                [
+                  1218,
+                  1
+                ]
+              ],
+              "unclassified_types": {},
+              "mask_samples": 436,
+              "forced_noop_observed": 399,
+              "voluntary_noop_when_card_legal": 0,
+              "play_when_card_legal": 37,
+              "mean_legal_actions_when_observed": 38.303
+            },
+            "red": {
+              "calls": 436,
+              "noop": 388,
+              "non_noop": 48,
+              "unclassified": 0,
+              "noop_ratio_of_classified": 0.889908,
+              "top_action_ids": [
+                [
+                  0,
+                  388
+                ],
+                [
+                  1739,
+                  2
+                ],
+                [
+                  1803,
+                  2
+                ],
+                [
+                  1826,
+                  2
+                ],
+                [
+                  1983,
+                  2
+                ],
+                [
+                  1991,
+                  2
+                ],
+                [
+                  1378,
+                  1
+                ],
+                [
+                  1416,
+                  1
+                ]
+              ],
+              "unclassified_types": {},
+              "mask_samples": 436,
+              "forced_noop_observed": 387,
+              "voluntary_noop_when_card_legal": 1,
+              "play_when_card_legal": 48,
+              "mean_legal_actions_when_observed": 40.835
+            }
+          },
+          {
+            "blue": {
+              "calls": 360,
+              "noop": 332,
+              "non_noop": 28,
+              "unclassified": 0,
+              "noop_ratio_of_classified": 0.922222,
+              "top_action_ids": [
+                [
+                  0,
+                  332
+                ],
+                [
+                  484,
+                  1
+                ],
+                [
+                  1377,
+                  1
+                ],
+                [
+                  1735,
+                  1
+                ],
+                [
+                  1764,
+                  1
+                ],
+                [
+                  1777,
+                  1
+                ],
+                [
+                  1789,
+                  1
+                ],
+                [
+                  1797,
+                  1
+                ]
+              ],
+              "unclassified_types": {},
+              "mask_samples": 360,
+              "forced_noop_observed": 332,
+              "voluntary_noop_when_card_legal": 0,
+              "play_when_card_legal": 28,
+              "mean_legal_actions_when_observed": 35.022
+            },
+            "red": {
+              "calls": 360,
+              "noop": 322,
+              "non_noop": 38,
+              "unclassified": 0,
+              "noop_ratio_of_classified": 0.894444,
+              "top_action_ids": [
+                [
+                  0,
+                  322
+                ],
+                [
+                  637,
+                  2
+                ],
+                [
+                  723,
+                  2
+                ],
+                [
+                  736,
+                  2
+                ],
+                [
+                  838,
+                  2
+                ],
+                [
+                  601,
+                  1
+                ],
+                [
+                  606,
+                  1
+                ],
+                [
+                  612,
+                  1
+                ]
+              ],
+              "unclassified_types": {},
+              "mask_samples": 360,
+              "forced_noop_observed": 322,
+              "voluntary_noop_when_card_legal": 0,
+              "play_when_card_legal": 38,
+              "mean_legal_actions_when_observed": 40.967
+            }
+          }
+        ]
+      },
+      {
+        "seed": 48016,
+        "a_blue_crowns": [
+          0,
+          3
+        ],
+        "a_red_crowns": [
+          0,
+          3
+        ],
+        "a_blue_winner": 1,
+        "a_red_winner": 1,
+        "a_scores": [
+          0.0,
+          1.0
+        ],
+        "action_traces": [
+          {
+            "blue": {
+              "calls": 209,
+              "noop": 196,
+              "non_noop": 13,
+              "unclassified": 0,
+              "noop_ratio_of_classified": 0.937799,
+              "top_action_ids": [
+                [
+                  0,
+                  196
+                ],
+                [
+                  55,
+                  1
+                ],
+                [
+                  513,
+                  1
+                ],
+                [
+                  700,
+                  1
+                ],
+                [
+                  707,
+                  1
+                ],
+                [
+                  1221,
+                  1
+                ],
+                [
+                  1282,
+                  1
+                ],
+                [
+                  1317,
+                  1
+                ]
+              ],
+              "unclassified_types": {},
+              "mask_samples": 209,
+              "forced_noop_observed": 196,
+              "voluntary_noop_when_card_legal": 0,
+              "play_when_card_legal": 13,
+              "mean_legal_actions_when_observed": 36.378
+            },
+            "red": {
+              "calls": 209,
+              "noop": 197,
+              "non_noop": 12,
+              "unclassified": 0,
+              "noop_ratio_of_classified": 0.942584,
+              "top_action_ids": [
+                [
+                  0,
+                  197
+                ],
+                [
+                  649,
+                  1
+                ],
+                [
+                  719,
+                  1
+                ],
+                [
+                  732,
+                  1
+                ],
+                [
+                  772,
+                  1
+                ],
+                [
+                  775,
+                  1
+                ],
+                [
+                  819,
+                  1
+                ],
+                [
+                  837,
+                  1
+                ]
+              ],
+              "unclassified_types": {},
+              "mask_samples": 209,
+              "forced_noop_observed": 197,
+              "voluntary_noop_when_card_legal": 0,
+              "play_when_card_legal": 12,
+              "mean_legal_actions_when_observed": 18.708
+            }
+          },
+          {
+            "blue": {
+              "calls": 194,
+              "noop": 182,
+              "non_noop": 12,
+              "unclassified": 0,
+              "noop_ratio_of_classified": 0.938144,
+              "top_action_ids": [
+                [
+                  0,
+                  182
+                ],
+                [
+                  48,
+                  1
+                ],
+                [
+                  126,
+                  1
+                ],
+                [
+                  691,
+                  1
+                ],
+                [
+                  792,
+                  1
+                ],
+                [
+                  1173,
+                  1
+                ],
+                [
+                  1260,
+                  1
+                ],
+                [
+                  1354,
+                  1
+                ]
+              ],
+              "unclassified_types": {},
+              "mask_samples": 194,
+              "forced_noop_observed": 182,
+              "voluntary_noop_when_card_legal": 0,
+              "play_when_card_legal": 12,
+              "mean_legal_actions_when_observed": 39.206
+            },
+            "red": {
+              "calls": 194,
+              "noop": 183,
+              "non_noop": 11,
+              "unclassified": 0,
+              "noop_ratio_of_classified": 0.943299,
+              "top_action_ids": [
+                [
+                  0,
+                  183
+                ],
+                [
+                  651,
+                  1
+                ],
+                [
+                  767,
+                  1
+                ],
+                [
+                  841,
+                  1
+                ],
+                [
+                  1817,
+                  1
+                ],
+                [
+                  1819,
+                  1
+                ],
+                [
+                  1822,
+                  1
+                ],
+                [
+                  1853,
+                  1
+                ]
+              ],
+              "unclassified_types": {},
+              "mask_samples": 194,
+              "forced_noop_observed": 183,
+              "voluntary_noop_when_card_legal": 0,
+              "play_when_card_legal": 11,
+              "mean_legal_actions_when_observed": 18.423
+            }
+          }
+        ]
+      },
+      {
+        "seed": 48017,
+        "a_blue_crowns": [
+          3,
+          1
+        ],
+        "a_red_crowns": [
+          2,
+          1
+        ],
+        "a_blue_winner": 0,
+        "a_red_winner": 0,
+        "a_scores": [
+          1.0,
+          0.0
+        ],
+        "action_traces": [
+          {
+            "blue": {
+              "calls": 312,
+              "noop": 293,
+              "non_noop": 19,
+              "unclassified": 0,
+              "noop_ratio_of_classified": 0.939103,
+              "top_action_ids": [
+                [
+                  0,
+                  293
+                ],
+                [
+                  651,
+                  2
+                ],
+                [
+                  739,
+                  2
+                ],
+                [
+                  832,
+                  2
+                ],
+                [
+                  630,
+                  1
+                ],
+                [
+                  668,
+                  1
+                ],
+                [
+                  696,
+                  1
+                ],
+                [
+                  702,
+                  1
+                ]
+              ],
+              "unclassified_types": {},
+              "mask_samples": 312,
+              "forced_noop_observed": 293,
+              "voluntary_noop_when_card_legal": 0,
+              "play_when_card_legal": 19,
+              "mean_legal_actions_when_observed": 20.109
+            },
+            "red": {
+              "calls": 312,
+              "noop": 291,
+              "non_noop": 21,
+              "unclassified": 0,
+              "noop_ratio_of_classified": 0.932692,
+              "top_action_ids": [
+                [
+                  0,
+                  291
+                ],
+                [
+                  56,
+                  1
+                ],
+                [
+                  59,
+                  1
+                ],
+                [
+                  124,
+                  1
+                ],
+                [
+                  140,
+                  1
+                ],
+                [
+                  142,
+                  1
+                ],
+                [
+                  159,
+                  1
+                ],
+                [
+                  196,
+                  1
+                ]
+              ],
+              "unclassified_types": {},
+              "mask_samples": 312,
+              "forced_noop_observed": 291,
+              "voluntary_noop_when_card_legal": 0,
+              "play_when_card_legal": 21,
+              "mean_legal_actions_when_observed": 42.295
+            }
+          },
+          {
+            "blue": {
+              "calls": 414,
+              "noop": 386,
+              "non_noop": 28,
+              "unclassified": 0,
+              "noop_ratio_of_classified": 0.932367,
+              "top_action_ids": [
+                [
+                  0,
+                  386
+                ],
+                [
+                  34,
+                  1
+                ],
+                [
+                  128,
+                  1
+                ],
+                [
+                  179,
+                  1
+                ],
+                [
+                  188,
+                  1
+                ],
+                [
+                  223,
+                  1
+                ],
+                [
+                  583,
+                  1
+                ],
+                [
+                  600,
+                  1
+                ]
+              ],
+              "unclassified_types": {},
+              "mask_samples": 414,
+              "forced_noop_observed": 386,
+              "voluntary_noop_when_card_legal": 0,
+              "play_when_card_legal": 28,
+              "mean_legal_actions_when_observed": 22.778
+            },
+            "red": {
+              "calls": 414,
+              "noop": 382,
+              "non_noop": 32,
+              "unclassified": 0,
+              "noop_ratio_of_classified": 0.922705,
+              "top_action_ids": [
+                [
+                  0,
+                  382
+                ],
+                [
+                  31,
+                  1
+                ],
+                [
+                  33,
+                  1
+                ],
+                [
+                  62,
+                  1
+                ],
+                [
+                  94,
+                  1
+                ],
+                [
+                  100,
+                  1
+                ],
+                [
+                  105,
+                  1
+                ],
+                [
+                  110,
+                  1
+                ]
+              ],
+              "unclassified_types": {},
+              "mask_samples": 414,
+              "forced_noop_observed": 382,
+              "voluntary_noop_when_card_legal": 0,
+              "play_when_card_legal": 32,
+              "mean_legal_actions_when_observed": 43.903
+            }
+          }
+        ]
+      },
+      {
+        "seed": 48018,
+        "a_blue_crowns": [
+          3,
+          0
+        ],
+        "a_red_crowns": [
+          3,
+          0
+        ],
+        "a_blue_winner": 0,
+        "a_red_winner": 0,
+        "a_scores": [
+          1.0,
+          0.0
+        ],
+        "action_traces": [
+          {
+            "blue": {
+              "calls": 146,
+              "noop": 137,
+              "non_noop": 9,
+              "unclassified": 0,
+              "noop_ratio_of_classified": 0.938356,
+              "top_action_ids": [
+                [
+                  0,
+                  137
+                ],
+                [
+                  121,
+                  1
+                ],
+                [
+                  157,
+                  1
+                ],
+                [
+                  164,
+                  1
+                ],
+                [
+                  200,
+                  1
+                ],
+                [
+                  215,
+                  1
+                ],
+                [
+                  611,
+                  1
+                ],
+                [
+                  690,
+                  1
+                ]
+              ],
+              "unclassified_types": {},
+              "mask_samples": 146,
+              "forced_noop_observed": 137,
+              "voluntary_noop_when_card_legal": 0,
+              "play_when_card_legal": 9,
+              "mean_legal_actions_when_observed": 26.993
+            },
+            "red": {
+              "calls": 146,
+              "noop": 132,
+              "non_noop": 14,
+              "unclassified": 0,
+              "noop_ratio_of_classified": 0.90411,
+              "top_action_ids": [
+                [
+                  0,
+                  132
+                ],
+                [
+                  102,
+                  1
+                ],
+                [
+                  122,
+                  1
+                ],
+                [
+                  139,
+                  1
+                ],
+                [
+                  152,
+                  1
+                ],
+                [
+                  154,
+                  1
+                ],
+                [
+                  190,
+                  1
+                ],
+                [
+                  208,
+                  1
+                ]
+              ],
+              "unclassified_types": {},
+              "mask_samples": 146,
+              "forced_noop_observed": 132,
+              "voluntary_noop_when_card_legal": 0,
+              "play_when_card_legal": 14,
+              "mean_legal_actions_when_observed": 39.712
+            }
+          },
+          {
+            "blue": {
+              "calls": 180,
+              "noop": 168,
+              "non_noop": 12,
+              "unclassified": 0,
+              "noop_ratio_of_classified": 0.933333,
+              "top_action_ids": [
+                [
+                  0,
+                  168
+                ],
+                [
+                  189,
+                  1
+                ],
+                [
+                  614,
+                  1
+                ],
+                [
+                  668,
+                  1
+                ],
+                [
+                  688,
+                  1
+                ],
+                [
+                  695,
+                  1
+                ],
+                [
+                  745,
+                  1
+                ],
+                [
+                  1248,
+                  1
+                ]
+              ],
+              "unclassified_types": {},
+              "mask_samples": 180,
+              "forced_noop_observed": 168,
+              "voluntary_noop_when_card_legal": 0,
+              "play_when_card_legal": 12,
+              "mean_legal_actions_when_observed": 32.306
+            },
+            "red": {
+              "calls": 180,
+              "noop": 165,
+              "non_noop": 15,
+              "unclassified": 0,
+              "noop_ratio_of_classified": 0.916667,
+              "top_action_ids": [
+                [
+                  0,
+                  165
+                ],
+                [
+                  32,
+                  1
+                ],
+                [
+                  114,
+                  1
+                ],
+                [
+                  152,
+                  1
+                ],
+                [
+                  180,
+                  1
+                ],
+                [
+                  218,
+                  1
+                ],
+                [
+                  221,
+                  1
+                ],
+                [
+                  236,
+                  1
+                ]
+              ],
+              "unclassified_types": {},
+              "mask_samples": 180,
+              "forced_noop_observed": 165,
+              "voluntary_noop_when_card_legal": 0,
+              "play_when_card_legal": 15,
+              "mean_legal_actions_when_observed": 37.011
+            }
+          }
+        ]
+      },
+      {
+        "seed": 48019,
+        "a_blue_crowns": [
+          0,
+          3
+        ],
+        "a_red_crowns": [
+          0,
+          3
+        ],
+        "a_blue_winner": 1,
+        "a_red_winner": 1,
+        "a_scores": [
+          0.0,
+          1.0
+        ],
+        "action_traces": [
+          {
+            "blue": {
+              "calls": 342,
+              "noop": 312,
+              "non_noop": 30,
+              "unclassified": 0,
+              "noop_ratio_of_classified": 0.912281,
+              "top_action_ids": [
+                [
+                  0,
+                  312
+                ],
+                [
+                  1936,
+                  2
+                ],
+                [
+                  1957,
+                  2
+                ],
+                [
+                  598,
+                  1
+                ],
+                [
+                  798,
+                  1
+                ],
+                [
+                  1305,
+                  1
+                ],
+                [
+                  1736,
+                  1
+                ],
+                [
+                  1756,
+                  1
+                ]
+              ],
+              "unclassified_types": {},
+              "mask_samples": 342,
+              "forced_noop_observed": 312,
+              "voluntary_noop_when_card_legal": 0,
+              "play_when_card_legal": 30,
+              "mean_legal_actions_when_observed": 47.345
+            },
+            "red": {
+              "calls": 342,
+              "noop": 316,
+              "non_noop": 26,
+              "unclassified": 0,
+              "noop_ratio_of_classified": 0.923977,
+              "top_action_ids": [
+                [
+                  0,
+                  316
+                ],
+                [
+                  1350,
+                  2
+                ],
+                [
+                  206,
+                  1
+                ],
+                [
+                  1190,
+                  1
+                ],
+                [
+                  1212,
+                  1
+                ],
+                [
+                  1214,
+                  1
+                ],
+                [
+                  1251,
+                  1
+                ],
+                [
+                  1265,
+                  1
+                ]
+              ],
+              "unclassified_types": {},
+              "mask_samples": 342,
+              "forced_noop_observed": 316,
+              "voluntary_noop_when_card_legal": 0,
+              "play_when_card_legal": 26,
+              "mean_legal_actions_when_observed": 31.289
+            }
+          },
+          {
+            "blue": {
+              "calls": 331,
+              "noop": 302,
+              "non_noop": 29,
+              "unclassified": 0,
+              "noop_ratio_of_classified": 0.912387,
+              "top_action_ids": [
+                [
+                  0,
+                  302
+                ],
+                [
+                  1361,
+                  2
+                ],
+                [
+                  29,
+                  1
+                ],
+                [
+                  116,
+                  1
+                ],
+                [
+                  206,
+                  1
+                ],
+                [
+                  237,
+                  1
+                ],
+                [
+                  375,
+                  1
+                ],
+                [
+                  597,
+                  1
+                ]
+              ],
+              "unclassified_types": {},
+              "mask_samples": 331,
+              "forced_noop_observed": 302,
+              "voluntary_noop_when_card_legal": 0,
+              "play_when_card_legal": 29,
+              "mean_legal_actions_when_observed": 48.864
+            },
+            "red": {
+              "calls": 331,
+              "noop": 306,
+              "non_noop": 25,
+              "unclassified": 0,
+              "noop_ratio_of_classified": 0.924471,
+              "top_action_ids": [
+                [
+                  0,
+                  306
+                ],
+                [
+                  148,
+                  1
+                ],
+                [
+                  669,
+                  1
+                ],
+                [
+                  671,
+                  1
+                ],
+                [
+                  678,
+                  1
+                ],
+                [
+                  694,
+                  1
+                ],
+                [
+                  696,
+                  1
+                ],
+                [
+                  719,
+                  1
+                ]
+              ],
+              "unclassified_types": {},
+              "mask_samples": 331,
+              "forced_noop_observed": 306,
+              "voluntary_noop_when_card_legal": 0,
+              "play_when_card_legal": 25,
+              "mean_legal_actions_when_observed": 32.145
+            }
+          }
+        ]
+      },
+      {
+        "seed": 48020,
+        "a_blue_crowns": [
+          1,
+          0
+        ],
+        "a_red_crowns": [
+          2,
+          1
+        ],
+        "a_blue_winner": 0,
+        "a_red_winner": 0,
+        "a_scores": [
+          1.0,
+          0.0
+        ],
+        "action_traces": [
+          {
+            "blue": {
+              "calls": 360,
+              "noop": 335,
+              "non_noop": 25,
+              "unclassified": 0,
+              "noop_ratio_of_classified": 0.930556,
+              "top_action_ids": [
+                [
+                  0,
+                  335
+                ],
+                [
+                  2099,
+                  3
+                ],
+                [
+                  76,
+                  1
+                ],
+                [
+                  119,
+                  1
+                ],
+                [
+                  192,
+                  1
+                ],
+                [
+                  195,
+                  1
+                ],
+                [
+                  211,
+                  1
+                ],
+                [
+                  249,
+                  1
+                ]
+              ],
+              "unclassified_types": {},
+              "mask_samples": 360,
+              "forced_noop_observed": 335,
+              "voluntary_noop_when_card_legal": 0,
+              "play_when_card_legal": 25,
+              "mean_legal_actions_when_observed": 29.703
+            },
+            "red": {
+              "calls": 360,
+              "noop": 325,
+              "non_noop": 35,
+              "unclassified": 0,
+              "noop_ratio_of_classified": 0.902778,
+              "top_action_ids": [
+                [
+                  0,
+                  325
+                ],
+                [
+                  61,
+                  1
+                ],
+                [
+                  263,
+                  1
+                ],
+                [
+                  579,
+                  1
+                ],
+                [
+                  604,
+                  1
+                ],
+                [
+                  605,
+                  1
+                ],
+                [
+                  612,
+                  1
+                ],
+                [
+                  640,
+                  1
+                ]
+              ],
+              "unclassified_types": {},
+              "mask_samples": 360,
+              "forced_noop_observed": 323,
+              "voluntary_noop_when_card_legal": 2,
+              "play_when_card_legal": 35,
+              "mean_legal_actions_when_observed": 48.417
+            }
+          },
+          {
+            "blue": {
+              "calls": 417,
+              "noop": 387,
+              "non_noop": 30,
+              "unclassified": 0,
+              "noop_ratio_of_classified": 0.928058,
+              "top_action_ids": [
+                [
+                  0,
+                  387
+                ],
+                [
+                  48,
+                  1
+                ],
+                [
+                  91,
+                  1
+                ],
+                [
+                  156,
+                  1
+                ],
+                [
+                  166,
+                  1
+                ],
+                [
+                  187,
+                  1
+                ],
+                [
+                  191,
+                  1
+                ],
+                [
+                  657,
+                  1
+                ]
+              ],
+              "unclassified_types": {},
+              "mask_samples": 417,
+              "forced_noop_observed": 387,
+              "voluntary_noop_when_card_legal": 0,
+              "play_when_card_legal": 30,
+              "mean_legal_actions_when_observed": 29.909
+            },
+            "red": {
+              "calls": 417,
+              "noop": 375,
+              "non_noop": 42,
+              "unclassified": 0,
+              "noop_ratio_of_classified": 0.899281,
+              "top_action_ids": [
+                [
+                  0,
+                  375
+                ],
+                [
+                  679,
+                  2
+                ],
+                [
+                  25,
+                  1
+                ],
+                [
+                  73,
+                  1
+                ],
+                [
+                  124,
+                  1
+                ],
+                [
+                  131,
+                  1
+                ],
+                [
+                  140,
+                  1
+                ],
+                [
+                  166,
+                  1
+                ]
+              ],
+              "unclassified_types": {},
+              "mask_samples": 417,
+              "forced_noop_observed": 374,
+              "voluntary_noop_when_card_legal": 1,
+              "play_when_card_legal": 42,
+              "mean_legal_actions_when_observed": 48.906
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "claim": "Only a paired evaluation in the offline simulator; not a real-match win rate."
+}

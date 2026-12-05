@@ -1,0 +1,106 @@
+{
+  "schema": 1,
+  "created": "2026-11-23T11:32:58.112840+00:00",
+  "operations": [
+    {
+      "source": "arena_action_diagnose.bat",
+      "destination": "scripts/launchers/arena_action_diagnose.bat",
+      "rewrite_bat": true
+    },
+    {
+      "source": "arena_load_doctor.bat",
+      "destination": "scripts/launchers/arena_load_doctor.bat",
+      "rewrite_bat": true
+    },
+    {
+      "source": "baseline_stochastic_evaluate.bat",
+      "destination": "scripts/launchers/baseline_stochastic_evaluate.bat",
+      "rewrite_bat": true
+    },
+    {
+      "source": "policy_health.bat",
+      "destination": "scripts/launchers/policy_health.bat",
+      "rewrite_bat": true
+    },
+    {
+      "source": "policy_recovery_evaluate.bat",
+      "destination": "scripts/launchers/policy_recovery_evaluate.bat",
+      "rewrite_bat": true
+    },
+    {
+      "source": "policy_recovery_prepare.bat",
+      "destination": "scripts/launchers/policy_recovery_prepare.bat",
+      "rewrite_bat": true
+    },
+    {
+      "source": "policy_recovery_train.bat",
+      "destination": "scripts/launchers/policy_recovery_train.bat",
+      "rewrite_bat": true
+    },
+    {
+      "source": "recovery_stochastic_evaluate.bat",
+      "destination": "scripts/launchers/recovery_stochastic_evaluate.bat",
+      "rewrite_bat": true
+    },
+    {
+      "source": "refresh_dashboard.bat",
+      "destination": "scripts/launchers/refresh_dashboard.bat",
+      "rewrite_bat": true
+    },
+    {
+      "source": "analyze_training.bat",
+      "destination": "scripts/legacy_launchers/analyze_training.bat",
+      "rewrite_bat": true
+    },
+    {
+      "source": "arena_diagnose.bat",
+      "destination": "scripts/legacy_launchers/arena_diagnose.bat",
+      "rewrite_bat": true
+    },
+    {
+      "source": "arena_smoke.bat",
+      "destination": "scripts/legacy_launchers/arena_smoke.bat",
+      "rewrite_bat": true
+    },
+    {
+      "source": "baseline_evaluate.bat",
+      "destination": "scripts/legacy_launchers/baseline_evaluate.bat",
+      "rewrite_bat": true
+    },
+    {
+      "source": "evaluate_recovery.bat",
+      "destination": "scripts/legacy_launchers/evaluate_recovery.bat",
+      "rewrite_bat": true
+    },
+    {
+      "source": "recovery_prepare.bat",
+      "destination": "scripts/legacy_launchers/recovery_prepare.bat",
+      "rewrite_bat": true
+    },
+    {
+      "source": "recovery_train.bat",
+      "destination": "scripts/legacy_launchers/recovery_train.bat",
+      "rewrite_bat": true
+    },
+    {
+      "source": "README_DIAG_RU.md",
+      "destination": "docs/README_DIAG_RU.md",
+      "rewrite_bat": false
+    },
+    {
+      "source": "README_POLICY_RECOVERY_RU.md",
+      "destination": "docs/README_POLICY_RECOVERY_RU.md",
+      "rewrite_bat": false
+    },
+    {
+      "source": "royale-ai-v0.3.0-upgrade",
+      "destination": "project_legacy/old_unpacked/royale-ai-v0.3.0-upgrade",
+      "rewrite_bat": false
+    }
+  ],
+  "readmes": [
+    "README.md",
+    "README_RU.md"
+  ],
+  "status": "complete"
+}

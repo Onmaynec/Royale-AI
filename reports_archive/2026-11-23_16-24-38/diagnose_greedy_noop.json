@@ -1,0 +1,74 @@
+{
+  "schema": 1,
+  "created_utc": "2026-11-23T10:21:45.317121+00:00",
+  "candidate_a": "D:\\Worck\\Мои проекты GitHub\\Royale-AI-v0.2.0\\royale-ai-v0.2.0\\archive_models\\universal_v020\\000000067032",
+  "reference_b": "noop",
+  "seed_start": 46001,
+  "greedy": true,
+  "factory_config": "D:\\Worck\\Мои проекты GitHub\\Royale-AI-v0.2.0\\royale-ai-v0.2.0\\runs\\universal_v020\\environment_factory_config.json",
+  "opponent_kind": "scripted",
+  "evaluation": {
+    "pairs": 2,
+    "games": 4,
+    "a_wins": 0,
+    "draws": 4,
+    "a_losses": 0,
+    "a_score": 0.5,
+    "a_score_ci95_bootstrap_pairs": [
+      0.5,
+      0.5
+    ],
+    "a_demonstrably_better": false,
+    "notes": [
+      "Score counts draws as half a point.",
+      "Bootstrap resamples pairs; interval is approximate and simulator-only.",
+      "Same seed is used for both seat assignments; seat swap may change deck assignment."
+    ],
+    "diagnostics": {
+      "zero_zero_crown_games": 4,
+      "tied_crowns_but_winner_decided": 0,
+      "games_without_engine_winner": 0,
+      "warnings": [
+        "Every battle reported zero crowns. Check greedy policy against random/noop and stochastic mode before trusting model comparisons.",
+        "All games were draws; this evaluation cannot discriminate model strength."
+      ]
+    },
+    "games_detail": [
+      {
+        "seed": 46001,
+        "a_blue_crowns": [
+          0,
+          0
+        ],
+        "a_red_crowns": [
+          0,
+          0
+        ],
+        "a_blue_winner": 2,
+        "a_red_winner": 2,
+        "a_scores": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "seed": 46002,
+        "a_blue_crowns": [
+          0,
+          0
+        ],
+        "a_red_crowns": [
+          0,
+          0
+        ],
+        "a_blue_winner": 2,
+        "a_red_winner": 2,
+        "a_scores": [
+          0.5,
+          0.5
+        ]
+      }
+    ]
+  },
+  "claim": "Only a paired evaluation in the offline simulator; not a real-match win rate."
+}

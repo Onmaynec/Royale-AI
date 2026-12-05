@@ -1,0 +1,6 @@
+{"event": "evaluation_start", "pairs": 1, "games": 2, "candidate": "D:\\Worck\\Мои проекты GitHub\\Royale-AI-v0.2.0\\royale-ai-v0.2.0\\archive_models\\universal_v020\\000000067032", "reference": "D:\\Worck\\Мои проекты GitHub\\Royale-AI-v0.2.0\\royale-ai-v0.2.0\\archive_models\\universal_v020\\000000034200", "seed_start": 42001}
+{"event": "battle_start", "game": 1, "total": 2, "pair": 1, "seed": 42001, "a_seat": "blue"}
+{"event": "battle_end", "game": 1, "total": 2, "pair": 1, "seed": 42001, "a_seat": "blue", "crowns": [0, 0], "a_score": 0.5, "elapsed_seconds": 3.755}
+{"event": "battle_start", "game": 2, "total": 2, "pair": 1, "seed": 42001, "a_seat": "red"}
+{"event": "battle_end", "game": 2, "total": 2, "pair": 1, "seed": 42001, "a_seat": "red", "crowns": [0, 0], "a_score": 0.5, "elapsed_seconds": 3.267}
+{"event": "evaluation_end", "games": 2, "a_score": 0.5}

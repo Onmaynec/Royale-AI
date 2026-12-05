@@ -1,0 +1,12 @@
+[
+  {
+    "id": "basic_control",
+    "weight": 1,
+    "cards": ["Knight", "Archer", "Giant", "Minions", "Fireball", "Zap", "Cannon", "Musketeer"]
+  },
+  {
+    "id": "hog_cycle",
+    "weight": 1,
+    "cards": ["HogRider", "Valkyrie", "Skeletons", "IceSpirits", "Fireball", "Log", "Cannon", "Musketeer"]
+  }
+]

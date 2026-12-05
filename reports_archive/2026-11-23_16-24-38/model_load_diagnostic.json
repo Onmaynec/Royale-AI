@@ -1,0 +1,21 @@
+{
+  "created_utc": "2026-11-23T10:55:39.314285+00:00",
+  "model": "D:\\Worck\\Мои проекты GitHub\\Royale-AI-v0.2.0\\royale-ai-v0.2.0\\archive_models\\universal_v020\\000000067032",
+  "factory_config": "D:\\Worck\\Мои проекты GitHub\\Royale-AI-v0.2.0\\royale-ai-v0.2.0\\runs\\universal_v020\\environment_factory_config.json",
+  "python": "3.12.10 (tags/v3.12.10:0cc8128, Apr  8 2025, 12:21:36) [MSC v.1943 64 bit (AMD64)]",
+  "platform": "Windows-11-10.0.26100-SP0",
+  "package_versions": {
+    "royalelearn": "0.5.26",
+    "royalegym": "0.1.31",
+    "royalesim": "0.1.55",
+    "torch": "2.11.0+cu128"
+  },
+  "timeout_seconds": 90,
+  "stack_after_seconds": 15,
+  "stack_file": "D:\\Worck\\Мои проекты GitHub\\Royale-AI-v0.2.0\\royale-ai-v0.2.0\\reports\\model_load_stack.txt",
+  "console_file": "D:\\Worck\\Мои проекты GitHub\\Royale-AI-v0.2.0\\royale-ai-v0.2.0\\reports\\model_load_console.txt",
+  "exit_code": 0,
+  "elapsed_seconds": 44.062,
+  "timed_out": false,
+  "status": "ok"
+}

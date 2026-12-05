@@ -1,0 +1,13 @@
+{
+  "source": "manual_demo",
+  "confidence": 1.0,
+  "elixir": 6,
+  "enemy_pressure": 0.82,
+  "threatened_lane": "right",
+  "hand": [
+    {"name": "Test Defender A", "cost": 3, "role": "defense", "strength": 0.78},
+    {"name": "Test Defender B", "cost": 5, "role": "hybrid", "strength": 0.85},
+    {"name": "Test Attacker A", "cost": 4, "role": "attack", "strength": 0.90},
+    {"name": "Test Attacker B", "cost": 6, "role": "attack", "strength": 0.72}
+  ]
+}

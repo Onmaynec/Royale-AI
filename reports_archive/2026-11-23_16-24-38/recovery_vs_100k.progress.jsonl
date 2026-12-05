@@ -1,0 +1,82 @@
+{"event": "evaluation_start", "pairs": 20, "games": 40, "candidate": "D:\\Worck\\Мои проекты GitHub\\Royale-AI-v0.2.0\\royale-ai-v0.2.0\\runs\\universal_v020\\checkpoints\\000000083448", "reference": "D:\\Worck\\Мои проекты GitHub\\Royale-AI-v0.2.0\\royale-ai-v0.2.0\\archive_models\\universal_v020\\000000067032", "seed_start": 42001}
+{"event": "battle_start", "game": 1, "total": 40, "pair": 1, "seed": 42001, "a_seat": "blue"}
+{"event": "battle_end", "game": 1, "total": 40, "pair": 1, "seed": 42001, "a_seat": "blue", "crowns": [0, 0], "a_score": 0.5, "elapsed_seconds": 3.773}
+{"event": "battle_start", "game": 2, "total": 40, "pair": 1, "seed": 42001, "a_seat": "red"}
+{"event": "battle_end", "game": 2, "total": 40, "pair": 1, "seed": 42001, "a_seat": "red", "crowns": [0, 0], "a_score": 0.5, "elapsed_seconds": 3.17}
+{"event": "battle_start", "game": 3, "total": 40, "pair": 2, "seed": 42002, "a_seat": "blue"}
+{"event": "battle_end", "game": 3, "total": 40, "pair": 2, "seed": 42002, "a_seat": "blue", "crowns": [0, 0], "a_score": 0.5, "elapsed_seconds": 3.264}
+{"event": "battle_start", "game": 4, "total": 40, "pair": 2, "seed": 42002, "a_seat": "red"}
+{"event": "battle_end", "game": 4, "total": 40, "pair": 2, "seed": 42002, "a_seat": "red", "crowns": [0, 0], "a_score": 0.5, "elapsed_seconds": 3.13}
+{"event": "battle_start", "game": 5, "total": 40, "pair": 3, "seed": 42003, "a_seat": "blue"}
+{"event": "battle_end", "game": 5, "total": 40, "pair": 3, "seed": 42003, "a_seat": "blue", "crowns": [0, 0], "a_score": 0.5, "elapsed_seconds": 3.26}
+{"event": "battle_start", "game": 6, "total": 40, "pair": 3, "seed": 42003, "a_seat": "red"}
+{"event": "battle_end", "game": 6, "total": 40, "pair": 3, "seed": 42003, "a_seat": "red", "crowns": [0, 0], "a_score": 0.5, "elapsed_seconds": 3.201}
+{"event": "battle_start", "game": 7, "total": 40, "pair": 4, "seed": 42004, "a_seat": "blue"}
+{"event": "battle_end", "game": 7, "total": 40, "pair": 4, "seed": 42004, "a_seat": "blue", "crowns": [0, 0], "a_score": 0.5, "elapsed_seconds": 3.211}
+{"event": "battle_start", "game": 8, "total": 40, "pair": 4, "seed": 42004, "a_seat": "red"}
+{"event": "battle_end", "game": 8, "total": 40, "pair": 4, "seed": 42004, "a_seat": "red", "crowns": [0, 0], "a_score": 0.5, "elapsed_seconds": 3.197}
+{"event": "battle_start", "game": 9, "total": 40, "pair": 5, "seed": 42005, "a_seat": "blue"}
+{"event": "battle_end", "game": 9, "total": 40, "pair": 5, "seed": 42005, "a_seat": "blue", "crowns": [0, 0], "a_score": 0.5, "elapsed_seconds": 3.261}
+{"event": "battle_start", "game": 10, "total": 40, "pair": 5, "seed": 42005, "a_seat": "red"}
+{"event": "battle_end", "game": 10, "total": 40, "pair": 5, "seed": 42005, "a_seat": "red", "crowns": [0, 0], "a_score": 0.5, "elapsed_seconds": 3.246}
+{"event": "battle_start", "game": 11, "total": 40, "pair": 6, "seed": 42006, "a_seat": "blue"}
+{"event": "battle_end", "game": 11, "total": 40, "pair": 6, "seed": 42006, "a_seat": "blue", "crowns": [0, 0], "a_score": 0.5, "elapsed_seconds": 3.191}
+{"event": "battle_start", "game": 12, "total": 40, "pair": 6, "seed": 42006, "a_seat": "red"}
+{"event": "battle_end", "game": 12, "total": 40, "pair": 6, "seed": 42006, "a_seat": "red", "crowns": [0, 0], "a_score": 0.5, "elapsed_seconds": 3.292}
+{"event": "battle_start", "game": 13, "total": 40, "pair": 7, "seed": 42007, "a_seat": "blue"}
+{"event": "battle_end", "game": 13, "total": 40, "pair": 7, "seed": 42007, "a_seat": "blue", "crowns": [0, 0], "a_score": 0.5, "elapsed_seconds": 3.367}
+{"event": "battle_start", "game": 14, "total": 40, "pair": 7, "seed": 42007, "a_seat": "red"}
+{"event": "battle_end", "game": 14, "total": 40, "pair": 7, "seed": 42007, "a_seat": "red", "crowns": [0, 0], "a_score": 0.5, "elapsed_seconds": 3.429}
+{"event": "battle_start", "game": 15, "total": 40, "pair": 8, "seed": 42008, "a_seat": "blue"}
+{"event": "battle_end", "game": 15, "total": 40, "pair": 8, "seed": 42008, "a_seat": "blue", "crowns": [0, 0], "a_score": 0.5, "elapsed_seconds": 3.12}
+{"event": "battle_start", "game": 16, "total": 40, "pair": 8, "seed": 42008, "a_seat": "red"}
+{"event": "battle_end", "game": 16, "total": 40, "pair": 8, "seed": 42008, "a_seat": "red", "crowns": [0, 0], "a_score": 0.5, "elapsed_seconds": 3.125}
+{"event": "battle_start", "game": 17, "total": 40, "pair": 9, "seed": 42009, "a_seat": "blue"}
+{"event": "battle_end", "game": 17, "total": 40, "pair": 9, "seed": 42009, "a_seat": "blue", "crowns": [0, 0], "a_score": 0.5, "elapsed_seconds": 3.177}
+{"event": "battle_start", "game": 18, "total": 40, "pair": 9, "seed": 42009, "a_seat": "red"}
+{"event": "battle_end", "game": 18, "total": 40, "pair": 9, "seed": 42009, "a_seat": "red", "crowns": [0, 0], "a_score": 0.5, "elapsed_seconds": 3.374}
+{"event": "battle_start", "game": 19, "total": 40, "pair": 10, "seed": 42010, "a_seat": "blue"}
+{"event": "battle_end", "game": 19, "total": 40, "pair": 10, "seed": 42010, "a_seat": "blue", "crowns": [0, 0], "a_score": 0.5, "elapsed_seconds": 3.427}
+{"event": "battle_start", "game": 20, "total": 40, "pair": 10, "seed": 42010, "a_seat": "red"}
+{"event": "battle_end", "game": 20, "total": 40, "pair": 10, "seed": 42010, "a_seat": "red", "crowns": [0, 0], "a_score": 0.5, "elapsed_seconds": 3.306}
+{"event": "battle_start", "game": 21, "total": 40, "pair": 11, "seed": 42011, "a_seat": "blue"}
+{"event": "battle_end", "game": 21, "total": 40, "pair": 11, "seed": 42011, "a_seat": "blue", "crowns": [0, 0], "a_score": 0.5, "elapsed_seconds": 3.419}
+{"event": "battle_start", "game": 22, "total": 40, "pair": 11, "seed": 42011, "a_seat": "red"}
+{"event": "battle_end", "game": 22, "total": 40, "pair": 11, "seed": 42011, "a_seat": "red", "crowns": [0, 0], "a_score": 0.5, "elapsed_seconds": 3.456}
+{"event": "battle_start", "game": 23, "total": 40, "pair": 12, "seed": 42012, "a_seat": "blue"}
+{"event": "battle_end", "game": 23, "total": 40, "pair": 12, "seed": 42012, "a_seat": "blue", "crowns": [0, 0], "a_score": 0.5, "elapsed_seconds": 3.399}
+{"event": "battle_start", "game": 24, "total": 40, "pair": 12, "seed": 42012, "a_seat": "red"}
+{"event": "battle_end", "game": 24, "total": 40, "pair": 12, "seed": 42012, "a_seat": "red", "crowns": [0, 0], "a_score": 0.5, "elapsed_seconds": 3.877}
+{"event": "battle_start", "game": 25, "total": 40, "pair": 13, "seed": 42013, "a_seat": "blue"}
+{"event": "battle_end", "game": 25, "total": 40, "pair": 13, "seed": 42013, "a_seat": "blue", "crowns": [0, 0], "a_score": 0.5, "elapsed_seconds": 4.824}
+{"event": "battle_start", "game": 26, "total": 40, "pair": 13, "seed": 42013, "a_seat": "red"}
+{"event": "battle_end", "game": 26, "total": 40, "pair": 13, "seed": 42013, "a_seat": "red", "crowns": [0, 0], "a_score": 0.5, "elapsed_seconds": 4.434}
+{"event": "battle_start", "game": 27, "total": 40, "pair": 14, "seed": 42014, "a_seat": "blue"}
+{"event": "battle_end", "game": 27, "total": 40, "pair": 14, "seed": 42014, "a_seat": "blue", "crowns": [0, 0], "a_score": 0.5, "elapsed_seconds": 4.296}
+{"event": "battle_start", "game": 28, "total": 40, "pair": 14, "seed": 42014, "a_seat": "red"}
+{"event": "battle_end", "game": 28, "total": 40, "pair": 14, "seed": 42014, "a_seat": "red", "crowns": [0, 0], "a_score": 0.5, "elapsed_seconds": 4.098}
+{"event": "battle_start", "game": 29, "total": 40, "pair": 15, "seed": 42015, "a_seat": "blue"}
+{"event": "battle_end", "game": 29, "total": 40, "pair": 15, "seed": 42015, "a_seat": "blue", "crowns": [0, 0], "a_score": 0.5, "elapsed_seconds": 4.855}
+{"event": "battle_start", "game": 30, "total": 40, "pair": 15, "seed": 42015, "a_seat": "red"}
+{"event": "battle_end", "game": 30, "total": 40, "pair": 15, "seed": 42015, "a_seat": "red", "crowns": [0, 0], "a_score": 0.5, "elapsed_seconds": 4.214}
+{"event": "battle_start", "game": 31, "total": 40, "pair": 16, "seed": 42016, "a_seat": "blue"}
+{"event": "battle_end", "game": 31, "total": 40, "pair": 16, "seed": 42016, "a_seat": "blue", "crowns": [0, 0], "a_score": 0.5, "elapsed_seconds": 4.277}
+{"event": "battle_start", "game": 32, "total": 40, "pair": 16, "seed": 42016, "a_seat": "red"}
+{"event": "battle_end", "game": 32, "total": 40, "pair": 16, "seed": 42016, "a_seat": "red", "crowns": [0, 0], "a_score": 0.5, "elapsed_seconds": 4.467}
+{"event": "battle_start", "game": 33, "total": 40, "pair": 17, "seed": 42017, "a_seat": "blue"}
+{"event": "battle_end", "game": 33, "total": 40, "pair": 17, "seed": 42017, "a_seat": "blue", "crowns": [0, 0], "a_score": 0.5, "elapsed_seconds": 4.508}
+{"event": "battle_start", "game": 34, "total": 40, "pair": 17, "seed": 42017, "a_seat": "red"}
+{"event": "battle_end", "game": 34, "total": 40, "pair": 17, "seed": 42017, "a_seat": "red", "crowns": [0, 0], "a_score": 0.5, "elapsed_seconds": 4.256}
+{"event": "battle_start", "game": 35, "total": 40, "pair": 18, "seed": 42018, "a_seat": "blue"}
+{"event": "battle_end", "game": 35, "total": 40, "pair": 18, "seed": 42018, "a_seat": "blue", "crowns": [0, 0], "a_score": 0.5, "elapsed_seconds": 4.765}
+{"event": "battle_start", "game": 36, "total": 40, "pair": 18, "seed": 42018, "a_seat": "red"}
+{"event": "battle_end", "game": 36, "total": 40, "pair": 18, "seed": 42018, "a_seat": "red", "crowns": [0, 0], "a_score": 0.5, "elapsed_seconds": 4.103}
+{"event": "battle_start", "game": 37, "total": 40, "pair": 19, "seed": 42019, "a_seat": "blue"}
+{"event": "battle_end", "game": 37, "total": 40, "pair": 19, "seed": 42019, "a_seat": "blue", "crowns": [0, 0], "a_score": 0.5, "elapsed_seconds": 4.259}
+{"event": "battle_start", "game": 38, "total": 40, "pair": 19, "seed": 42019, "a_seat": "red"}
+{"event": "battle_end", "game": 38, "total": 40, "pair": 19, "seed": 42019, "a_seat": "red", "crowns": [0, 0], "a_score": 0.5, "elapsed_seconds": 3.974}
+{"event": "battle_start", "game": 39, "total": 40, "pair": 20, "seed": 42020, "a_seat": "blue"}
+{"event": "battle_end", "game": 39, "total": 40, "pair": 20, "seed": 42020, "a_seat": "blue", "crowns": [0, 0], "a_score": 0.5, "elapsed_seconds": 5.552}
+{"event": "battle_start", "game": 40, "total": 40, "pair": 20, "seed": 42020, "a_seat": "red"}
+{"event": "battle_end", "game": 40, "total": 40, "pair": 20, "seed": 42020, "a_seat": "red", "crowns": [0, 0], "a_score": 0.5, "elapsed_seconds": 5.082}
+{"event": "evaluation_end", "games": 40, "a_score": 0.5}
