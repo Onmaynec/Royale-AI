@@ -1,6 +1,6 @@
-"""Royale AI v0.4.6 CLI: offline simulator training + read-only BlueStacks capture.
+"""Royale AI v0.5.0 CLI: offline training and opt-in Android USB prototype.
 
-No gameplay commands are sent to any game client.
+Phone commands are opt-in; offline training and legacy capture are unchanged.
 """
 from __future__ import annotations
 
@@ -16,7 +16,7 @@ from royale_ai.schema import Observation
 
 
 def build_parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(description="Royale AI v0.4.6 | offline neural trainer and capture")
+    parser = argparse.ArgumentParser(description="Royale AI v0.5.0 | offline trainer and Android USB prototype")
     sub = parser.add_subparsers(dest="command", required=True)
     sub.add_parser("windows", help="List visible Windows applications (including BlueStacks)")
     cap = sub.add_parser("capture", help="Record read-only BlueStacks frames")
@@ -88,12 +88,17 @@ def build_parser() -> argparse.ArgumentParser:
     report.add_argument("--run", type=Path, default=Path("runs/universal_v020"))
     report.add_argument("--output", type=Path, default=Path("reports/training_dashboard.html"))
     report.add_argument("--verify-hashes", action="store_true")
+    from royale_ai.phone.cli import register as register_phone
+    register_phone(sub)
     return parser
 
 
 def main() -> int:
     args = build_parser().parse_args()
     try:
+        if args.command == "phone":
+            from royale_ai.phone.cli import handle
+            return handle(args)
         if args.command == "windows":
             from royale_ai.windows import list_windows
             for w in list_windows():

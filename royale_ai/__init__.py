@@ -1,2 +1,2 @@
-"""Royale AI: offline agent foundation and desktop capture tools."""
-__version__ = "0.1.0"
+"""Royale AI: offline training and Android USB vision prototype."""
+__version__ = "0.5.0"
