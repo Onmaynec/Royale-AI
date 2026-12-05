@@ -125,6 +125,26 @@ class GeometryTests(unittest.TestCase):
         self.assertTrue(all(scan.slot_visible))
         self.assertIsNotNone(scan.deploy)
 
+    def test_training_exit_button_and_dealing_animation(self):
+        # Regression based on measured geometry of the actual training HUD:
+        # the exit button interrupts the left pane and two cards are not dealt.
+        # This fixture uses only synthetic colors and random card textures.
+        for scale in (1,2,3):
+            f=make_frame(7,scale=scale)
+            layout=detect_layout(f)
+            f[772*scale:820*scale,8*scale:68*scale]=(135,45,165)
+            for i in (2,3):
+                crop(f,layout.slots[i])[:]=(190,75,25)
+            left=f[760*scale:820*scale,8*scale:68*scale].astype(np.int16)
+            b,g,r=left.transpose(2,0,1)
+            # Old v0.5.4 continuity requirement was >=60% blue here.
+            self.assertLess(float(((b>g+15)&(b>r+35)&(b>70)).mean()),.60)
+            scan=scan_layout(f)
+            self.assertEqual(scan.hud_y,760*scale)
+            self.assertIsNotNone(scan.layout)
+            self.assertEqual(scan.level,7)
+            self.assertEqual(scan.slot_visible,(True,True,False,False))
+
     def test_partially_hidden_header_uses_left_pane_and_bar(self):
         f=make_frame(6)
         f[760:778,100:320]=(35,60,180)
@@ -249,6 +269,11 @@ class LiveLoopTests(unittest.TestCase):
             self.assertEqual(summary["captured_frames"],63)
             self.assertEqual(summary["last_scene"]["elixir"],2)
             self.assertTrue(summary["last_scene"]["battle"])
+            pngs=sorted((args.output/"diagnostics").glob("*.png"))
+            self.assertGreaterEqual(len(pngs),4)
+            self.assertLessEqual(len(pngs),12)
+            first=json.loads(pngs[0].with_suffix(".json").read_text())
+            self.assertIn("resolution",first)
 
     def test_gui_preview_does_not_arm_when_slot_missing(self):
         import sys

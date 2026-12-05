@@ -98,6 +98,8 @@ def run_live(args,client,*,clock=time.monotonic,sleep=time.sleep,write_png=_writ
     reason="time_limit"
     previous_state=None
     diagnostics=set()
+    timed_samples=0
+    last_sample=start
     # Do not keep showing the previous battle when another app is foreground.
     blank=np.zeros((600,300,3),dtype=np.uint8)
     print(f"LiveVision: профиль не нужен. {'A — разрешить касания после проверки.' if args.execute else 'Только наблюдение, без касаний.'}\n"
@@ -144,18 +146,26 @@ def run_live(args,client,*,clock=time.monotonic,sleep=time.sleep,write_png=_writ
                 if locked:
                     status="INPUT LOCKED"
                 latest=scan.as_dict()
+                if frame is not None:
+                    latest["resolution"]=[int(frame.shape[1]),int(frame.shape[0])]
                 if scene is not None:
                     latest["pressure"]=scene.pressure
                     latest["lane"]=scene.lane
                 emit("frame",capture_ms=round((clock()-tick)*1000),scene=latest,
                      status=status,armed=armed,move=move.as_dict() if move else None)
-                # Retain a bounded set of representative game screenshots:
-                # first HUD absent, partial HUD, full HUD, each missing-slot pattern.
+                # Reserve half the diagnostic budget for time-based samples.
+                # A detector stuck on one status must still retain actual battle frames.
                 state=("adb" if error else "no_hud" if scan.hud_y is None else
                        "partial" if scan.layout is None else "geometry",
                        tuple(scan.slot_visible),scan.elixir is not None,scan.deploy is not None,len(scan.anchors))
-                if frame is not None and state not in diagnostics and len(diagnostics)<12:
-                    diagnostics.add(state)
+                new_state=state not in diagnostics and len(diagnostics)<6
+                timed=clock()-last_sample>=25 and timed_samples<6
+                if frame is not None and (new_state or timed):
+                    if new_state:
+                        diagnostics.add(state)
+                    if timed:
+                        timed_samples+=1
+                        last_sample=clock()
                     name=f"diagnostics/{count:06d}"
                     try:
                         write_png(out/(name+".png"),frame)

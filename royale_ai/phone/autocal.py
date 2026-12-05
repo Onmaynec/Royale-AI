@@ -149,25 +149,45 @@ def scan_layout(frame) -> LayoutScan:
     left,right=round(.06*w),round(.94*w)
     blue_rows=blue[:,left:right].mean(axis=1)
     left_rows=blue[:,round(.02*w):round(.17*w)].mean(axis=1)
-    # First try the actual separator. If card animation obscures it,
-    # use a left-pane transition only if independently supported by bar pixels.
-    candidates=[a for a,z in _runs((blue_rows>=.52)&(left_rows>=.60))
-                if .65*h<=a<=.94*h
-                and max(4,round(.012*w))<=z-a<=.11*w
-                and .22*w<=h-a<=.46*w
-                and left_rows[a:min(h,a+round(.15*w))].mean()>=.60]
+    # Find the horizontal separator, not the contents of the left pane.
+    # Training battles have a red/purple exit button interrupting that pane.
+    # The user-captured battle start has only 55% blue down the left strip
+    # even with a perfectly visible HUD. Never require continuous left blue.
+    right_rows=blue[:,round(.965*w):round(.995*w)].mean(axis=1)
+    def track_support(a):
+        y1,y2=round(a+.285*w),round(a+.319*w)
+        if not (0<=y1<y2<=h):
+            return 0.
+        return float(bar_surface_mask(frame[y1:y2,round(.278*w):round(.962*w)]).mean())
+    def plausible(a):
+        return .65*h<=a<=.94*h and .319*w<=h-a<=.46*w
+    candidates=[]
+    for a,z in _runs((blue_rows>=.52)&((left_rows>=.60)|(right_rows>=.60))):
+        if not (plausible(a) and max(4,round(.012*w))<=z-a<=.11*w):
+            continue
+        track=track_support(a)
+        # Independent support: the elixir track OR either outer pane.
+        # This leaves partial observations available when the track is hidden.
+        end=min(h,a+round(.15*w))
+        side=max(float(left_rows[a:end].mean()),float(right_rows[a:end].mean()))
+        if track>=.72 or side>=.55:
+            candidates.append((a,track,float(blue_rows[a:z].mean())))
     if not candidates:
-        for a,z in _runs(left_rows>=.65):
-            if not (.65*h<=a<=.94*h and .29*w<=h-a<=.41*w and z-a>=.09*w):
-                continue
-            y1,y2=round(a+.285*w),round(a+.319*w)
-            if y2<=h and blue_rows[a:a+max(4,round(.02*w))].mean()>=.25:
-                bar=frame[y1:y2,round(.278*w):round(.962*w)]
-                if bar.size and bar_surface_mask(bar).mean()>=.72:
-                    candidates.append(a)
+        # Animation can interrupt the separator itself; side transitions
+        # are candidates only when the independently visible track agrees.
+        for rows in (left_rows,right_rows):
+            for a,z in _runs(rows>=.65):
+                if not (plausible(a) and z-a>=.09*w):
+                    continue
+                track=track_support(a)
+                stripe=float(blue_rows[a:a+max(4,round(.02*w))].mean())
+                if track>=.72 and stripe>=.25:
+                    candidates.append((a,track,stripe))
     if not candidates:
         return LayoutScan(issues=("Панель карт пока не видна.",))
-    hud_y=min(candidates)
+    # Prefer independently supported candidates near the expected HUD height,
+    # rather than any earlier blue effect in the lower battlefield.
+    hud_y=max(candidates,key=lambda v:(v[1]>=.72,-abs((h-v[0])/w-.342),v[2]))[0]
     issues=[]
     try:
         arena=_rect(0,0,w,hud_y,w,h)
