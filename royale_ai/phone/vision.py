@@ -8,6 +8,7 @@ import numpy as np
 
 from royale_ai.schema import Card, Observation
 from .profile import Profile
+from .autocal import appearance_signature, appearance_score, read_visual_elixir
 
 
 def similarity(a, b) -> float:
@@ -68,11 +69,17 @@ class Slot:
     card: Card | None
     score: float
     margin: float
+    appearance: np.ndarray | None = None
+
+    @property
+    def visible(self):
+        return self.card is not None or self.appearance is not None
 
     def as_dict(self):
         return {"slot": self.index+1, "card": self.card.name if self.card else None,
                 "cost": self.card.cost if self.card else None, "score": round(self.score,3),
-                "margin": round(self.margin,3)}
+                "margin": round(self.margin,3), "visible": self.visible,
+                "identity": "named" if self.card else "visual_only" if self.appearance is not None else "unknown"}
 
 
 @dataclass(frozen=True)
@@ -103,7 +110,11 @@ class Scene:
 class Vision:
     def __init__(self, profile: Profile):
         self.profile = profile
-        elixir_segments(profile.elixir_full)
+        if profile.automatic:
+            if read_visual_elixir(profile.elixir_full,profile.elixir_full)[0]!=10:
+                raise ValueError("Эталон автоматического эликсира не подтверждён.")
+        else:
+            elixir_segments(profile.elixir_full)
 
     def anchor_scores(self, frame):
         self.profile.check_frame(frame)
@@ -112,6 +123,9 @@ class Vision:
     def slot(self, frame, i):
         p = self.profile
         image = p.slots[i].crop(frame)
+        if p.automatic:
+            signature = appearance_signature(image)
+            return Slot(i,None,1. if signature is not None else 0.,0.,signature)
         by_name = {}
         for template in p.cards:
             score = similarity(image, template.image)
@@ -155,6 +169,12 @@ class Vision:
         names = [s.card.name for s in slots if s.card]
         slots = tuple(Slot(s.index,None,s.score,s.margin) if s.card and names.count(s.card.name)>1 else s
                       for s in slots)
-        elixir, fractions = read_elixir(self.profile.elixir.crop(frame), self.profile.elixir_full)
+        # Identical artwork in two slots usually means a layout failure.
+        if self.profile.automatic:
+            invalid = {i for i in range(len(slots)) for j in range(len(slots)) if i!=j
+                       and appearance_score(slots[i].appearance,slots[j].appearance)>.94}
+            slots = tuple(Slot(s.index,None,0.,0.) if i in invalid else s for i,s in enumerate(slots))
+        reader = read_visual_elixir if self.profile.automatic else read_elixir
+        elixir, fractions = reader(self.profile.elixir.crop(frame), self.profile.elixir_full)
         pressure,lane = self.pressure(frame)
         return Scene(scores,True,slots,elixir,tuple(fractions),pressure,lane)

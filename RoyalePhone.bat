@@ -13,14 +13,16 @@ echo ========================================================
 echo                  ROYALE AI - ANDROID USB
 echo ========================================================
 echo 1. Check USB and foreground game
-echo 2. Calibrate profile (full elixir, training battle)
-echo 3. Add card templates
+echo 2. AUTO calibration (no manual selection)
+echo 3. Add named card templates (optional, manual profile)
 echo 4. Capture screenshot
-echo 5. Observe vision (NO TOUCHES)
-echo 6. Test baseline with touches (A to start; Q to stop)
+echo 5. AUTO observe vision (NO TOUCHES)
+echo 6. AUTO test with touches (A to start; Q to stop)
+echo 7. Legacy manual calibration (optional)
 echo 0. Exit
-choice /c 1234560 /n /m "Choose: "
-if errorlevel 7 exit /b 0
+choice /c 12345670 /n /m "Choose: "
+if errorlevel 8 exit /b 0
+if errorlevel 7 goto manual
 if errorlevel 6 goto execute
 if errorlevel 5 goto observe
 if errorlevel 4 goto capture
@@ -33,6 +35,9 @@ goto menu
 goto done
 :calibrate
 ".venv\Scripts\python.exe" -u main.py phone calibrate
+goto done
+:manual
+".venv\Scripts\python.exe" -u main.py phone calibrate --manual
 goto done
 :sample
 ".venv\Scripts\python.exe" -u main.py phone sample

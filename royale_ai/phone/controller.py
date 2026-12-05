@@ -3,30 +3,44 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 import time
+from typing import TYPE_CHECKING
 
 from royale_ai.policy import decide
-from .profile import Profile
-from .vision import Scene
+if TYPE_CHECKING:
+    from .profile import Profile
+    from .vision import Scene
+from .autocal import appearance_score
 
 
 @dataclass(frozen=True)
 class Move:
     slot: int
     card: str
-    cost: int
+    cost: int | None
     select: tuple[int,int]
     deploy: tuple[int,int]
     reason: str
 
     def as_dict(self):
         return {"slot":self.slot+1,"card":self.card,"cost":self.cost,"select":list(self.select),
-                "deploy":list(self.deploy),"reason":self.reason,"policy":"baseline-v0.1"}
+                "deploy":list(self.deploy),"reason":self.reason,"policy":"visual-slot-v0.2" if self.cost is None else "baseline-v0.1"}
 
 
 def plan_move(profile: Profile, scene: Scene) -> Move | None:
     if not scene.battle or scene.elixir is None:
         return None
-    # All four slots must be recognized. Unknown templates never become moves.
+    if profile.automatic:
+        # Without a named card and its cost, wait until the entire elixir
+        # bar is visually full. This is a transport-test policy, not tactics.
+        if scene.elixir != 10 or len(scene.slots)!=4 or not all(s.visible for s in scene.slots):
+            return None
+        slot=scene.slots[0]
+        if slot.appearance is None:
+            return None
+        x,y=profile.deploy.point(.70 if scene.lane=="right" else .30,.50)
+        return Move(slot.index,f"Slot {slot.index+1} (unknown card)",None,
+                    profile.slots[slot.index].point(),(x,y),"full elixir; anonymous visual slot")
+    # All four named slots must be recognized. Unknown templates never become moves.
     if len(scene.slots) != 4 or any(s.card is None for s in scene.slots):
         return None
     decision = decide(scene.observation())
@@ -56,6 +70,8 @@ class Controller:
         self.actions = 0
         self.confirmed = 0
         self.stopped = False
+        self.planned_appearance = None
+        self.confirm_candidate = None
 
     def consider(self, scene: Scene):
         if self.stopped:
@@ -65,17 +81,31 @@ class Controller:
             return "battle_lost", None
         now = self.clock()
         if self.pending is not None:
-            move, before, deadline = self.pending
+            move, before, deadline, before_appearance = self.pending
             if now >= deadline:
                 self.stopped = True
                 return "confirmation_timeout", None
             slot = scene.slots[move.slot] if len(scene.slots)==4 else None
-            changed = slot is not None and slot.card is not None and slot.card.name != move.card
-            dropped = (scene.elixir is not None and scene.elixir <= before-max(1,move.cost-1))
+            if self.profile.automatic:
+                # A changed slot must be visible, visibly different from the
+                # pre-tap card, and stable across two frames.
+                appearance = slot.appearance if slot is not None else None
+                changed = appearance is not None and appearance_score(appearance,before_appearance)<.55
+                dropped = scene.elixir is not None and scene.elixir <= before-1
+                if changed and dropped:
+                    if self.confirm_candidate is None or appearance_score(appearance,self.confirm_candidate)<.85:
+                        self.confirm_candidate = appearance
+                        return "confirming", None
+                else:
+                    self.confirm_candidate = None
+            else:
+                changed = slot is not None and slot.card is not None and slot.card.name != move.card
+                dropped = scene.elixir is not None and scene.elixir <= before-max(1,move.cost-1)
             # Require both independent signals. If the card cannot be identified
             # or regeneration masks the elixir delta then fail closed.
             if changed and dropped:
                 self.pending = None
+                self.confirm_candidate = None
                 self.confirmed += 1
                 self.earliest = now+self.cooldown
                 return "confirmed", move
@@ -83,6 +113,7 @@ class Controller:
         if now < self.earliest:
             return "cooldown", None
         move = plan_move(self.profile,scene)
+        self.planned_appearance = scene.slots[move.slot].appearance if move else None
         return ("ready", move) if move else ("hold", None)
 
     def dispatch(self, adb, vision, move: Move, *, sleep=time.sleep, max_age=2.0):
@@ -92,6 +123,10 @@ class Controller:
         started = self.clock()
         scene = vision.analyse(adb.capture_game())
         if self.clock()-started > max_age or plan_move(self.profile,scene) != move:
+            return "stale"
+        appearance = scene.slots[move.slot].appearance
+        if self.profile.automatic and (self.planned_appearance is None or
+                appearance_score(appearance,self.planned_appearance)<.85):
             return "stale"
         w,h = self.profile.width,self.profile.height
         # Second tap is only attempted after a fresh foreground check inside
@@ -108,6 +143,7 @@ class Controller:
         except BaseException:
             self.stopped = True
             raise
-        self.pending = (move,scene.elixir,self.clock()+self.confirm_timeout)
+        self.pending = (move,scene.elixir,self.clock()+self.confirm_timeout,appearance)
+        self.confirm_candidate = None
         self.actions += 1
         return "sent"

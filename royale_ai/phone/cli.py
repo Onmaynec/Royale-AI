@@ -10,6 +10,7 @@ import uuid
 from .adb import AdbClient, GAME_PACKAGE, find_adb
 
 DEFAULT_PROFILE = Path("data/phone/profile.json")
+DEFAULT_AUTO_PROFILE = Path("data/phone/auto_profile.json")
 
 
 def register(sub):
@@ -20,13 +21,15 @@ def register(sub):
     commands.add_parser("doctor", help="Проверить ADB и активное приложение")
     cap = commands.add_parser("capture", help="Сохранить PNG текущего игрового экрана")
     cap.add_argument("--output", type=Path)
-    cal = commands.add_parser("calibrate", help="Выбрать области интерфейса на снимке")
-    cal.add_argument("--profile", type=Path, default=DEFAULT_PROFILE)
+    cal = commands.add_parser("calibrate", help="Автоматически определить интерфейс боя")
+    cal.add_argument("--profile", type=Path)
+    cal.add_argument("--manual", action="store_true", help="Старая ручная калибровка (опционально)")
+    cal.add_argument("--timeout", type=float, default=60.)
     samples = commands.add_parser("sample", help="Добавить образцы видимых карт")
     samples.add_argument("--profile", type=Path, default=DEFAULT_PROFILE)
     samples.add_argument("--image", type=Path, help="Снимок из phone capture; иначе новый кадр с телефона")
     run = commands.add_parser("run", help="Запустить распознавание; по умолчанию без касаний")
-    run.add_argument("--profile", type=Path, default=DEFAULT_PROFILE)
+    run.add_argument("--profile", type=Path, help="Без указания: автоматический профиль")
     run.add_argument("--execute", action="store_true", help="Разрешить касания; A в окне для старта")
     run.add_argument("--headless", action="store_true", help="Только наблюдение без окна")
     run.add_argument("--interval", type=float, default=.6)
@@ -163,11 +166,12 @@ def _overlay(frame, profile, scene, move, status, armed):
     outline(profile.elixir,(200,80,200))
     for slot in scene.slots:
         r = profile.slots[slot.index]
-        outline(r,(0,200,0) if slot.card else (0,0,255))
+        outline(r,(0,200,0) if slot.visible else (0,0,255))
         # OpenCV built-in font is ASCII only; full names remain in console and JSON.
-        name = slot.card.name if slot.card else "UNKNOWN"
+        name = slot.card.name if slot.card else "VISUAL SLOT" if slot.visible else "UNKNOWN"
         name = name.encode("ascii","replace").decode()
-        cv2.putText(image,f"{slot.index+1}: {name} {slot.score:.2f}",(r.x,max(20,r.y-7)),
+        confidence = f" {slot.score:.2f}" if slot.card else ""
+        cv2.putText(image,f"{slot.index+1}: {name}{confidence}",(r.x,max(20,r.y-7)),
                     cv2.FONT_HERSHEY_SIMPLEX,.45,(255,255,255),2)
     if move:
         cv2.circle(image,move.deploy,13,(0,255,255),3)
@@ -192,13 +196,19 @@ def run_loop(args, client):
         not math.isfinite(args.max_seconds) or not 1<=args.max_seconds<=1800 or
         not 1<=args.max_actions<=500 or args.record_every<0):
         raise ValueError("Недопустимый интервал, лимит времени, действий или записи.")
-    profile = Profile.load(args.profile)
+    path = args.profile or DEFAULT_AUTO_PROFILE
+    if args.profile is None and not path.exists():
+        from .auto_profile import auto_calibrate
+        profile = auto_calibrate(client,path)
+    else:
+        profile = Profile.load(path)
     if profile.serial != client.serial:
         raise ValueError("Профиль относится к другому телефону.")
     vision = Vision(profile)
-    if args.execute and len({x.name for x in profile.cards}) < 8:
+    if args.execute and not profile.automatic and len({x.name for x in profile.cards}) < 8:
         raise ValueError("Для касаний требуются образцы всех восьми карт вашей колоды.")
     ctrl = Controller(profile)
+    policy_name = "visual-slot-v0.2" if profile.automatic else "baseline-v0.1"
     out = args.output or Path("reports/phone")/stamp()
     out.mkdir(parents=True,exist_ok=False)
     start = time.monotonic()
@@ -215,7 +225,7 @@ def run_loop(args, client):
             def emit(kind,**extra):
                 event = {"event":kind,"utc":datetime.now(timezone.utc).isoformat(),"frame":count,**extra}
                 log.write(json.dumps(event,ensure_ascii=False,allow_nan=False)+"\n")
-            emit("start",execution_enabled=args.execute,policy="baseline-v0.1")
+            emit("start",execution_enabled=args.execute,policy=policy_name)
             if not args.headless:
                 cv2.namedWindow(window,cv2.WINDOW_AUTOSIZE)
             while time.monotonic()-start<args.max_seconds:
@@ -243,7 +253,7 @@ def run_loop(args, client):
                         reason = "user_stop"
                         break
                     if key in (ord("a"),ord("A")) and args.execute and not armed:
-                        if scene.battle and scene.elixir is not None and all(s.card for s in scene.slots):
+                        if scene.battle and scene.elixir is not None and len(scene.slots)==4 and all(s.visible for s in scene.slots):
                             armed = True
                             emit("armed")
                             # Never deploy using the pre-arm frame.
@@ -263,7 +273,7 @@ def run_loop(args, client):
                     print(f"Подтверждено размещений: {ctrl.confirmed}",flush=True)
                 elif count==1 or count%10==0:
                     print(f"Кадр {count} | бой={scene.battle} | эликсир={scene.elixir} | "
-                          f"карты={[s.card.name if s.card else '?' for s in scene.slots]} | {status}",flush=True)
+                          f"карты={[s.card.name if s.card else f'слот {s.index+1}' if s.visible else '?' for s in scene.slots]} | {status}",flush=True)
                 time.sleep(max(0,args.interval-(time.monotonic()-tick)))
             emit("end",reason=reason,actions=ctrl.actions,confirmed=ctrl.confirmed)
     except KeyboardInterrupt:
@@ -277,7 +287,7 @@ def run_loop(args, client):
         save_json(out/"summary.json",{"frames":count,"actions_sent":ctrl.actions,
                   "placements_confirmed":ctrl.confirmed,"stop_reason":reason,
                   "pending_unconfirmed":ctrl.pending is not None,
-                  "policy":"baseline-v0.1","scope":"calibrated visual prototype, no PPO inference",
+                  "policy":policy_name,"scope":"calibrated visual prototype, no PPO inference",
                   "last_scene":latest.as_dict() if latest else None})
     print(f"Остановлено: {reason}. Отправлено {ctrl.actions}, подтверждено {ctrl.confirmed}.")
     return 0 if reason not in {"confirmation_timeout","battle_lost"} else 1
@@ -305,7 +315,11 @@ def handle(args):
         write_image(path,client.capture_game())
         print(path.resolve())
     elif action=="calibrate":
-        calibrate(client,args.profile)
+        if args.manual:
+            calibrate(client,args.profile or DEFAULT_PROFILE)
+        else:
+            from .auto_profile import auto_calibrate
+            auto_calibrate(client,args.profile or DEFAULT_AUTO_PROFILE,timeout=args.timeout)
     elif action=="sample":
         from .profile import Profile
         profile = Profile.load(args.profile,require_cards=False)

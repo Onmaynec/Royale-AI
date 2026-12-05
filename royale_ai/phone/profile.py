@@ -118,6 +118,7 @@ class Profile:
     anchor_threshold: float
     card_threshold: float
     card_margin: float
+    automatic: bool = False
 
     @classmethod
     def load(cls, path: Path, *, require_cards: bool = True):
@@ -171,7 +172,10 @@ class Profile:
             if min(image.shape[:2]) < 8 or float(cv2.cvtColor(image,cv2.COLOR_BGR2GRAY).std()) < 8:
                 raise ValueError(f"Непригодный образец карты {name}.")
             cards.append(CardTemplate(name,cost,role,float(strength),image))
-        if require_cards and not cards:
+        mode = data.get("mode", "named")
+        if mode not in {"named", "automatic"}:
+            raise ValueError("Неизвестный режим распознавания.")
+        if require_cards and not cards and mode != "automatic":
             raise ValueError("Нет ни одного обучающего образца. Выполните phone sample.")
         thresholds = [float(data.get(k,v)) for k,v in
                       (("anchor_threshold",.90),("card_threshold",.87),("card_margin",.06))]
@@ -179,7 +183,7 @@ class Profile:
                 .85<=thresholds[1]<=1 and .03<=thresholds[2]<=.3):
             raise ValueError("Пороги распознавания вне допустимого диапазона.")
         return cls(path,data["serial"],w,h,arena,deploy,slots,tuple(anchors),elixir,
-                   full,tuple(cards),*thresholds)
+                   full,tuple(cards),*thresholds,mode=="automatic")
 
     def check_frame(self, frame):
         if frame.shape != (self.height,self.width,3):
