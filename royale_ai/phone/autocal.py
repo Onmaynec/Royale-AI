@@ -1,7 +1,8 @@
 """Automatic battle HUD geometry from visible pixels (no game assets or OCR).
 
 The layout prior is checked against blue UI, four textured hand crops,
-the horizontal river, a grass deployment area, and a fully filled elixir bar.
+the visible horizontal river, a deployment area, and the elixir bar outline.
+The current amount of elixir and the presence of troops do not gate calibration.
 Unsupported layouts return a readable reason instead of guessing coordinates.
 """
 from __future__ import annotations
@@ -53,19 +54,32 @@ def magenta_mask(frame):
     return (r>g+35)&(b>g+35)&(r>90)&(b>90)
 
 
-def read_visual_elixir(current, full):
-    """Estimate whole filled cells without pretending to read the numeric label."""
-    if current.shape != full.shape:
-        return None, []
-    a,e=magenta_mask(current),magenta_mask(full)
-    cells=list(zip(np.array_split(a,10,axis=1),np.array_split(e,10,axis=1)))
-    if any(not exp.any() for _,exp in cells):
+def bar_surface_mask(frame):
+    """Both the dark-blue empty track and the purple filled part are valid."""
+    b,g,r=frame.astype(np.int16).transpose(2,0,1)
+    return magenta_mask(frame) | ((b<155)&(g<105)&(r<85)&(b>r+15))
+
+
+def read_visual_elixir(current, full=None):
+    """Estimate filled leading cells from pixels, independent of calibration fill.
+
+    The optional legacy reference is deliberately not used for fill measurement.
+    This is a visual estimate, not OCR; inconsistent patterns return unknown.
+    """
+    if current.ndim!=3 or current.shape[2]!=3 or min(current.shape[:2])<8:
         return None,[]
-    fractions=[float((actual&exp).sum()/exp.sum()) for actual,exp in cells]
+    if full is not None and current.shape!=full.shape:
+        return None,[]
+    # Reject overlays or incorrectly located regions rather than calling them 0.
+    if bar_surface_mask(current).mean()<.72:
+        return None,[]
+    a=magenta_mask(current)
+    # Column occupancy tolerates separators, highlights and the number overlay.
+    occupied=a.mean(axis=0)>=.45
+    fractions=[float(cell.mean()) for cell in np.array_split(occupied,10)]
     count=0
     for i,portion in enumerate(fractions):
-        # The number overlay may change a few pixels of the first cell.
-        threshold=.68 if i==0 and fractions[1]>=.86 else .86
+        threshold=.48 if i==0 and fractions[1]>=.86 else .86
         if i==9:
             threshold=.94
         if portion>=threshold:
@@ -74,8 +88,8 @@ def read_visual_elixir(current, full):
             count+=1
         elif i>count and portion>.24:
             return None,fractions
-    # A full estimate also requires visible fill at the very right end.
-    if count==10 and a[:,-max(2,round(a.shape[1]*.015)):].mean()<.70:
+    # Require the rightmost columns to be filled before reporting 10.
+    if count==10 and occupied[-max(2,round(a.shape[1]*.015)):].mean()<.75:
         count=9
     return count,fractions
 
@@ -89,35 +103,37 @@ def detect_layout(frame) -> Layout:
     b,g,r = frame.astype(np.int16).transpose(2,0,1)
     blue = (b>g+15)&(b>r+35)&(b>70)
     water = (b>r+40)&(g>r+20)&(g>60)&(b>65)&(b>g-20)
-    magenta = magenta_mask(frame)
     grass = (g>r+5)&(g>b+20)&(g>65)
     left,right=round(.06*w),round(.94*w)
-    # A full-width blue separator directly above the four cards.
+    # The upper HUD edge can be partly hidden by in-battle animations.
+    # Require a matching blue left pane; never infer a battle from color alone.
     blue_rows=blue[:,left:right].mean(axis=1)
-    candidates=[(a,z) for a,z in _runs(blue_rows>=.73)
-                if .65*h<=a<=.94*h and z-a>=max(4,round(.012*w))
-                and .22*w<=h-a<=.46*w]
+    left_rows=blue[:,round(.02*w):round(.17*w)].mean(axis=1)
+    candidates=[(a,z) for a,z in _runs((blue_rows>=.52)&(left_rows>=.60))
+                if .65*h<=a<=.94*h
+                and max(4,round(.012*w))<=z-a<=.11*w
+                and .22*w<=h-a<=.46*w
+                and left_rows[a:min(h,a+round(.15*w))].mean()>=.60]
     if not candidates:
-        raise LayoutError("Не найдена синяя панель руки. Откройте обычный тренировочный бой.")
-    # Prefer the upper edge of the battle HUD, not the thin strip below cards.
+        raise LayoutError("Панель карт пока не видна. Ожидаю обычный кадр боя.")
     hud_y,header_end=candidates[0]
-    if not .015*w <= header_end-hud_y <= .11*w:
-        raise LayoutError("Не удалось отделить панель карт от арены.")
     arena=_rect(0,0,w,hud_y,w,h)
 
     # The visible river divides the arena. Require a horizontal water band,
     # not a tower or an isolated blue effect.
     wr=water[:,round(.08*w):round(.92*w)].mean(axis=1)
-    rivers=[(a,z) for a,z in _runs(wr>=.38)
+    rivers=[(a,z) for a,z in _runs(wr>=.22)
             if .32*hud_y<=a<=.64*hud_y and z-a>=max(3,round(.009*w))
-            and z-a<=.12*w]
+            and z-a<=.12*w
+            and water[a:z,round(.08*w):round(.5*w)].mean()>=.12
+            and water[a:z,round(.5*w):round(.92*w)].mean()>=.12]
     if not rivers:
-        raise LayoutError("Не найдена река арены. Дождитесь кадра без перекрывающих эффектов.")
+        raise LayoutError("Река временно не видна; жду следующего кадра, не нужно останавливать бой.")
     river_y,river_end=max(rivers,key=lambda pair: float(wr[pair[0]:pair[1]].mean()))
     deploy=_rect(.21*w,max(hud_y/2,river_end+.055*w),
                  .79*w,river_end+.19*w,w,h)
-    if crop(grass,deploy).mean()<.55:
-        raise LayoutError("В выбранной зоне возле реки недостаточно видимой травы.")
+    if crop(grass,deploy).mean()<.15:
+        raise LayoutError("Не подтверждена территория возле реки.")
 
     # Four known relative hand positions; derive vertical alignment from
     # the observed end of the blue separator. Crop art above the cost badge.
@@ -129,22 +145,15 @@ def detect_layout(frame) -> Layout:
         if _gray(art).std()<15 or crop(blue,slot).mean()>.87:
             raise LayoutError(f"Не удалось подтвердить изображение карты в слоте {i}.")
 
-    # Do not mistake round cost badges or partial purple elixir for a full
-    # bar. Search only horizontal runs spanning the expected full bar width.
+    # The inner track is at a fixed offset from the observed HUD edge.
+    # Validate its surface (dark empty track OR purple fill), not its fullness.
+    # The inner crop excludes most of the border and the cost badges, and
+    # remains unchanged as the elixir level varies from 0 to 10.
     x1,x2=round(.278*w),round(.962*w)
-    fill=magenta[:,x1:x2].mean(axis=1)
-    min_y=max(round(hud_y+.25*w),max(r[1]+r[3] for r in slots))
-    rows=[(a,z) for a,z in _runs(fill>=.82)
-          if a>=min_y and z-a>=max(8,round(.018*w)) and z-a<=.08*w]
-    if not rows:
-        raise LayoutError("Ожидание полной полосы эликсира (10/10). Ничего не нажимайте.")
-    y1,y2=max(rows,key=lambda pair: pair[1]-pair[0])
+    y1,y2=round(hud_y+.285*w),round(hud_y+.319*w)
     elixir=_rect(x1,y1,x2,y2,w,h)
-    bar=crop(magenta,elixir)
-    if (any(cell.mean()<.62 for cell in np.array_split(bar,10,axis=1))
-            or bar[:,-max(2,round(bar.shape[1]*.015)):].mean()<.70):
-        raise LayoutError("Полоса эликсира заполнена не полностью или перекрыта.")
-
+    if y1<max(r[1]+r[3] for r in slots) or bar_surface_mask(crop(frame,elixir)).mean()<.72:
+        raise LayoutError("Границы полосы эликсира временно не подтверждены.")
     # The left HUD frame and next-card label are outside the moving cards,
     # the cost bar and the battlefield. No screenshot templates are shipped.
     anchors=(_rect(.02*w,hud_y,.17*w,hud_y+.058*w,w,h),

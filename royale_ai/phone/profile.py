@@ -156,7 +156,7 @@ class Profile:
             raise ValueError("Нужны два отдельных неизменных элемента интерфейса вне арены, карт и эликсира.")
         full = asset(path.parent, data["elixir_full"])
         if full.shape[:2] != (elixir.h, elixir.w):
-            raise ValueError("Образец полной полосы эликсира имеет неверный размер.")
+            raise ValueError("Образец полосы эликсира имеет неверный размер.")
         cards, metadata = [], {}
         for item in data.get("cards", []):
             name, cost, role, strength = (item[k] for k in ("name","cost","role","strength"))

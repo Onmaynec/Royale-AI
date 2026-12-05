@@ -3,6 +3,7 @@ import importlib.util
 import tempfile
 from pathlib import Path
 import unittest
+from unittest.mock import patch
 from types import SimpleNamespace
 
 import numpy as np
@@ -47,26 +48,45 @@ class GeometryTests(unittest.TestCase):
                 centers=[x+w/2 for x,y,w,h in layout.slots]
                 self.assertEqual(centers,sorted(centers))
 
-    def test_partial_elixir_waits_and_read_is_correct(self):
-        ref=make_frame()
-        area=detect_layout(ref).elixir
-        for n in (0,3,6,9):
-            with self.subTest(elixir=n):
-                f=make_frame(n)
-                with self.assertRaisesRegex(LayoutError,"эликсир"):
-                    detect_layout(f)
-                self.assertEqual(read_visual_elixir(crop(f,area),crop(ref,area))[0],n)
+    def test_all_elixir_levels_calibrate_same_geometry(self):
+        for scale in (1,2):
+            area=detect_layout(make_frame(scale=scale)).elixir
+            for n in range(11):
+                with self.subTest(elixir=n,scale=scale):
+                    f=make_frame(n,scale=scale)
+                    layout=detect_layout(f)
+                    self.assertEqual(layout.elixir,area)
+                    self.assertEqual(read_visual_elixir(crop(f,area))[0],n)
 
-    def test_nearly_full_bar_not_calibration(self):
-        with self.assertRaisesRegex(LayoutError,"эликсир"):
-            detect_layout(make_frame(9.8))
+    def test_nearly_full_bar_calibrates_but_does_not_report_ten(self):
+        f=make_frame(9.8)
+        layout=detect_layout(f)
+        self.assertEqual(read_visual_elixir(crop(f,layout.elixir))[0],9)
+
+    def test_combat_occlusion_does_not_require_clean_field(self):
+        f=make_frame(4)
+        # Troops obscure the middle half of the river, and most of the grass.
+        f[395:424,105:295]=(45,55,180)
+        f[434:485,100:270]=(48,60,180)
+        # Animation obscures part of the blue separator.
+        f[760:778,145:250]=(45,55,180)
+        layout=detect_layout(f)
+        self.assertEqual(read_visual_elixir(crop(f,layout.elixir))[0],4)
+
+    def test_invalid_bar_not_treated_as_empty(self):
+        f=make_frame(0)
+        layout=detect_layout(f)
+        crop(f,layout.elixir)[:]=(100,190,200)
+        self.assertIsNone(read_visual_elixir(crop(f,layout.elixir))[0])
+        with self.assertRaisesRegex(LayoutError,"эликсира"):
+            detect_layout(f)
 
     def test_non_game_and_missing_river_rejected(self):
         with self.assertRaises(LayoutError):
             detect_layout(np.zeros((900,400,3),np.uint8))
         f=make_frame()
         f[400:417,:]=(50,145,105)
-        with self.assertRaisesRegex(LayoutError,"река"):
+        with self.assertRaisesRegex(LayoutError,"Река"):
             detect_layout(f)
         with self.assertRaises(LayoutError):
             detect_layout(np.zeros((400,900,3),np.uint8))
@@ -99,6 +119,30 @@ class GeometryTests(unittest.TestCase):
         self.assertGreater(appearance_score(sig,appearance_signature((a*.7).astype(np.uint8))),.95)
         self.assertLess(appearance_score(sig,appearance_signature(b)),.55)
         self.assertIsNone(appearance_signature(np.zeros_like(a)))
+
+
+class CalibrationLifecycleTests(unittest.TestCase):
+    def test_first_partial_frame_is_saved_without_wait_or_touch(self):
+        from royale_ai.phone.auto_profile import auto_calibrate
+        for level in (0,3,6,9,10):
+            with self.subTest(level=level):
+                frame=make_frame(level)
+                def capture():
+                    client.calls+=1
+                    if client.calls!=1:
+                        raise AssertionError("should not wait for another frame")
+                    return frame
+                client=SimpleNamespace(serial="test",calls=0,capture_game=capture)
+                def fail_sleep(_):
+                    raise AssertionError("should not wait for full elixir")
+                with patch("royale_ai.phone.auto_profile.save_auto_profile") as save:
+                    save.return_value=SimpleNamespace(path=Path("auto.json"))
+                    auto_calibrate(client,Path("auto.json"),sleep=fail_sleep)
+                    save.assert_called_once()
+                    _,serial,saved,layout=save.call_args.args
+                    self.assertEqual(serial,"test")
+                    self.assertIs(saved,frame)
+                    self.assertEqual(read_visual_elixir(crop(saved,layout.elixir))[0],level)
 
 
 class AutoControllerLogicTests(unittest.TestCase):
@@ -158,7 +202,7 @@ class AutomaticFlowTests(unittest.TestCase):
         f=make_frame()
         class Client:
             serial="test-phone"
-            frames=[make_frame(6),f,f]
+            frames=[make_frame(6)]
             def capture_game(self):
                 return self.frames.pop(0)
             def tap(self,*args,**kwargs):
@@ -169,6 +213,9 @@ class AutomaticFlowTests(unittest.TestCase):
             profile=auto_calibrate(Client(),path,sleep=lambda _:None)
             self.assertTrue(profile.automatic)
             self.assertFalse(profile.cards)
+            from royale_ai.phone.vision import Vision
+            self.assertEqual(Vision(profile).analyse(make_frame(6)).elixir,6)
+            self.assertEqual(Vision(profile).analyse(make_frame(10)).elixir,10)
             backup=list(Path(work).glob("auto_profile-backup-*.json"))
             self.assertEqual(len(backup),1)
             self.assertEqual(backup[0].read_text(),"prior profile")
@@ -179,7 +226,8 @@ class AutomaticFlowTests(unittest.TestCase):
         from royale_ai.phone.vision import Vision
         f=make_frame()
         with tempfile.TemporaryDirectory() as work:
-            profile=save_auto_profile(Path(work)/"auto.json","test",f,detect_layout(f))
+            partial=make_frame(3)
+            profile=save_auto_profile(Path(work)/"auto.json","test",partial,detect_layout(partial))
             vision=Vision(profile)
             scene=vision.analyse(f)
             self.assertTrue(scene.battle)

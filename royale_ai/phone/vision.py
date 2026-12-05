@@ -110,10 +110,7 @@ class Scene:
 class Vision:
     def __init__(self, profile: Profile):
         self.profile = profile
-        if profile.automatic:
-            if read_visual_elixir(profile.elixir_full,profile.elixir_full)[0]!=10:
-                raise ValueError("Эталон автоматического эликсира не подтверждён.")
-        else:
+        if not profile.automatic:
             elixir_segments(profile.elixir_full)
 
     def anchor_scores(self, frame):
@@ -174,7 +171,10 @@ class Vision:
             invalid = {i for i in range(len(slots)) for j in range(len(slots)) if i!=j
                        and appearance_score(slots[i].appearance,slots[j].appearance)>.94}
             slots = tuple(Slot(s.index,None,0.,0.) if i in invalid else s for i,s in enumerate(slots))
-        reader = read_visual_elixir if self.profile.automatic else read_elixir
-        elixir, fractions = reader(self.profile.elixir.crop(frame), self.profile.elixir_full)
+        bar = self.profile.elixir.crop(frame)
+        if self.profile.automatic:
+            elixir, fractions = read_visual_elixir(bar)
+        else:
+            elixir, fractions = read_elixir(bar, self.profile.elixir_full)
         pressure,lane = self.pressure(frame)
         return Scene(scores,True,slots,elixir,tuple(fractions),pressure,lane)
