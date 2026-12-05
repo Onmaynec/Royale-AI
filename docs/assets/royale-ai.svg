@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1040" height="254" viewBox="0 0 1040 254" role="img" aria-labelledby="title desc">
+  <title id="title">Royale AI</title>
+  <desc id="desc">Геометрическая эмблема короны и микросхемы на тёмном фоне.</desc>
+  <defs>
+    <linearGradient id="background" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#151f32"/>
+      <stop offset="1" stop-color="#0a101d"/>
+    </linearGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#ffe4a0"/>
+      <stop offset="1" stop-color="#c78d36"/>
+    </linearGradient>
+    <pattern id="grid" width="28" height="28" patternUnits="userSpaceOnUse">
+      <path d="M28 0H0V28" fill="none" stroke="#90a5c4" stroke-opacity=".065"/>
+    </pattern>
+    <linearGradient id="fade" x1="0" y1="0" x2="1" y2="0">
+      <stop stop-color="#31506d" stop-opacity=".6"/>
+      <stop offset="1" stop-color="#31506d" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <rect x="1" y="1" width="1038" height="252" rx="18" fill="url(#background)" stroke="#34445a"/>
+  <rect x="2" y="2" width="1036" height="250" rx="17" fill="url(#grid)"/>
+  <g fill="none" stroke="#6688ad" stroke-opacity=".34" stroke-width="1.5">
+    <path d="M0 56h42l18 18h25M0 198h42l18-18h25M955 74h25l18-18h41M955 180h25l18 18h41"/>
+    <path d="M912 1v31l-22 22h-16M872 253v-34l-22-22h-16"/>
+    <circle cx="85" cy="74" r="3" fill="#6688ad"/><circle cx="85" cy="180" r="3" fill="#6688ad"/>
+    <circle cx="955" cy="74" r="3" fill="#6688ad"/><circle cx="955" cy="180" r="3" fill="#6688ad"/>
+  </g>
+  <g transform="translate(103 42)" fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="9" y="9" width="154" height="154" rx="31" fill="#101827" stroke="#42607c" stroke-width="2"/>
+    <rect x="20" y="20" width="132" height="132" rx="23" stroke="#34445a" stroke-width="1"/>
+    <g stroke="#7296bd" stroke-width="2.5">
+      <path d="M46 9V0M86 9V0M126 9V0M46 163v9M86 163v9M126 163v9M9 46H0M9 86H0M9 126H0M163 46h9M163 86h9M163 126h9"/>
+    </g>
+    <path d="M40 57 65 78 86 43 107 78 132 57 119 111H53Z" fill="url(#gold)" stroke="#ffe3a2" stroke-width="1.5"/>
+    <path d="M57 123h58" stroke="#cf9a4d" stroke-width="4"/>
+    <path d="M86 81l-10 13 10 13 10-13Z" fill="#172337" stroke="none"/>
+  </g>
+  <path d="M322 60V194" stroke="#38506a" stroke-width="1.5"/>
+  <text x="370" y="105" fill="#f3f6fc" font-family="Arial, Helvetica, sans-serif" font-size="67" font-weight="700" letter-spacing="1.5">ROYALE <tspan fill="url(#gold)">AI</tspan></text>
+  <text x="373" y="145" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="600" letter-spacing="2.1" fill="#95acca">ОБУЧЕНИЕ · КОМПЬЮТЕРНОЕ ЗРЕНИЕ</text>
+  <rect x="373" y="174" width="506" height="1" fill="url(#fade)"/>
+  <text x="373" y="199" fill="#b3c2d5" font-family="Arial, Helvetica, sans-serif" font-size="13" letter-spacing=".8">СИМУЛЯЦИЯ / ANDROID USB / ИССЛЕДОВАНИЯ</text>
+</svg>
