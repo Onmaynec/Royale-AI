@@ -1,7 +1,7 @@
 """Automatic battle HUD geometry from visible pixels (no game assets or OCR).
 
-The layout prior is checked against blue UI, four textured hand crops,
-the visible horizontal river, a deployment area, and the elixir bar outline.
+The layout prior is checked against blue UI, the visible horizontal river,
+a deployment area, and the elixir bar outline. Card content is independent.
 The current amount of elixir and the presence of troops do not gate calibration.
 Unsupported layouts return a readable reason instead of guessing coordinates.
 """
@@ -94,73 +94,135 @@ def read_visual_elixir(current, full=None):
     return count,fractions
 
 
-def detect_layout(frame) -> Layout:
-    if frame.ndim != 3 or frame.shape[2] != 3:
-        raise LayoutError("Некорректный формат снимка телефона.")
-    h,w = frame.shape[:2]
-    if w<240 or not 1.45 <= h/w <= 2.8:
-        raise LayoutError("Нужен портретный кадр без полос или поворота.")
-    b,g,r = frame.astype(np.int16).transpose(2,0,1)
-    blue = (b>g+15)&(b>r+35)&(b>70)
-    water = (b>r+40)&(g>r+20)&(g>60)&(b>65)&(b>g-20)
-    grass = (g>r+5)&(g>b+20)&(g>65)
+@dataclass(frozen=True)
+class LayoutScan:
+    arena: tuple | None = None
+    deploy: tuple | None = None
+    slots: tuple = ()
+    elixir: tuple | None = None
+    anchors: tuple = ()
+    slot_visible: tuple = ()
+    level: int | None = None
+    fractions: tuple = ()
+    issues: tuple = ()
+    hud_y: int | None = None
+
+    @property
+    def layout(self):
+        # Card appearance is NOT a geometric calibration requirement.
+        if (self.arena is None or self.deploy is None or self.elixir is None
+                or len(self.slots)!=4 or len(self.anchors)!=2):
+            return None
+        return Layout(self.arena,self.deploy,self.slots,self.elixir,self.anchors)
+
+    def as_dict(self):
+        return {"battle":self.layout is not None, "hud_detected":self.hud_y is not None,
+                "arena":self.arena,"deploy":self.deploy,"elixir_rect":self.elixir,
+                "anchors":self.anchors,"elixir":self.level,"elixir_fractions":self.fractions,
+                "slots":[{"slot":i+1,"rect":rect,"visible":visible,
+                          "card":None,"cost":None,"identity":"visual_only" if visible else "unknown"}
+                         for i,(rect,visible) in enumerate(zip(self.slots,self.slot_visible))],
+                "issues":self.issues}
+
+
+def slot_signature(image):
+    if image.size==0:
+        return None
+    b,g,r=image.astype(np.int16).transpose(2,0,1)
+    blue=(b>g+15)&(b>r+35)&(b>70)
+    if blue.mean()>.94:
+        return None
+    return appearance_signature(image)
+
+
+def scan_layout(frame) -> LayoutScan:
+    """Independent, non-blocking observations. Missing regions stay unknown."""
+    if frame.ndim!=3 or frame.shape[2]!=3:
+        return LayoutScan(issues=("Некорректный формат снимка телефона.",))
+    h,w=frame.shape[:2]
+    if w<240 or not 1.45<=h/w<=2.8:
+        return LayoutScan(issues=("Нужен портретный кадр без полос или поворота.",))
+    b,g,r=frame.astype(np.int16).transpose(2,0,1)
+    blue=(b>g+15)&(b>r+35)&(b>70)
+    water=(b>r+40)&(g>r+20)&(g>60)&(b>65)&(b>g-20)
+    grass=(g>r+5)&(g>b+20)&(g>65)
     left,right=round(.06*w),round(.94*w)
-    # The upper HUD edge can be partly hidden by in-battle animations.
-    # Require a matching blue left pane; never infer a battle from color alone.
     blue_rows=blue[:,left:right].mean(axis=1)
     left_rows=blue[:,round(.02*w):round(.17*w)].mean(axis=1)
-    candidates=[(a,z) for a,z in _runs((blue_rows>=.52)&(left_rows>=.60))
+    # First try the actual separator. If card animation obscures it,
+    # use a left-pane transition only if independently supported by bar pixels.
+    candidates=[a for a,z in _runs((blue_rows>=.52)&(left_rows>=.60))
                 if .65*h<=a<=.94*h
                 and max(4,round(.012*w))<=z-a<=.11*w
                 and .22*w<=h-a<=.46*w
                 and left_rows[a:min(h,a+round(.15*w))].mean()>=.60]
     if not candidates:
-        raise LayoutError("Панель карт пока не видна. Ожидаю обычный кадр боя.")
-    hud_y,header_end=candidates[0]
-    arena=_rect(0,0,w,hud_y,w,h)
-
-    # The visible river divides the arena. Require a horizontal water band,
-    # not a tower or an isolated blue effect.
+        for a,z in _runs(left_rows>=.65):
+            if not (.65*h<=a<=.94*h and .29*w<=h-a<=.41*w and z-a>=.09*w):
+                continue
+            y1,y2=round(a+.285*w),round(a+.319*w)
+            if y2<=h and blue_rows[a:a+max(4,round(.02*w))].mean()>=.25:
+                bar=frame[y1:y2,round(.278*w):round(.962*w)]
+                if bar.size and bar_surface_mask(bar).mean()>=.72:
+                    candidates.append(a)
+    if not candidates:
+        return LayoutScan(issues=("Панель карт пока не видна.",))
+    hud_y=min(candidates)
+    issues=[]
+    try:
+        arena=_rect(0,0,w,hud_y,w,h)
+        # Card crop geometry is independent of the current card art.
+        art_y=hud_y+.06*w
+        slots=tuple(_rect((center-.068)*w,art_y,(center+.068)*w,art_y+.138*w,w,h)
+                    for center in (.308,.498,.688,.878))
+        elixir_candidate=_rect(.278*w,hud_y+.285*w,.962*w,hud_y+.319*w,w,h)
+        anchor_candidates=(_rect(.02*w,hud_y,.17*w,hud_y+.058*w,w,h),
+                           _rect(.025*w,hud_y+.16*w,.17*w,hud_y+.219*w,w,h))
+    except LayoutError as exc:
+        return LayoutScan(issues=(str(exc),))
+    signatures=[slot_signature(crop(frame,s)) for s in slots]
+    duplicate={i for i in range(4) for j in range(4)
+               if i!=j and appearance_score(signatures[i],signatures[j])>.94}
+    visible=tuple(sig is not None and i not in duplicate for i,sig in enumerate(signatures))
+    if not all(visible):
+        issues.append("Не видны карты: "+", ".join(str(i+1) for i,v in enumerate(visible) if not v))
+    elixir=None
+    level=None
+    fractions=()
+    if bar_surface_mask(crop(frame,elixir_candidate)).mean()>=.72:
+        elixir=elixir_candidate
+        level,fractions=read_visual_elixir(crop(frame,elixir))
+    else:
+        issues.append("Границы полосы эликсира временно не подтверждены.")
+    anchors=tuple(a for a in anchor_candidates if _gray(crop(frame,a)).std()>=10)
+    if len(anchors)!=2:
+        issues.append("Не подтверждены два устойчивых элемента панели.")
+    deploy=None
     wr=water[:,round(.08*w):round(.92*w)].mean(axis=1)
     rivers=[(a,z) for a,z in _runs(wr>=.22)
             if .32*hud_y<=a<=.64*hud_y and z-a>=max(3,round(.009*w))
             and z-a<=.12*w
             and water[a:z,round(.08*w):round(.5*w)].mean()>=.12
             and water[a:z,round(.5*w):round(.92*w)].mean()>=.12]
-    if not rivers:
-        raise LayoutError("Река временно не видна; жду следующего кадра, не нужно останавливать бой.")
-    river_y,river_end=max(rivers,key=lambda pair: float(wr[pair[0]:pair[1]].mean()))
-    deploy=_rect(.21*w,max(hud_y/2,river_end+.055*w),
-                 .79*w,river_end+.19*w,w,h)
-    if crop(grass,deploy).mean()<.15:
-        raise LayoutError("Не подтверждена территория возле реки.")
+    if rivers:
+        _,river_end=max(rivers,key=lambda pair:float(wr[pair[0]:pair[1]].mean()))
+        try:
+            candidate=_rect(.21*w,max(hud_y/2,river_end+.055*w),.79*w,river_end+.19*w,w,h)
+            if candidate[1]+candidate[3]<=hud_y and crop(grass,candidate).mean()>=.15:
+                deploy=candidate
+        except LayoutError:
+            pass
+    if deploy is None:
+        issues.append("Река или территория для размещения пока не подтверждены.")
+    return LayoutScan(arena,deploy,slots,elixir,anchors,visible,level,tuple(fractions),tuple(issues),hud_y)
 
-    # Four known relative hand positions; derive vertical alignment from
-    # the observed end of the blue separator. Crop art above the cost badge.
-    art_y=max(header_end+.015*w,hud_y+.06*w)
-    slots=tuple(_rect((center-.068)*w,art_y,(center+.068)*w,art_y+.138*w,w,h)
-                for center in (.308,.498,.688,.878))
-    for i,slot in enumerate(slots,1):
-        art=crop(frame,slot)
-        if _gray(art).std()<15 or crop(blue,slot).mean()>.87:
-            raise LayoutError(f"Не удалось подтвердить изображение карты в слоте {i}.")
 
-    # The inner track is at a fixed offset from the observed HUD edge.
-    # Validate its surface (dark empty track OR purple fill), not its fullness.
-    # The inner crop excludes most of the border and the cost badges, and
-    # remains unchanged as the elixir level varies from 0 to 10.
-    x1,x2=round(.278*w),round(.962*w)
-    y1,y2=round(hud_y+.285*w),round(hud_y+.319*w)
-    elixir=_rect(x1,y1,x2,y2,w,h)
-    if y1<max(r[1]+r[3] for r in slots) or bar_surface_mask(crop(frame,elixir)).mean()<.72:
-        raise LayoutError("Границы полосы эликсира временно не подтверждены.")
-    # The left HUD frame and next-card label are outside the moving cards,
-    # the cost bar and the battlefield. No screenshot templates are shipped.
-    anchors=(_rect(.02*w,hud_y,.17*w,hud_y+.058*w,w,h),
-             _rect(.025*w,hud_y+.16*w,.17*w,hud_y+.219*w,w,h))
-    if any(_gray(crop(frame,a)).std()<10 for a in anchors):
-        raise LayoutError("Не найдены два устойчивых элемента панели. Нужен другой кадр боя.")
-    return Layout(arena,deploy,slots,elixir,anchors)
+def detect_layout(frame) -> Layout:
+    """Explicit calibration still requires geometry, but never all card artwork."""
+    scan=scan_layout(frame)
+    if scan.layout is None:
+        raise LayoutError("; ".join(scan.issues) or "Геометрия не подтверждена.")
+    return scan.layout
 
 
 def appearance_signature(image):

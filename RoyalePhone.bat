@@ -10,14 +10,14 @@ if not exist ".venv\Scripts\python.exe" (
 :menu
 cls
 echo ========================================================
-echo             ROYALE AI v0.5.3 - ANDROID USB
+echo             ROYALE AI v0.5.4 - ANDROID USB
 echo ========================================================
 echo 1. Check USB and foreground game
-echo 2. AUTO calibration (any elixir; live battle)
+echo 2. Optional: save automatic geometry profile
 echo 3. Add named card templates (optional, manual profile)
 echo 4. Capture screenshot
-echo 5. AUTO observe vision (NO TOUCHES)
-echo 6. AUTO test with touches (A to start; Q to stop)
+echo 5. LIVE observe vision (NO PROFILE, NO TOUCHES)
+echo 6. LIVE test with touches (A to arm; Q to stop)
 echo 7. Legacy manual calibration (optional)
 echo 0. Exit
 choice /c 12345670 /n /m "Choose: "

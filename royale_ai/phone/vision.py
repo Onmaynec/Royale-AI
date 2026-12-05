@@ -8,7 +8,7 @@ import numpy as np
 
 from royale_ai.schema import Card, Observation
 from .profile import Profile
-from .autocal import appearance_signature, appearance_score, read_visual_elixir
+from .autocal import slot_signature, appearance_score, read_visual_elixir
 
 
 def similarity(a, b) -> float:
@@ -121,7 +121,7 @@ class Vision:
         p = self.profile
         image = p.slots[i].crop(frame)
         if p.automatic:
-            signature = appearance_signature(image)
+            signature = slot_signature(image)
             return Slot(i,None,1. if signature is not None else 0.,0.,signature)
         by_name = {}
         for template in p.cards:

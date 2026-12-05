@@ -2,6 +2,7 @@
 import importlib.util
 import tempfile
 from pathlib import Path
+import json
 import unittest
 from unittest.mock import patch
 from types import SimpleNamespace
@@ -10,7 +11,7 @@ import numpy as np
 
 from royale_ai.phone.autocal import (
     LayoutError, appearance_score, appearance_signature, crop, detect_layout,
-    read_visual_elixir,
+    read_visual_elixir, scan_layout,
 )
 
 
@@ -91,16 +92,45 @@ class GeometryTests(unittest.TestCase):
         with self.assertRaises(LayoutError):
             detect_layout(np.zeros((400,900,3),np.uint8))
 
-    def test_bad_card_or_missing_static_label_rejected(self):
-        f=make_frame()
+    def test_missing_card_not_a_geometry_failure(self):
+        for i in range(4):
+            f=make_frame(6)
+            layout=detect_layout(f)
+            crop(f,layout.slots[i])[:]=(190,75,25)
+            scan=scan_layout(f)
+            self.assertEqual(scan.layout,layout)
+            self.assertEqual(scan.slot_visible,tuple(j!=i for j in range(4)))
+            self.assertEqual(scan.level,6)
+
+    def test_missing_river_or_anchor_or_bar_only_affects_that_region(self):
+        f=make_frame(6)
         layout=detect_layout(f)
-        crop(f,layout.slots[2])[:]=(190,75,25)
-        with self.assertRaisesRegex(LayoutError,"слоте 3"):
-            detect_layout(f)
-        f=make_frame()
+        f[400:417,:]=(50,145,105)
+        scan=scan_layout(f)
+        self.assertIsNone(scan.layout)
+        self.assertIsNone(scan.deploy)
+        self.assertEqual(scan.level,6)
+        self.assertTrue(all(scan.slot_visible))
+        f=make_frame(6)
         crop(f,layout.anchors[1])[:]=(190,75,25)
-        with self.assertRaisesRegex(LayoutError,"устойчивых"):
-            detect_layout(f)
+        scan=scan_layout(f)
+        self.assertIsNone(scan.layout)
+        self.assertEqual(len(scan.anchors),1)
+        self.assertEqual(scan.level,6)
+        f=make_frame(6)
+        crop(f,layout.elixir)[:]=(100,190,200)
+        scan=scan_layout(f)
+        self.assertIsNone(scan.layout)
+        self.assertIsNone(scan.level)
+        self.assertTrue(all(scan.slot_visible))
+        self.assertIsNotNone(scan.deploy)
+
+    def test_partially_hidden_header_uses_left_pane_and_bar(self):
+        f=make_frame(6)
+        f[760:778,100:320]=(35,60,180)
+        scan=scan_layout(f)
+        self.assertIsNotNone(scan.layout)
+        self.assertEqual(scan.level,6)
 
     def test_disconnected_elixir_cells_return_unknown(self):
         f=make_frame()
@@ -144,6 +174,119 @@ class CalibrationLifecycleTests(unittest.TestCase):
                     self.assertIs(saved,frame)
                     self.assertEqual(read_visual_elixir(crop(saved,layout.elixir))[0],level)
 
+
+class LiveLoopTests(unittest.TestCase):
+    def test_lobby_missing_slot_combat_results_and_next_battle(self):
+        from royale_ai.phone.live import run_live
+        from royale_ai.phone.adb import AdbError
+        menu=np.zeros((900,400,3),np.uint8)
+        f=make_frame(6)
+        layout=detect_layout(f)
+        missing=f.copy()
+        crop(missing,layout.slots[1])[:]=(190,75,25)
+        combat=f.copy()
+        combat[400:417,:]=(50,145,105)
+        frames=[menu,missing,combat,menu,AdbError("foreground lost"),make_frame(4)]
+        class Phone:
+            serial="test-phone"
+            def capture_game(self):
+                frame=frames.pop(0)
+                if isinstance(frame,Exception):
+                    raise frame
+                return frame
+            def tap(self,*args,**kwargs):
+                raise AssertionError("observation must never tap")
+        elapsed=[0.]
+        def sleep(seconds):
+            elapsed[0]+=seconds
+        def write_png(path,frame):
+            path.parent.mkdir(parents=True,exist_ok=True)
+            path.write_bytes(b"fixture")
+        with tempfile.TemporaryDirectory() as work:
+            out=Path(work)/"run"
+            args=SimpleNamespace(execute=False,headless=True,interval=1.,max_seconds=6.,
+                                 max_actions=3,record_every=0,profile=None,output=out)
+            result=run_live(args,Phone(),clock=lambda:elapsed[0],sleep=sleep,write_png=write_png)
+            self.assertEqual(result,0)
+            events=[json.loads(line) for line in (out/"events.jsonl").read_text().splitlines()]
+            scenes=[event["scene"] for event in events if event["event"]=="frame"]
+            self.assertEqual(len(scenes),6)
+            self.assertFalse(scenes[0]["hud_detected"])
+            self.assertEqual(scenes[1]["elixir"],6)
+            self.assertEqual([x["visible"] for x in scenes[1]["slots"]],[True,False,True,True])
+            self.assertFalse(scenes[2]["battle"])
+            self.assertEqual(scenes[2]["elixir"],6)
+            self.assertFalse(scenes[3]["hud_detected"])
+            self.assertFalse(scenes[4]["hud_detected"])
+            self.assertTrue(scenes[5]["battle"])
+            self.assertEqual(scenes[5]["elixir"],4)
+            summary=json.loads((out/"summary.json").read_text())
+            self.assertEqual(summary["actions_sent"],0)
+            self.assertEqual(summary["captured_frames"],5)
+            self.assertEqual(summary["stop_reason"],"time_limit")
+            self.assertEqual(len(list((out/"diagnostics").glob("*.png"))),4)
+
+    def test_no_calibration_timeout_for_more_than_sixty_seconds(self):
+        from royale_ai.phone.live import run_live
+        menu=np.zeros((300,240,3),np.uint8)
+        f=make_frame(2)
+        elapsed=[0.]
+        captured=[]
+        def capture():
+            captured.append(elapsed[0])
+            return menu if elapsed[0]<61 else f
+        def sleep(seconds):
+            elapsed[0]+=seconds
+        def write_png(path,frame):
+            path.parent.mkdir(parents=True,exist_ok=True)
+            path.write_bytes(b"fixture")
+        client=SimpleNamespace(serial="test",capture_game=capture)
+        with tempfile.TemporaryDirectory() as work:
+            args=SimpleNamespace(execute=False,headless=True,interval=1.,max_seconds=63.,
+                                 max_actions=3,record_every=0,profile=None,output=Path(work)/"run")
+            self.assertEqual(run_live(args,client,clock=lambda:elapsed[0],sleep=sleep,write_png=write_png),0)
+            summary=json.loads((args.output/"summary.json").read_text())
+            self.assertEqual(summary["captured_frames"],63)
+            self.assertEqual(summary["last_scene"]["elixir"],2)
+            self.assertTrue(summary["last_scene"]["battle"])
+
+    def test_gui_preview_does_not_arm_when_slot_missing(self):
+        import sys
+        from royale_ai.phone.live import run_live
+        f=make_frame()
+        crop(f,detect_layout(f).slots[1])[:]=(190,75,25)
+        menu=np.zeros_like(f)
+        frames=[menu,f,f]
+        keys=iter([ord("a"),ord("a"),ord("q")])
+        displayed=[]
+        fake_cv2=SimpleNamespace(WINDOW_AUTOSIZE=1,WND_PROP_VISIBLE=1,
+            namedWindow=lambda *args:None,imshow=lambda name,frame:displayed.append(frame),
+            waitKey=lambda _:next(keys),getWindowProperty=lambda *args:1,destroyAllWindows=lambda:None)
+        def forbid(*args,**kwargs):
+            raise AssertionError("incomplete frame must never arm or tap")
+        client=SimpleNamespace(serial="test",capture_game=lambda:frames.pop(0),tap=forbid)
+        def write_png(path,frame):
+            path.parent.mkdir(parents=True,exist_ok=True)
+            path.write_bytes(b"fixture")
+        with tempfile.TemporaryDirectory() as work, patch.dict(sys.modules,{"cv2":fake_cv2}), \
+                patch("royale_ai.phone.live._overlay",side_effect=lambda frame,*args:frame), \
+                patch("royale_ai.phone.live._build_guard",side_effect=forbid):
+            args=SimpleNamespace(execute=True,headless=False,interval=.6,max_seconds=60.,
+                                 max_actions=3,record_every=0,profile=None,output=Path(work)/"run")
+            self.assertEqual(run_live(args,client,sleep=lambda _:None,write_png=write_png),0)
+            self.assertEqual(len(displayed),3)
+            self.assertIs(displayed[0],menu)
+            summary=json.loads((args.output/"summary.json").read_text())
+            self.assertEqual(summary["actions_sent"],0)
+            self.assertEqual(summary["stop_reason"],"user_stop")
+
+    def test_default_run_dispatches_live_without_loading_profile(self):
+        from royale_ai.phone.cli import run_loop
+        args=SimpleNamespace(execute=False,headless=True,interval=.6,max_seconds=1,
+                             max_actions=1,record_every=0,profile=None,output=None)
+        with patch("royale_ai.phone.live.run_live",return_value=0) as run:
+            self.assertEqual(run_loop(args,object()),0)
+            run.assert_called_once()
 
 class AutoControllerLogicTests(unittest.TestCase):
     def setUp(self):

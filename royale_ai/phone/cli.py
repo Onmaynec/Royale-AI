@@ -29,7 +29,7 @@ def register(sub):
     samples.add_argument("--profile", type=Path, default=DEFAULT_PROFILE)
     samples.add_argument("--image", type=Path, help="Снимок из phone capture; иначе новый кадр с телефона")
     run = commands.add_parser("run", help="Запустить распознавание; по умолчанию без касаний")
-    run.add_argument("--profile", type=Path, help="Без указания: автоматический профиль")
+    run.add_argument("--profile", type=Path, help="Без указания: живое распознавание без профиля")
     run.add_argument("--execute", action="store_true", help="Разрешить касания; A в окне для старта")
     run.add_argument("--headless", action="store_true", help="Только наблюдение без окна")
     run.add_argument("--interval", type=float, default=.6)
@@ -185,23 +185,21 @@ def _overlay(frame, profile, scene, move, status, armed):
 
 
 def run_loop(args, client):
-    import cv2
     import math
-    from .controller import Controller, plan_move
-    from .profile import Profile, write_image, save_json
-    from .vision import Vision
     if args.execute and args.headless:
         raise ValueError("Режим касаний требует окна предпросмотра; A — разрешить, Q/SPACE — стоп.")
     if (not math.isfinite(args.interval) or not .25<=args.interval<=5 or
         not math.isfinite(args.max_seconds) or not 1<=args.max_seconds<=1800 or
         not 1<=args.max_actions<=500 or args.record_every<0):
         raise ValueError("Недопустимый интервал, лимит времени, действий или записи.")
-    path = args.profile or DEFAULT_AUTO_PROFILE
-    if args.profile is None and not path.exists():
-        from .auto_profile import auto_calibrate
-        profile = auto_calibrate(client,path)
-    else:
-        profile = Profile.load(path)
+    if args.profile is None:
+        from .live import run_live
+        return run_live(args, client)
+    import cv2
+    from .controller import Controller, plan_move
+    from .profile import Profile, write_image, save_json
+    from .vision import Vision
+    profile = Profile.load(args.profile)
     if profile.serial != client.serial:
         raise ValueError("Профиль относится к другому телефону.")
     vision = Vision(profile)
