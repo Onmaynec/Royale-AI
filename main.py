@@ -1,4 +1,4 @@
-"""Royale AI v0.5.6 CLI: offline training and opt-in Android USB prototype.
+"""Royale AI v0.5.7 CLI: offline training and opt-in Android USB prototype.
 
 Phone commands are opt-in; offline training and legacy capture are unchanged.
 """
@@ -16,7 +16,7 @@ from royale_ai.schema import Observation
 
 
 def build_parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(description="Royale AI v0.5.6 | offline trainer and Android USB prototype")
+    parser = argparse.ArgumentParser(description="Royale AI v0.5.7 | offline trainer and Android USB prototype")
     sub = parser.add_subparsers(dest="command", required=True)
     sub.add_parser("windows", help="List visible Windows applications (including BlueStacks)")
     cap = sub.add_parser("capture", help="Record read-only BlueStacks frames")

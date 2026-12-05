@@ -3,6 +3,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 import time
+import math
 from typing import TYPE_CHECKING
 
 from royale_ai.policy import decide
@@ -116,13 +117,29 @@ class Controller:
         self.planned_appearance = scene.slots[move.slot].appearance if move else None
         return ("ready", move) if move else ("hold", None)
 
+    def _capture(self,adb):
+        started=self.clock()
+        frame=adb.capture_game()
+        now=self.clock()
+        acquired=getattr(adb,"last_frame_started",None)
+        if not isinstance(acquired,(int,float)) or not math.isfinite(acquired) or not started<=acquired<=now:
+            acquired=started
+        return frame,acquired
+
+    def hold_geometry(self):
+        """Temporary observation loss never permits a new action or a retry."""
+        if self.pending is not None and self.clock()>=self.pending[2]:
+            self.stopped=True
+            return "confirmation_timeout"
+        return "geometry_wait"
+
     def dispatch(self, adb, vision, move: Move, *, sleep=time.sleep, max_age=2.0):
         """Re-capture before any input. The plan must still be identical."""
         if self.stopped or self.pending is not None:
             raise RuntimeError("Контроллер остановлен или ждёт подтверждения.")
-        started = self.clock()
-        scene = vision.analyse(adb.capture_game())
-        if self.clock()-started > max_age or plan_move(self.profile,scene) != move:
+        frame,acquired=self._capture(adb)
+        scene=vision.analyse(frame)
+        if self.clock()-acquired > max_age or plan_move(self.profile,scene) != move:
             return "stale"
         appearance = scene.slots[move.slot].appearance
         if self.profile.automatic and (self.planned_appearance is None or
@@ -134,9 +151,8 @@ class Controller:
         try:
             adb.tap(*move.select,width=w,height=h)
             sleep(.12)
-            selected_frame_started = self.clock()
-            selected_frame = adb.capture_game()
-            if (self.clock()-selected_frame_started > max_age or
+            selected_frame,acquired=self._capture(adb)
+            if (self.clock()-acquired > max_age or
                     min(vision.anchor_scores(selected_frame)) < self.profile.anchor_threshold):
                 raise RuntimeError("Интерфейс боя изменился после выбора карты; размещение заблокировано.")
             adb.tap(*move.deploy,width=w,height=h)

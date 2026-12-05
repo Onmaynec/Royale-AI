@@ -10,7 +10,7 @@ if not exist ".venv\Scripts\python.exe" (
 :menu
 cls
 echo ========================================================
-echo             ROYALE AI v0.5.6 - ANDROID USB
+echo             ROYALE AI v0.5.7 - ANDROID USB
 echo ========================================================
 echo 1. Check USB and foreground game
 echo 2. Optional: save automatic geometry profile

@@ -63,7 +63,7 @@ def _overlay(frame,scan,status,armed,execute):
     for i,(r,visible) in enumerate(zip(scan.slots,scan.slot_visible)):
         outline(r,(0,220,0) if visible else (0,180,255),f"{i+1}: {'VISIBLE' if visible else 'UNKNOWN'}")
     outline(scan.elixir,(200,80,200),f"ELIXIR: {scan.level if scan.level is not None else '?'}")
-    outline(scan.deploy,(255,190,20),"DEPLOY")
+    outline(scan.deploy,(255,190,20),"DEPLOY "+(scan.divider_kind or ""))
     for r in scan.anchors:
         outline(r,(180,200,40),"")
     small=_preview_size(image)
@@ -133,20 +133,33 @@ def run_live(args,client,*,clock=time.monotonic,sleep=time.sleep,write_png=_writ
                 move=None
                 scene=None
                 if armed:
-                    if frame is None:
-                        locked=True
-                        armed=False
-                        emit("disarmed",reason="capture_unavailable")
+                    code=None
+                    if frame is None or scan.hud_y is None or scan.hand_overlay:
+                        # Lost the battle/entered an overlay: explicit new
+                        # session required, not blind continuation.
+                        code="capture_unavailable" if frame is None else "battle_lost"
+                        ctrl.stopped=True
+                    elif scan.layout is None:
+                        code=ctrl.hold_geometry()
                     else:
                         scene=vision.analyse(frame)
-                        code,move=ctrl.consider(scene)
+                        if not scene.battle:
+                            code=ctrl.hold_geometry()
+                        else:
+                            code,move=ctrl.consider(scene)
+                    if code:
                         status=code.upper()
-                        if ctrl.stopped:
-                            locked=True
-                            armed=False
-                            emit("disarmed",reason=code)
-                            print(f"Касания остановлены ({code}). Наблюдение продолжается.",flush=True)
-                            move=None
+                        if code=="hold" and scene is not None:
+                            if scene.elixir!=10:
+                                status="WAIT FULL ELIXIR"
+                            elif not all(s.visible for s in scene.slots):
+                                status="WAIT CARDS"
+                    if ctrl.stopped:
+                        locked=True
+                        armed=False
+                        emit("disarmed",reason=code)
+                        print(f"Касания остановлены ({code}). Наблюдение продолжается.",flush=True)
+                        move=None
                 if locked:
                     status="INPUT LOCKED"
                 latest=scan.as_dict()
@@ -161,7 +174,7 @@ def run_live(args,client,*,clock=time.monotonic,sleep=time.sleep,write_png=_writ
                 # A detector stuck on one status must still retain actual battle frames.
                 state=("adb" if error else "no_hud" if scan.hud_y is None else
                        "partial" if scan.layout is None else "geometry",
-                       tuple(scan.slot_visible),scan.elixir is not None,scan.deploy is not None,len(scan.anchors),scan.hand_overlay)
+                       tuple(scan.slot_visible),scan.elixir is not None,scan.deploy is not None,len(scan.anchors),scan.hand_overlay,scan.divider_kind)
                 new_state=state not in diagnostics and len(diagnostics)<6
                 timed=clock()-last_sample>=25 and timed_samples<6
                 if frame is not None and (new_state or timed):
@@ -179,7 +192,7 @@ def run_live(args,client,*,clock=time.monotonic,sleep=time.sleep,write_png=_writ
                 if frame is not None and args.record_every and count%args.record_every==0:
                     write_png(out/"frames"/f"{count:06d}.png",frame)
                 if state!=previous_state or count%10==0:
-                    print(f"Кадр {count} | {status} | эликсир={scan.level} | карты={sum(scan.slot_visible)}/4"
+                    print(f"Кадр {count} | {status} | эликсир={scan.level} | карты={sum(scan.slot_visible)}/4 | арена={scan.divider_kind or '?'}"
                           +(f" | {'; '.join(scan.issues)}" if scan.issues else ""),flush=True)
                     previous_state=state
                 if cv2 is not None:
@@ -193,9 +206,10 @@ def run_live(args,client,*,clock=time.monotonic,sleep=time.sleep,write_png=_writ
                             profile,vision=_build_guard(client.serial,frame,scan.layout)
                             test=vision.analyse(frame)
                             if test.battle and all(s.visible for s in test.slots):
-                                ctrl=Controller(profile)
+                                ctrl=Controller(profile,confirm_timeout=12.)
                                 armed=True
                                 emit("armed")
+                                print("Касания разрешены. Тестовая политика ждёт подтверждённых четырёх слотов и 10/10 эликсира.",flush=True)
                                 continue
                         print("Касания пока недоступны: наблюдение продолжается.",flush=True)
                 if armed and move is not None and status=="READY":

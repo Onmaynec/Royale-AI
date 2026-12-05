@@ -74,6 +74,38 @@ class GeometryTests(unittest.TestCase):
         layout=detect_layout(f)
         self.assertEqual(read_visual_elixir(crop(f,layout.elixir))[0],4)
 
+    def test_desert_trench_with_bridges_without_green_or_blue(self):
+        for scale in (1,2,3):
+            f=make_frame(8,scale=scale)
+            f[:760*scale]=(104,182,244)
+            f[370*scale:410*scale,:]=(52,82,112)
+            f[366*scale:414*scale,60*scale:104*scale]=(130,190,224)
+            f[366*scale:414*scale,296*scale:340*scale]=(130,190,224)
+            scan=scan_layout(f)
+            self.assertEqual(scan.divider_kind,"dark_trench")
+            self.assertEqual(scan.divider,(370*scale,410*scale))
+            self.assertIsNotNone(scan.layout)
+            self.assertGreater(scan.deploy[1],410*scale)
+            self.assertEqual(scan.level,8)
+            self.assertTrue(all(scan.slot_visible))
+
+    def test_dark_shadow_without_crossings_is_not_river(self):
+        f=make_frame(8)
+        f[:760]=(104,182,244)
+        f[370:410,:]=(52,82,112)
+        scan=scan_layout(f)
+        self.assertIsNone(scan.deploy)
+        self.assertIsNone(scan.divider_kind)
+        self.assertEqual(scan.level,8)
+
+    def test_water_and_non_green_ground(self):
+        f=make_frame(6)
+        f[:400]=(104,182,244)
+        f[417:760]=(104,182,244)
+        scan=scan_layout(f)
+        self.assertEqual(scan.divider_kind,"water")
+        self.assertIsNotNone(scan.layout)
+
     def test_invalid_bar_not_treated_as_empty(self):
         f=make_frame(0)
         layout=detect_layout(f)
@@ -366,6 +398,45 @@ class AutoControllerLogicTests(unittest.TestCase):
         move=plan_move(self.profile,self.scene())
         self.assertIsNone(move.cost)
         self.assertEqual(move.slot,0)
+
+    def test_slow_foreground_query_is_not_frame_age(self):
+        from royale_ai.phone.controller import Controller
+        now=[0.]
+        ctrl=Controller(self.profile,clock=lambda:now[0],confirm_timeout=12.)
+        client=SimpleNamespace(tap=lambda x,y,**kwargs:self.taps.append((x,y)))
+        def capture():
+            # 1.5s pre-capture window check, 1.1s actual acquisition/post-check.
+            now[0]+=1.5
+            client.last_frame_started=now[0]
+            now[0]+=1.1
+            return None
+        client.capture_game=capture
+        vision=SimpleNamespace(analyse=lambda _:self.current,anchor_scores=lambda _:(1.,1.))
+        status,move=ctrl.consider(self.scene())
+        self.assertEqual(status,"ready")
+        self.assertEqual(ctrl.dispatch(client,vision,move,sleep=lambda _:None),"sent")
+        self.assertEqual(len(self.taps),2)
+        self.assertEqual(ctrl.hold_geometry(),"geometry_wait")
+        now[0]+=13.
+        self.assertEqual(ctrl.hold_geometry(),"confirmation_timeout")
+        self.assertTrue(ctrl.stopped)
+        self.assertEqual(len(self.taps),2)
+
+    def test_actual_frame_age_still_blocks_stale_taps(self):
+        from royale_ai.phone.controller import Controller
+        now=[0.]
+        ctrl=Controller(self.profile,clock=lambda:now[0])
+        client=SimpleNamespace(tap=lambda x,y,**kwargs:self.taps.append((x,y)))
+        def capture():
+            now[0]+=1.
+            client.last_frame_started=now[0]
+            now[0]+=2.5
+            return None
+        client.capture_game=capture
+        vision=SimpleNamespace(analyse=lambda _:self.current,anchor_scores=lambda _:(1.,1.))
+        _,move=ctrl.consider(self.scene())
+        self.assertEqual(ctrl.dispatch(client,vision,move,sleep=lambda _:None),"stale")
+        self.assertFalse(self.taps)
 
     def test_stale_card_never_taps_and_confirmation_is_two_frames(self):
         client=SimpleNamespace(capture_game=lambda:None,tap=lambda x,y,**kwargs:self.taps.append((x,y)))

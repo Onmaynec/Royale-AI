@@ -5,6 +5,7 @@ import os
 import re
 import shutil
 import subprocess
+import time
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -99,6 +100,7 @@ class AdbClient:
     def __init__(self, executable: str, *, serial: str | None = None, timeout: float = 10):
         self.executable = executable
         self.timeout = timeout
+        self.last_frame_started = None
         # -d is ADB's physical USB selector; a TCP device or emulator must not
         # accidentally receive taps. Even when a serial is supplied, require
         # the same unique USB target and pin it for all subsequent commands.
@@ -160,9 +162,15 @@ class AdbClient:
         return frame
 
     def capture_game(self):
+        self.last_frame_started = None
         self.require_game()
+        # The foreground query before capture does not age the actual frame.
+        # Timestamp conservatively before screencap; include transfer and
+        # subsequent foreground verification in the age measurement.
+        started = time.monotonic()
         frame = self.screenshot()
         self.require_game()
+        self.last_frame_started = started
         return frame
 
     def tap(self, x: int, y: int, *, width: int, height: int) -> None:

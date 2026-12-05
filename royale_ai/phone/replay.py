@@ -77,7 +77,8 @@ def replay(source,*,decoder=_decode):
                      "old_hud":old.get("hud_detected"),"old_elixir":old.get("elixir"),
                      "hud":scan.hud_y is not None,"geometry_verified":scan.layout is not None,
                      "elixir":scan.level,"visible_slots":sum(scan.slot_visible),
-                     "overlay":scan.hand_overlay,"issues":list(scan.issues)})
+                     "overlay":scan.hand_overlay,"divider":scan.divider_kind,
+                     "deploy":scan.deploy,"issues":list(scan.issues)})
     if not rows:
         raise ValueError("Не найдено диагностических изображений. Укажите reports/phone, папку сеанса или ZIP.")
     return rows
@@ -89,7 +90,7 @@ def replay_cli(source):
     for row in rows:
         print(f"{row['file']} | old HUD={row['old_hud']} -> HUD={row['hud']} | "
               f"elixir={row['elixir']} | slots={row['visible_slots']}/4 | "
-              f"overlay={row['overlay'] or '-'} | geometry={row['geometry_verified']}",flush=True)
+              f"overlay={row['overlay'] or '-'} | divider={row['divider'] or '-'} | geometry={row['geometry_verified']}",flush=True)
     print(f"Кадров: {len(rows)} | HUD найден: {sum(r['hud'] for r in rows)} | "
           f"Геометрия подтверждена: {sum(r['geometry_verified'] for r in rows)}",flush=True)
     return 0

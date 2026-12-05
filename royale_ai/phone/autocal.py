@@ -11,7 +11,7 @@ from dataclasses import dataclass
 
 import numpy as np
 
-VISION_REVISION = "hud-v4-training-overlay"
+VISION_REVISION = "hud-v5-multiterrain"
 
 
 class LayoutError(ValueError):
@@ -109,6 +109,8 @@ class LayoutScan:
     issues: tuple = ()
     hud_y: int | None = None
     hand_overlay: str | None = None
+    divider_kind: str | None = None
+    divider: tuple | None = None
 
     @property
     def layout(self):
@@ -125,7 +127,8 @@ class LayoutScan:
                 "slots":[{"slot":i+1,"rect":rect,"visible":visible,
                           "card":None,"cost":None,"identity":"visual_only" if visible else "unknown"}
                          for i,(rect,visible) in enumerate(zip(self.slots,self.slot_visible))],
-                "issues":self.issues,"hand_overlay":self.hand_overlay}
+                "issues":self.issues,"hand_overlay":self.hand_overlay,
+                "divider_kind":self.divider_kind,"divider":self.divider}
 
 
 def slot_signature(image):
@@ -154,6 +157,88 @@ def quick_chat_open(frame,hud_y):
                for (_,a_end),(b,_) in zip(bands,bands[1:]))
 
 
+def _dark_divider(frame,hud_y):
+    """Find a dark trench independent of arena color, using two bridge cues."""
+    h,w=frame.shape[:2]
+    # The separator is near the middle of the visible arena, not the HUD.
+    y0,y1=round(.40*hud_y),round(.65*hud_y)
+    gray=_gray(frame[y0:y1])
+    center=gray[:,round(.28*w):round(.72*w)]
+    rows=np.median(center,axis=1)
+    reference=float(np.percentile(rows,75))
+    if reference<75:
+        return None
+    candidates=[]
+    for a,z in _runs((rows<=.72*reference)&(rows<=reference-25)):
+        if not (.42*hud_y<=y0+a<=.60*hud_y and .016*w<=z-a<=.12*w):
+            continue
+        pad=max(5,round(.055*w))
+        gap=max(2,round(.008*w))
+        if a<pad+gap or z+pad+gap>len(gray):
+            continue
+        def med(x1,x2,ya,yb):
+            return float(np.median(gray[ya:yb,round(x1*w):round(x2*w)]))
+        def contrast(x1,x2):
+            band=med(x1,x2,a,z)
+            upper=med(x1,x2,a-pad-gap,a-gap)
+            lower=med(x1,x2,z+gap,z+gap+pad)
+            return min(upper,lower)-band
+        central=contrast(.28,.72)
+        left=contrast(.035,.13)
+        right=contrast(.87,.96)
+        if central<25 or min(left,right)<15:
+            continue
+        dark=med(.28,.72,a,z)
+        bridge_l=med(.15,.26,a,z)-dark
+        bridge_r=med(.74,.85,a,z)-dark
+        # A plain shadow stripe is not enough: both crossing locations
+        # must retain brighter structure. One can be partly covered by troops.
+        if min(bridge_l,bridge_r)<12 or max(bridge_l,bridge_r)<25:
+            continue
+        candidates.append((central+min(left,right)+min(bridge_l,bridge_r),y0+a,y0+z,dark))
+    if not candidates:
+        return None
+    _,a,z,dark=max(candidates)
+    return a,z,dark
+
+
+def _deployment(frame,hud_y,water):
+    """Confirm a separator and usable own-side ground without requiring grass."""
+    h,w=frame.shape[:2]
+    wr=water[:,round(.08*w):round(.92*w)].mean(axis=1)
+    rivers=[(a,z) for a,z in _runs(wr>=.22)
+            if .32*hud_y<=a<=.64*hud_y and z-a>=max(3,round(.009*w))
+            and z-a<=.12*w
+            and water[a:z,round(.08*w):round(.5*w)].mean()>=.12
+            and water[a:z,round(.5*w):round(.92*w)].mean()>=.12]
+    modes=[]
+    if rivers:
+        a,z=max(rivers,key=lambda pair:float(wr[pair[0]:pair[1]].mean()))
+        modes.append(("water",a,z,None))
+    trench=_dark_divider(frame,hud_y)
+    if trench is not None:
+        a,z,dark=trench
+        modes.append(("dark_trench",a,z,dark))
+    for kind,a,z,dark in modes:
+        try:
+            candidate=_rect(.21*w,max(hud_y/2,z+.055*w),.79*w,z+.19*w,w,h)
+        except LayoutError:
+            continue
+        if candidate[1]+candidate[3]>hud_y:
+            continue
+        land=crop(frame,candidate)
+        light=_gray(land)
+        # Terrain may be green grass, sand or stone. The target area must
+        # be below the divider and not predominantly water or a dark abyss.
+        if kind=="dark_trench":
+            supported=(light>=dark+20).mean()>=.40
+        else:
+            supported=((light>=50)&~crop(water,candidate)).mean()>=.40
+        if supported:
+            return candidate,kind,(a,z)
+    return None,None,None
+
+
 def scan_layout(frame) -> LayoutScan:
     """Independent, non-blocking observations. Missing regions stay unknown."""
     if frame.ndim!=3 or frame.shape[2]!=3:
@@ -164,7 +249,6 @@ def scan_layout(frame) -> LayoutScan:
     b,g,r=frame.astype(np.int16).transpose(2,0,1)
     blue=(b>g+15)&(b>r+35)&(b>70)
     water=(b>r+40)&(g>r+20)&(g>60)&(b>65)&(b>g-20)
-    grass=(g>r+5)&(g>b+20)&(g>65)
     left,right=round(.06*w),round(.94*w)
     blue_rows=blue[:,left:right].mean(axis=1)
     left_rows=blue[:,round(.02*w):round(.17*w)].mean(axis=1)
@@ -240,24 +324,11 @@ def scan_layout(frame) -> LayoutScan:
     anchors=tuple(a for a in anchor_candidates if _gray(crop(frame,a)).std()>=10)
     if len(anchors)!=2:
         issues.append("Не подтверждены два устойчивых элемента панели.")
-    deploy=None
-    wr=water[:,round(.08*w):round(.92*w)].mean(axis=1)
-    rivers=[(a,z) for a,z in _runs(wr>=.22)
-            if .32*hud_y<=a<=.64*hud_y and z-a>=max(3,round(.009*w))
-            and z-a<=.12*w
-            and water[a:z,round(.08*w):round(.5*w)].mean()>=.12
-            and water[a:z,round(.5*w):round(.92*w)].mean()>=.12]
-    if rivers:
-        _,river_end=max(rivers,key=lambda pair:float(wr[pair[0]:pair[1]].mean()))
-        try:
-            candidate=_rect(.21*w,max(hud_y/2,river_end+.055*w),.79*w,river_end+.19*w,w,h)
-            if candidate[1]+candidate[3]<=hud_y and crop(grass,candidate).mean()>=.15:
-                deploy=candidate
-        except LayoutError:
-            pass
+    deploy,divider_kind,divider=_deployment(frame,hud_y,water)
     if deploy is None:
-        issues.append("Река или территория для размещения пока не подтверждены.")
-    return LayoutScan(arena,deploy,slots,elixir,anchors,visible,level,tuple(fractions),tuple(issues),hud_y,hand_overlay)
+        issues.append("Река/разделитель и территория размещения пока не подтверждены.")
+    return LayoutScan(arena,deploy,slots,elixir,anchors,visible,level,tuple(fractions),
+                      tuple(issues),hud_y,hand_overlay,divider_kind,divider)
 
 
 def detect_layout(frame) -> Layout:
