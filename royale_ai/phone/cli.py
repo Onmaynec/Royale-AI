@@ -33,7 +33,8 @@ def register(sub):
     samples.add_argument("--image", type=Path, help="Снимок из phone capture; иначе новый кадр с телефона")
     run = commands.add_parser("run", help="Запустить распознавание; по умолчанию без касаний")
     run.add_argument("--profile", type=Path, help="Без указания: живое распознавание без профиля")
-    run.add_argument("--execute", action="store_true", help="Разрешить касания; A в окне для старта")
+    run.add_argument("--execute", action="store_true", help="Разрешить тестовые касания (только тренировочный бой)")
+    run.add_argument("--auto-arm", action="store_true", help="Явно запросить автоактивацию при готовом HUD; требует --execute и окна")
     run.add_argument("--headless", action="store_true", help="Только наблюдение без окна")
     run.add_argument("--interval", type=float, default=.6)
     run.add_argument("--max-seconds", type=float, default=360)
@@ -190,7 +191,9 @@ def _overlay(frame, profile, scene, move, status, armed):
 def run_loop(args, client):
     import math
     if args.execute and args.headless:
-        raise ValueError("Режим касаний требует окна предпросмотра; A — разрешить, Q/SPACE — стоп.")
+        raise ValueError("Режим касаний требует окна предпросмотра; Q/SPACE — стоп.")
+    if getattr(args,"auto_arm",False) and (not args.execute or args.profile is not None):
+        raise ValueError("--auto-arm разрешён только с --execute в живом режиме без профиля.")
     if (not math.isfinite(args.interval) or not .25<=args.interval<=5 or
         not math.isfinite(args.max_seconds) or not 1<=args.max_seconds<=1800 or
         not 1<=args.max_actions<=500 or args.record_every<0):

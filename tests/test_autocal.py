@@ -359,6 +359,79 @@ class LiveLoopTests(unittest.TestCase):
             self.assertEqual(summary["actions_sent"],0)
             self.assertEqual(summary["stop_reason"],"user_stop")
 
+    def test_auto_arm_waits_then_dispatches_and_confirms_without_keyboard(self):
+        import sys
+        from royale_ai.phone.live import run_live
+        menu=np.zeros((900,400,3),np.uint8)
+        partial=make_frame(7)
+        crop(partial,detect_layout(partial).slots[1])[:]=(190,75,25)
+        ready=make_frame(8)
+        full=make_frame(10)
+        changed=make_frame(6)
+        layout=detect_layout(full)
+        crop(changed,layout.slots[0])[:]=crop(make_frame(seed=999),layout.slots[0])
+        # Each iteration captures one frame, dispatch captures two more.
+        frames=[menu,partial,ready,full,full,full,changed,changed,menu,full]
+        taps=[]
+        calls=[]
+        elapsed=[0.]
+        def capture():
+            frame=frames.pop(0)
+            calls.append(frame)
+            return frame
+        client=SimpleNamespace(serial="test",capture_game=capture,
+                               tap=lambda x,y,**kwargs:taps.append((len(calls),x,y)))
+        keys=iter([255]*7+[ord("q")])
+        fake_cv2=SimpleNamespace(WINDOW_AUTOSIZE=1,WND_PROP_VISIBLE=1,
+            namedWindow=lambda *args:None,imshow=lambda *args:None,
+            waitKey=lambda _:next(keys),getWindowProperty=lambda *args:1,destroyAllWindows=lambda:None)
+        def rect(r):
+            x,y,w,h=r
+            return SimpleNamespace(point=lambda a=.5,b=.5:(round(x+a*(w-1)),round(y+b*(h-1))))
+        def build_guard(serial,frame,geometry):
+            profile=SimpleNamespace(automatic=True,width=400,height=900,
+                slots=tuple(rect(r) for r in geometry.slots),deploy=rect(geometry.deploy),anchor_threshold=.9)
+            def analyse(f):
+                scan=scan_layout(f)
+                slots=tuple(SimpleNamespace(index=i,card=None,appearance=appearance_signature(crop(f,r)) if v else None,visible=v)
+                            for i,(r,v) in enumerate(zip(scan.slots,scan.slot_visible)))
+                return SimpleNamespace(battle=scan.layout is not None,elixir=scan.level,slots=slots,lane=None,pressure=0.)
+            return profile,SimpleNamespace(analyse=analyse,anchor_scores=lambda _:(1.,1.))
+        def sleep(seconds):
+            elapsed[0]+=seconds
+        def write_png(path,frame):
+            path.parent.mkdir(parents=True,exist_ok=True)
+            path.write_bytes(b"fixture")
+        with tempfile.TemporaryDirectory() as work, patch.dict(sys.modules,{"cv2":fake_cv2}), \
+                patch("royale_ai.phone.live._overlay",side_effect=lambda frame,*args:frame), \
+                patch("royale_ai.phone.live._build_guard",side_effect=build_guard) as build:
+            args=SimpleNamespace(execute=True,auto_arm=True,headless=False,interval=.6,max_seconds=60.,
+                                 max_actions=3,record_every=0,profile=None,output=Path(work)/"run")
+            self.assertEqual(run_live(args,client,clock=lambda:elapsed[0],sleep=sleep,write_png=write_png),0)
+            self.assertEqual(len(taps),2)
+            self.assertEqual([x[0] for x in taps],[5,6])
+            build.assert_called_once()
+            events=[json.loads(line) for line in (args.output/"events.jsonl").read_text().splitlines()]
+            self.assertEqual(sum(e["event"]=="armed" for e in events),1)
+            self.assertEqual(sum(e["event"]=="dispatch_sent" for e in events),1)
+            self.assertEqual(sum(e["event"]=="placement_confirmed" for e in events),1)
+            summary=json.loads((args.output/"summary.json").read_text())
+            self.assertTrue(summary["auto_arm"])
+            self.assertTrue(summary["armed_once"])
+            self.assertTrue(summary["execution_locked"])
+            self.assertEqual(summary["placements_confirmed"],1)
+
+    def test_auto_arm_requires_explicit_execute_and_live_mode(self):
+        from royale_ai.phone.cli import run_loop
+        args=SimpleNamespace(execute=False,auto_arm=True,headless=False,interval=.6,max_seconds=1,
+                             max_actions=1,record_every=0,profile=None,output=None)
+        with self.assertRaisesRegex(ValueError,"--auto-arm"):
+            run_loop(args,object())
+        args.execute=True
+        args.profile=Path("manual.json")
+        with self.assertRaisesRegex(ValueError,"--auto-arm"):
+            run_loop(args,object())
+
     def test_default_run_dispatches_live_without_loading_profile(self):
         from royale_ai.phone.cli import run_loop
         args=SimpleNamespace(execute=False,headless=True,interval=.6,max_seconds=1,
