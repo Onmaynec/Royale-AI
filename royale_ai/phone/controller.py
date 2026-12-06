@@ -135,6 +135,8 @@ class Controller:
 
     def dispatch(self, adb, vision, move: Move, *, sleep=time.sleep, max_age=2.0):
         """Re-capture before any input. The plan must still be identical."""
+        from .perception import require_observation_only
+        require_observation_only(True,client=adb)
         if self.stopped or self.pending is not None:
             raise RuntimeError("Контроллер остановлен или ждёт подтверждения.")
         frame,acquired=self._capture(adb)

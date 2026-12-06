@@ -22,6 +22,20 @@ def register(sub):
     commands.add_parser("version", help="Фактически загруженная версия и пути модулей (без ADB)")
     replay = commands.add_parser("replay", help="Проверить сохранённые снимки/ZIP без телефона")
     replay.add_argument("source", type=Path, nargs="?", default=Path("reports/phone"))
+    replay.add_argument("--report", type=Path, help="Сохранить JSON с наблюдениями и профилированием")
+    synth=commands.add_parser("corpus-synthetic",help="Создать искусственный офлайн-корпус")
+    synth.add_argument("output",type=Path)
+    init=commands.add_parser("corpus-init",help="Создать пустую разметку собственных разрешённых кадров")
+    init.add_argument("root",type=Path)
+    init.add_argument("--session",required=True)
+    init.add_argument("--split",choices=("dev","test"),required=True)
+    init.add_argument("--authorized",action="store_true",help="Подтверждаю право локального использования кадров")
+    evaluation=commands.add_parser("evaluate-vision",help="Независимо проверить размеченный корпус (без ADB)")
+    evaluation.add_argument("manifest",type=Path)
+    evaluation.add_argument("--split",choices=("dev","test"),default="test")
+    evaluation.add_argument("--output",type=Path)
+    evaluation.add_argument("--include-rows",action="store_true")
+    evaluation.add_argument("--settings",type=Path,help="Локальные исследовательские пороги JSON")
     cap = commands.add_parser("capture", help="Сохранить PNG текущего игрового экрана")
     cap.add_argument("--output", type=Path)
     cal = commands.add_parser("calibrate", help="Автоматически определить интерфейс боя")
@@ -33,8 +47,8 @@ def register(sub):
     samples.add_argument("--image", type=Path, help="Снимок из phone capture; иначе новый кадр с телефона")
     run = commands.add_parser("run", help="Запустить распознавание; по умолчанию без касаний")
     run.add_argument("--profile", type=Path, help="Без указания: живое распознавание без профиля")
-    run.add_argument("--execute", action="store_true", help="Разрешить тестовые касания (только тренировочный бой)")
-    run.add_argument("--auto-arm", action="store_true", help="Устаревший флаг; отклоняется в v0.6.0")
+    run.add_argument("--execute", action="store_true", help="Заблокирован в v0.7.0: тип боя не подтверждён")
+    run.add_argument("--auto-arm", action="store_true", help="Устаревший флаг; отклоняется")
     run.add_argument("--headless", action="store_true", help="Только наблюдение без окна")
     run.add_argument("--interval", type=float, default=.6)
     run.add_argument("--max-seconds", type=float, default=360)
@@ -190,6 +204,8 @@ def _overlay(frame, profile, scene, move, status, armed):
 
 def run_loop(args, client):
     import math
+    from .perception import require_observation_only
+    require_observation_only(args.execute,client=client)
     if args.execute and args.headless:
         raise ValueError("Режим касаний требует окна предпросмотра; Q/SPACE — стоп.")
     if getattr(args,"auto_arm",False):
@@ -230,16 +246,19 @@ def run_loop(args, client):
     try:
         with (out/"events.jsonl").open("x",encoding="utf-8",buffering=1) as log:
             def emit(kind,**extra):
-                emit_event(log,count,kind,**extra)
+                with runtime.profiler.measure("log"):
+                    emit_event(log,count,kind,**extra)
             emit("start",execution_enabled=args.execute,policy=policy_name)
             if not args.headless:
                 cv2.namedWindow(window,cv2.WINDOW_AUTOSIZE)
             while time.monotonic()-start<args.max_seconds:
                 storage.check(count)
                 tick = time.monotonic()
-                frame = client.capture_game()
+                with runtime.profiler.measure("capture"):
+                    frame = client.capture_game()
                 count += 1
-                scene = vision.analyse(frame)
+                with runtime.profiler.measure("analysis"):
+                    scene = vision.analyse(frame)
                 latest = scene
                 move = plan_move(profile,scene)
                 status = "ready" if move else "hold"
@@ -252,7 +271,8 @@ def run_loop(args, client):
                 emit("frame",capture_ms=round((time.monotonic()-tick)*1000),
                      scene=scene.as_dict(),status=status,move=move.as_dict() if move else None,armed=armed)
                 if args.record_every and count % args.record_every==0 and scene.battle:
-                    storage.write(write_image,out/"frames"/f"{count:06d}.png",frame)
+                    with runtime.profiler.measure("record"):
+                        storage.write(write_image,out/"frames"/f"{count:06d}.png",frame)
                 if not args.headless:
                     cv2.imshow(window,_overlay(frame,profile,scene,move,status,armed))
                     ready = scene.battle and scene.elixir is not None and len(scene.slots)==4 and all(s.visible for s in scene.slots)
@@ -292,7 +312,8 @@ def run_loop(args, client):
                   "placements_confirmed":ctrl.confirmed,"stop_reason":reason,
                   "pending_unconfirmed":ctrl.pending is not None,
                   "policy":policy_name,"scope":"calibrated visual prototype, no PPO inference",
-                  "last_scene":latest.as_dict() if latest else None})
+                  "last_scene":latest.as_dict() if latest else None,
+                  "profiling":runtime.profiler.report(storage=out),"battle_mode":"unverified","usb_input_allowed":False})
     print(f"Остановлено: {reason}. Отправлено {ctrl.actions}, подтверждено {ctrl.confirmed}.")
     return exit_status(ctrl)
 
@@ -308,13 +329,34 @@ def handle(args):
         return 0
     if action=="replay":
         from .replay import replay_cli
-        return replay_cli(args.source)
+        return replay_cli(args.source,report=args.report) if getattr(args,"report",None) else replay_cli(args.source)
+    if action=="corpus-synthetic":
+        from .synthetic_corpus import build
+        print(build(args.output))
+        return 0
+    if action=="corpus-init":
+        from .corpus import initialise
+        print(initialise(args.root,session=args.session,split=args.split,authorized=args.authorized))
+        return 0
+    if action=="evaluate-vision":
+        from .corpus import evaluate,write_report
+        from .vision_settings import DEFAULT_SETTINGS,load_settings
+        settings=load_settings(args.settings) if args.settings else DEFAULT_SETTINGS
+        report=evaluate(args.manifest,split=args.split,settings=settings,include_rows=args.include_rows)
+        if args.output:
+            write_report(args.output,report)
+        print(json.dumps({k:v for k,v in report.items() if k not in {"rows","slices"}} if args.output else report,
+                         ensure_ascii=False,indent=2,allow_nan=False))
+        return 0
     if action=="sample" and args.image:
         from .profile import Profile, read_image
         sample_cards(Profile.load(args.profile,require_cards=False),read_image(args.image))
         return 0
     if action == "run" and getattr(args, "auto_arm", False):
         raise ValueError("--auto-arm отключён: требуется ручное подтверждение.")
+    if action=="run":
+        from .perception import require_observation_only
+        require_observation_only(args.execute)
     client = _client(args)
     if action=="doctor":
         focus = client.foreground_info()

@@ -6,7 +6,9 @@ from pathlib import Path, PurePosixPath
 import zipfile
 
 from royale_ai import __version__
-from .autocal import scan_layout, VISION_REVISION
+from .autocal import VISION_REVISION
+from .perception import inspect_frame
+from .profiling import StageProfiler
 
 IMAGE_SUFFIXES={".png",".jpg",".jpeg",".webp"}
 from .images import MAX_IMAGE_BYTES, decode_image
@@ -76,30 +78,38 @@ def _entries(source):
         raise ValueError(f"Укажите PNG/JPEG/WebP, ZIP или папку с диагностикой: {source}")
 
 
-def replay(source,*,decoder=_decode):
+def replay(source,*,decoder=_decode,profiler=None):
     """Return one independent observation per saved frame with old/new results."""
     rows=[]
+    profiler=profiler or StageProfiler()
     total_bytes=0
     for name,raw,old in _entries(Path(source)):
         total_bytes += len(raw)
         if len(rows) >= MAX_REPLAY_IMAGES or total_bytes > MAX_REPLAY_BYTES:
             raise ValueError("Превышен лимит объёма или количества кадров replay.")
-        frame=decoder(raw)
-        scan=scan_layout(frame)
+        with profiler.measure("decode"):
+            frame=decoder(raw)
+        profiler.input(len(raw),frame.shape[0]*frame.shape[1])
+        with profiler.measure("analysis"):
+            scan,obs=inspect_frame(frame)
         rows.append({"file":name,"resolution":[int(frame.shape[1]),int(frame.shape[0])],
                      "old_hud":old.get("hud_detected"),"old_elixir":old.get("elixir"),
                      "hud":scan.hud_y is not None,"geometry_verified":scan.layout is not None,
                      "elixir":scan.level,"visible_slots":sum(scan.slot_visible),
                      "overlay":scan.hand_overlay,"divider":scan.divider_kind,
-                     "deploy":scan.deploy,"issues":list(scan.issues)})
+                     "deploy":scan.deploy,"issues":list(scan.issues),"perception":obs})
     if not rows:
         raise ValueError("Не найдено диагностических изображений. Укажите reports/phone, папку сеанса или ZIP.")
     return rows
 
 
-def replay_cli(source):
+def replay_cli(source,*,report=None):
     print(f"OFFLINE REPLAY | Royale AI {__version__} / {VISION_REVISION} | NO USB, NO TOUCHES",flush=True)
-    rows=replay(source)
+    profiler=StageProfiler()
+    rows=replay(source,profiler=profiler)
+    if report is not None:
+        from .corpus import write_report
+        write_report(report,{"schema":1,"vision_revision":VISION_REVISION,"rows":rows,"profiling":profiler.report()})
     for row in rows:
         print(f"{row['file']} | old HUD={row['old_hud']} -> HUD={row['hud']} | "
               f"elixir={row['elixir']} | slots={row['visible_slots']}/4 | "

@@ -16,3 +16,5 @@ dist/
 .ruff_cache/
 .mypy_cache/
 *.royale-lock
+
+data/vision/
