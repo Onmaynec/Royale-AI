@@ -20,7 +20,7 @@ echo 2. Optional: save automatic geometry profile
 echo 3. Add named card templates (optional, manual profile)
 echo 4. Capture screenshot
 echo 5. LIVE observe vision (NO PROFILE, NO TOUCHES)
-echo 6. LIVE manual test (PRIVATE TRAINING ONLY; A/ENTER arm; SPACE/Q stop)
+echo 6. LIVE perception diagnostics (NO TOUCHES)
 echo 7. Legacy manual calibration (optional)
 echo 8. OFFLINE replay saved reports (NO USB, NO TOUCHES)
 echo 9. Show loaded version and file paths
@@ -62,9 +62,8 @@ goto done
 ".venv\Scripts\python.exe" -u main.py phone run
 goto done
 :execute
-echo Manual confirmation required after two stable HUD frames.
-echo Private training battle only. Do not play manually. SPACE/ESC/Q stops the test.
-".venv\Scripts\python.exe" -u main.py phone run --execute
+echo Input blocked until battle mode is validated. Observation only.
+".venv\Scripts\python.exe" -u main.py phone run --record-every 5
 :done
 pause
 goto menu

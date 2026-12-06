@@ -10,6 +10,7 @@ from .adb import AdbError
 from .session import SessionRuntime, SessionStorage, SessionStop, emit_event, exit_status
 from royale_ai import __version__
 from .autocal import LayoutScan, crop, scan_layout, VISION_REVISION
+from .perception import TemporalTracker, observation, classify_screen, compatible_geometry, require_observation_only
 
 
 def _write_png(path, frame):
@@ -18,13 +19,7 @@ def _write_png(path, frame):
 
 
 def _same_geometry(a,b,width):
-    if a is None or b is None:
-        return False
-    tolerance=max(2,round(width*.006))
-    return all(abs(x-y)<=tolerance
-               for ra,rb in zip((a.arena,a.deploy,*a.slots,a.elixir,*a.anchors),
-                                (b.arena,b.deploy,*b.slots,b.elixir,*b.anchors))
-               for x,y in zip(ra,rb))
+    return compatible_geometry(a,b,width)
 
 
 def _build_guard(serial,frame,layout):
@@ -80,6 +75,7 @@ def _overlay(frame,scan,status,armed,execute,arm_requested=False):
 
 def run_live(args,client,*,clock=time.monotonic,sleep=time.sleep,write_png=_write_png):
     """Run immediately, even in the lobby; inspect every game frame independently."""
+    require_observation_only(args.execute,client=client)
     import numpy as np
     from .controller import Controller
     cv2=None
@@ -117,10 +113,12 @@ def run_live(args,client,*,clock=time.monotonic,sleep=time.sleep,write_png=_writ
           f"Можно открыть бой после запуска. Q / SPACE / Ctrl+C — выход. Отчёт: {out}",flush=True)
     runtime=SessionRuntime(client,cv2,window,start,args.max_seconds,clock=clock)
     storage=SessionStorage(out)
+    tracker=TemporalTracker()
     try:
         with (out/"events.jsonl").open("x",encoding="utf-8",buffering=1) as log:
             def emit(kind,**extra):
-                emit_event(log,count,kind,**extra)
+                with runtime.profiler.measure("log"):
+                    emit_event(log,count,kind,**extra)
             emit("start",execution_enabled=args.execute,policy="live-visual-v0.3",
                  software_version=__version__,vision_revision=VISION_REVISION,auto_arm=auto_arm)
             if cv2 is not None:
@@ -132,15 +130,17 @@ def run_live(args,client,*,clock=time.monotonic,sleep=time.sleep,write_png=_writ
                 frame=None
                 error=None
                 try:
-                    frame=client.capture_game()
+                    with runtime.profiler.measure("capture"):
+                        frame=client.capture_game()
                     captured+=1
-                    scan=scan_layout(frame)
+                    with runtime.profiler.measure("analysis"):
+                        scan=scan_layout(frame)
                 except AdbError as exc:
                     error=str(exc)
                     scan=LayoutScan(issues=(error,))
-                status=("ADB WAIT" if error else "WAITING FOR BATTLE" if scan.hud_y is None
-                        else "CHAT OPEN" if scan.hand_overlay else
-                        "PARTIAL HUD" if scan.layout is None else "BATTLE HUD")
+                status=("ADB WAIT" if error else {
+                    "unknown":"WAITING FOR BATTLE","overlay":"CHAT OPEN",
+                    "partial_hud":"PARTIAL HUD","battle_hud":"BATTLE HUD"}[classify_screen(scan)])
                 move=None
                 scene=None
                 if armed:
@@ -177,8 +177,11 @@ def run_live(args,client,*,clock=time.monotonic,sleep=time.sleep,write_png=_writ
                 elif arm_requested and not armed:
                     status="ARM WAIT: " + status
                 latest=scan.as_dict()
+                resolution=(int(frame.shape[1]),int(frame.shape[0])) if frame is not None else (0,0)
+                temporal=tracker.update(scan,resolution,session="live",index=count,timestamp=tick)
+                latest["perception"]=observation(scan,resolution,temporal=temporal)
                 if frame is not None:
-                    latest["resolution"]=[int(frame.shape[1]),int(frame.shape[0])]
+                    latest["resolution"]=list(resolution)
                 if scene is not None:
                     latest["pressure"]=scene.pressure
                     latest["lane"]=scene.lane
@@ -199,12 +202,14 @@ def run_live(args,client,*,clock=time.monotonic,sleep=time.sleep,write_png=_writ
                         last_sample=clock()
                     name=f"diagnostics/{count:06d}"
                     try:
-                        storage.write(write_png,out/(name+".png"),frame)
-                        (out/(name+".json")).write_text(json.dumps(latest,ensure_ascii=False,indent=2),encoding="utf-8")
+                        with runtime.profiler.measure("record"):
+                            storage.write(write_png,out/(name+".png"),frame)
+                            (out/(name+".json")).write_text(json.dumps(latest,ensure_ascii=False,indent=2),encoding="utf-8")
                     except (OSError,ValueError) as exc:
                         emit("diagnostic_write_failed",reason=str(exc))
                 if frame is not None and args.record_every and count%args.record_every==0:
-                    storage.write(write_png,out/"frames"/f"{count:06d}.png",frame)
+                    with runtime.profiler.measure("record"):
+                        storage.write(write_png,out/"frames"/f"{count:06d}.png",frame)
                 if state!=previous_state or status!=previous_status or count%10==0:
                     print(f"Кадр {count} | {status} | эликсир={scan.level} | карты={sum(scan.slot_visible)}/4 | арена={scan.divider_kind or '?'}"
                           +(f" | {'; '.join(scan.issues)}" if scan.issues else ""),flush=True)
@@ -272,7 +277,8 @@ def run_live(args,client,*,clock=time.monotonic,sleep=time.sleep,write_png=_writ
                  "placements_confirmed":ctrl.confirmed if ctrl else 0,"stop_reason":reason,
                  "pending_unconfirmed":ctrl is not None and ctrl.pending is not None,
                  "execution_locked":locked,"auto_arm":auto_arm,"armed_once":armed_once,"policy":"live-visual-v0.3","last_scene":latest,
-                 "scope":"live visual prototype, no PPO inference"}
+                 "scope":"live visual prototype, no PPO inference","profiling":runtime.profiler.report(storage=out),
+                 "battle_mode":"unverified","usb_input_allowed":False}
         (out/"summary.json").write_text(json.dumps(summary,ensure_ascii=False,indent=2),encoding="utf-8")
     print(f"Остановлено: {reason}. Кадров: {captured}. Диагностика: {out/'diagnostics'}",flush=True)
     return exit_status(ctrl,locked=locked)

@@ -5,6 +5,7 @@ import time
 import json
 from datetime import datetime, timezone
 from pathlib import Path
+from .profiling import StageProfiler
 
 MAX_SESSION_BYTES = 512 * 1024 * 1024
 MAX_SESSION_IMAGES = 1024
@@ -22,11 +23,14 @@ class SessionRuntime:
         self.preview_ready = False
         self.previous_ready = None
         self.previous_callback = getattr(client, "stop_check", None)
+        self.profiler=StageProfiler()
+        self.previous_profiler=getattr(client,"profiler",None)
         # Native ADB uses this callback while waiting for the child process.
         from .adb import AdbClient
         self.bound = isinstance(client, AdbClient)
         if self.bound:
             client.stop_check = self.check
+            client.profiler = self.profiler
 
     def check(self, *, allow_arm=False):
         if self.clock() >= self.deadline:
@@ -62,6 +66,7 @@ class SessionRuntime:
     def close(self):
         if self.bound:
             self.client.stop_check = self.previous_callback
+            self.client.profiler = self.previous_profiler
 
 
 def emit_event(log, frame, kind, **extra):

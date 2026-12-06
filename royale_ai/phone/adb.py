@@ -6,6 +6,7 @@ import re
 import shutil
 import subprocess
 import time
+from contextlib import nullcontext
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Callable
@@ -103,6 +104,7 @@ class AdbClient:
         self.timeout = timeout
         self.last_frame_started: float | None = None
         self.stop_check: Callable[[], None] | None = None
+        self.profiler = None
         # -d is ADB's physical USB selector; a TCP device or emulator must not
         # accidentally receive taps. Even when a serial is supplied, require
         # the same unique USB target and pin it for all subsequent commands.
@@ -178,24 +180,32 @@ class AdbClient:
 
     def screenshot(self):
         from .images import decode_image
-        raw = self.command("exec-out", "screencap", "-p")
+        profiler=getattr(self,"profiler",None)
+        with profiler.measure("adb_png") if profiler is not None else nullcontext():
+            raw = self.command("exec-out", "screencap", "-p")
         if not raw.startswith(b"\x89PNG\r\n\x1a\n"):
             raise AdbError("Телефон не вернул PNG-снимок.")
         try:
-            frame = decode_image(raw)
+            with profiler.measure("decode") if profiler is not None else nullcontext():
+                frame = decode_image(raw)
+            if profiler is not None:
+                profiler.input(len(raw),frame.shape[0]*frame.shape[1])
         except ValueError as exc:
             raise AdbError(str(exc)) from exc
         return frame
 
     def capture_game(self):
         self.last_frame_started = None
-        self.require_game()
+        profiler=getattr(self,"profiler",None)
+        with profiler.measure("focus") if profiler is not None else nullcontext():
+            self.require_game()
         # The foreground query before capture does not age the actual frame.
         # Timestamp conservatively before screencap; include transfer and
         # subsequent foreground verification in the age measurement.
         started = time.monotonic()
         frame = self.screenshot()
-        self.require_game()
+        with profiler.measure("focus") if profiler is not None else nullcontext():
+            self.require_game()
         self.last_frame_started = started
         return frame
 
