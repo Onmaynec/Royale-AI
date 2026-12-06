@@ -1,6 +1,8 @@
 # Windows 10/11 bootstrap; run from project directory using setup.bat.
 # Installs published RoyaleGym (Rust simulation) and RoyaleLearn (neural PPO).
 $ErrorActionPreference = "Stop"
+$env:PYTHONUTF8 = "1"
+$env:PYTHONIOENCODING = "utf-8"
 Set-Location (Split-Path -Parent $PSScriptRoot)
 & py -3.12 -m venv .venv
 if ($LASTEXITCODE -ne 0) { throw "Python 3.12 is required; install it from python.org" }

@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+import os
 import subprocess
 import sys
 import tempfile
@@ -29,6 +30,13 @@ from scripts import organize_project as organizer
 
 
 class ReliabilityTests(unittest.TestCase):
+    def test_cli_redirected_cp1252_is_utf8(self):
+        env = dict(os.environ, PYTHONIOENCODING="cp1252")
+        root = Path(__file__).resolve().parents[1]
+        run = subprocess.run([sys.executable, str(root / "main.py"), "--help"],
+            cwd=root, env=env, capture_output=True, check=True)
+        self.assertIn("обучение", run.stdout.decode("utf-8"))
+
     def test_selected_frame_with_chat_blocks_second_tap(self):
         frame = make_frame()
         profile, vision = _build_guard("fake", frame, scan_layout(frame).layout)

@@ -96,6 +96,11 @@ def build_parser() -> argparse.ArgumentParser:
 
 
 def main() -> int:
+    # Redirected streams on Windows may default to CP1252, which cannot
+    # represent Russian diagnostics. Preserve native interactive consoles.
+    for stream in (sys.stdout, sys.stderr):
+        if not stream.isatty() and hasattr(stream, "reconfigure"):
+            stream.reconfigure(encoding="utf-8", errors="backslashreplace")
     args = build_parser().parse_args()
     try:
         if args.command == "phone":

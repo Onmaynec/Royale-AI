@@ -44,7 +44,7 @@ Android-телефон
 
 ## Быстрый запуск на Windows
 
-Для новой установки нужны Windows 10/11, Python 3.12 и Git.
+Для новой установки нужны Windows 10/11, Python 3.12 и Git. BAT/PowerShell и CI используют UTF-8. Для ручного запуска тестов с перенаправлением вывода используйте `python -X utf8 -m unittest discover -s tests -v`.
 
 ```powershell
 git clone https://github.com/Onmaynec/Royale-AI.git
