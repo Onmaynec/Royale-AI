@@ -76,6 +76,40 @@ def main():
         assert len(league["results"]) == 4
         assert all(r["evaluation"]["games"] == 2 and r["distribution"]["calls"] > 0
                    and not r["evaluation"]["a_demonstrably_better"] for r in league["results"])
+        # Real simulator capture + frozen policy reader. Neither modifies a checkpoint.
+        from royale_ai.training.observations import capture, evaluate as replay, load_capture
+        from royale_ai.training.simulator_audit import audit
+        from royale_ai.training.lab import catalogue, select, compare, dashboard
+        stored = root / "observations.json"
+        config = run / "environment_factory_config.json"
+        captured = capture(config, stored, frames=16, seed=731)
+        second = root / "observations-repeat.json"
+        assert capture(config, second, frames=16, seed=731)["sha256"] == captured["sha256"]
+        data, frames = load_capture(stored)
+        for mode in ("argmax", "stochastic"):
+            decisions = replay(stored, run, config, mode=mode)
+            assert decisions == replay(stored, run, config, mode=mode)
+            assert decisions["legal_decisions"] == len(frames)
+            assert all(frame["action_mask"][action] for frame, action in zip(frames, decisions["actions"]))
+            native = Learner.load_policy(str(run / "final_model"), greedy=(mode == "argmax"))
+            assert [native(frame) for frame in frames] == decisions["actions"]
+        audit_result = audit(cfg, ROOT / "configs/evaluation_decks.json")
+        # Initial bar sensitivity is a known limitation, NOT a silently passed check.
+        failed = [r for r in audit_result["checks"] if not r["pass"]]
+        assert len(audit_result["checks"]) == 39
+        assert len(failed) == 12 and all(r["name"].endswith("/hidden_elixir") and
+                                        r["evidence"]["changed_vector_fields"] == ["enemy_elixir"] for r in failed)
+        entries = catalogue([run, restored], verify=True)["experiments"]
+        assert len(entries) == 2 and all(r["status"] == "ready" for r in entries)
+        assert select([run, restored], "2:.")[1]["timesteps"] >= 384
+        # A second actor on the same suite, not a match against itself.
+        first = evaluate_league(run, config, suite_file, root / "league_a.json", modes=("argmax",))
+        second = evaluate_league(restored, restored / "environment_factory_config.json", suite_file,
+                                 root / "league_b.json", modes=("argmax",))
+        assert first["evaluation_environment_sha256"] == second["evaluation_environment_sha256"]
+        assert len(compare(root / "league_a.json", root / "league_b.json")["matchups"]) == 1
+        panel = dashboard([run, restored], [root], root / "lab.html")
+        assert len(panel["reports"]) >= 3
         print("CPU integration smoke: OK")
 
 

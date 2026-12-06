@@ -213,6 +213,17 @@ def evaluate_league(candidate: Path, config_path: Path, suite: Path, output: Pat
     output = Path(output).resolve()
     suite_hash = sha_file(suite)
     config_hash = sha_file(config_path)
+    # Evaluation environment identity is independent of the run directory and
+    # learner hyperparameters. Held-out deck identities are bound separately.
+    probe = make_training_env(cfg, state_mutator=FixedDecks(decks[0], decks[1]))
+    try:
+        probe.reset(seed=seeds[0])
+        environment = probe.config()
+        environment.pop("state_mutator", None)
+        environment_hash = hashlib.sha256(json.dumps(environment, sort_keys=True,
+                                                      separators=(",", ":"), allow_nan=False).encode()).hexdigest()
+    finally:
+        probe.close()
     with run_lock(output), TemporaryDirectory(prefix='royale-league-') as tmp:
         if output.exists():
             raise RunError('League output exists; choose a new report')
@@ -278,7 +289,8 @@ def evaluate_league(candidate: Path, config_path: Path, suite: Path, output: Pat
                     reports.append({'mode': mode, 'opponent': label, 'opponent_fingerprint': digest,
                                     'evaluation': scores, 'pairs': pair_results, 'distribution': trace.snapshot()})
         report = {'schema': 1, 'candidate_fingerprint': fingerprint, 'suite_sha256': suite_hash,
-                  'factory_config_sha256': config_hash, 'heldout_decks_sha256': deck_hash,
+                  'factory_config_sha256': config_hash, 'evaluation_environment_sha256': environment_hash,
+                  'heldout_decks_sha256': deck_hash,
                   'seeds': seeds, 'runtime': {p: version(p) for p in ('royalegym','royalelearn','royalesim','torch')},
                   'results': reports, 'elapsed_seconds': time.perf_counter() - begin,
                   'limitations': ['Offline simulator only; curated combinations are isolated, but random training may have sampled them.',

@@ -150,7 +150,7 @@ def _deployment(frame,hud_y,water):
         light=_gray(land)
         # Terrain may be green grass, sand or stone. The target area must
         # be below the divider and not predominantly water or a dark abyss.
-        if kind=="dark_trench":
+        if kind=="dark_trench" and dark is not None:
             supported=(light>=dark+20).mean()>=.40
         else:
             supported=((light>=50)&~crop(water,candidate)).mean()>=.40
