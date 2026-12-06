@@ -16,7 +16,7 @@ import tempfile
 import threading
 import time
 from contextlib import contextmanager
-from typing import Callable
+from typing import Callable, Any
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -336,7 +336,7 @@ def evaluate_with_runner(a, b, play, *, pairs: int, seed: int,
     flat_outcomes = []
     for index in range(pairs):
         game_seed = seed + index
-        pair = []
+        pair: list[float] = []
         crowns = []
         winners = []
         traces = []
@@ -388,7 +388,7 @@ def evaluate_with_runner(a, b, play, *, pairs: int, seed: int,
         warnings.append(f'{no_winner} games had no engine winner; crown-only fallback was used.')
     # A is blue in the first game of each pair, red in the second.
     # Only count model actions for which RoyaleGym called a traced callable.
-    action_totals = {'a': {'calls': 0, 'noop': 0, 'non_noop': 0, 'unclassified': 0},
+    action_totals: dict[str, dict[str, Any]] = {'a': {'calls': 0, 'noop': 0, 'non_noop': 0, 'unclassified': 0},
                      'b': {'calls': 0, 'noop': 0, 'non_noop': 0, 'unclassified': 0}}
     available_action_traces = 0
     for pair_game in games:
@@ -472,7 +472,8 @@ def _evaluate(a: str | Path, b: str | Path, *, pairs: int, seed: int,
     config_path = Path(factory_config).resolve()
     if not config_path.is_file():
         raise RunError(f'Environment factory snapshot not found: {config_path}')
-    cfg = TrainingConfig.load(config_path)
+    from .artifacts import load_snapshot
+    cfg = load_snapshot(config_path)
     if not Path(cfg.curated_decks).is_file():
         raise RunError('Curated deck path in factory snapshot does not exist on this machine; '
                        'evaluate on the original installation or repair the path explicitly')
@@ -486,7 +487,7 @@ def _evaluate(a: str | Path, b: str | Path, *, pairs: int, seed: int,
         scratch = Path(tmp)
         a_load = policy_for_arena(a_cp, config_path.parent, scratch, 'candidate')
         b_load = (str(b_cp) if b_is_scripted else
-                  policy_for_arena(b_cp, config_path.parent, scratch, 'reference'))
+                  policy_for_arena(Path(b_cp), config_path.parent, scratch, 'reference'))
         print('[arena] Loading candidate network...', flush=True)
         policy_a = Learner.load_policy(str(a_load), greedy=greedy)
         print('[arena] Loading reference network...', flush=True)

@@ -17,7 +17,9 @@ from .factory import FACTORY_CONFIG_ENV, build_env
 
 def plan_training(config_path: str | Path, *, steps: int | None = None,
                   device: str | None = None) -> TrainingConfig:
-    cfg = TrainingConfig.load(config_path)
+    from .artifacts import SNAPSHOT, load_snapshot
+    cfg = (load_snapshot(Path(config_path)) if Path(config_path).name == SNAPSHOT
+           else TrainingConfig.load(config_path))
     if steps is not None:
         cfg = replace(cfg, timestep_limit=steps)
     if device is not None:
@@ -86,43 +88,46 @@ def _train_locked(cfg: TrainingConfig, *, resume: bool = False) -> None:
     save = Path(cfg.save_dir).resolve()
     save.mkdir(parents=True, exist_ok=True)
 
-    # All env workers need the same paths even if Windows starts fresh interpreters.
-    # Save a complete snapshot instead of relying on a process-local closure.
-    decks = Path(cfg.curated_decks).resolve()
-    if not decks.is_file():
-        raise FileNotFoundError(f"Deck list not found: {decks}")
-    factory_cfg = replace(cfg, curated_decks=str(decks), save_dir=str(save))
-    factory_config_path = save / "environment_factory_config.json"
-    temp_path = save / f".environment_factory_config.{os.getpid()}.tmp"
-    temp_path.write_text(json.dumps(asdict(factory_cfg), indent=2), encoding="utf-8")
-    temp_path.replace(factory_config_path)
-
-    # Never overwrite older training metadata or checkpoint files on resume.
+    # Keep content-addressed deck input and portable configuration beside run.
+    from .artifacts import (SNAPSHOT, pin_decks, portable_config, atomic_json,
+                            start_history, finish_history)
+    pin_decks(cfg, save)
+    factory_config_path = save / SNAPSHOT
+    start = start_history(save, cfg, result)
+    atomic_json(factory_config_path, portable_config(cfg))
     experiment_file = save / "experiment.json"
     if not experiment_file.exists():
-        experiment_file.write_text(
-            json.dumps({"started_utc": datetime.now(timezone.utc).isoformat(),
-                        "configuration": asdict(cfg),
-                        "engine": "RoyaleGym/RoyaleSim (external dependency)",
-                        "scope": "offline simulator only"}, indent=2),
-            encoding="utf-8",
-        )
+        atomic_json(experiment_file, {
+            "started_utc": datetime.now(timezone.utc).isoformat(),
+            "configuration": portable_config(cfg),
+            "engine": "RoyaleGym/RoyaleSim (external dependency)",
+            "scope": "offline simulator only",
+        })
 
     # RoyaleLearn requires an importable *top-level function* (not partial,
     # closures or lambdas). The factory loads the snapshot in every worker.
     prior_env = os.environ.get(FACTORY_CONFIG_ENV)
     os.environ[FACTORY_CONFIG_ENV] = str(factory_config_path)
+    state = "failed"
     try:
         # RoyaleLearn's resume=True loads the FULL checkpoint (optimizers,
         # schedules, RNG and ladder), not only actor weights. Preflight above
         # ensures the user explicitly opts in and requests a higher total.
         learner_args = cfg.learner_args()
         learner_args["seed"] = effective_seed
+        learner_args["save_dir"] = str(save)
         learner = Learner(build_env, resume=resume, **learner_args)
         learner.learn()
         learner.save(str(save / "final_model"))
+        state = "completed"
     finally:
         if prior_env is None:
             os.environ.pop(FACTORY_CONFIG_ENV, None)
         else:
             os.environ[FACTORY_CONFIG_ENV] = prior_env
+        try:
+            finish_history(start, state, save)
+        except Exception as exc:
+            if state == "completed":
+                raise
+            print(f"Cannot record final history state: {exc}")
