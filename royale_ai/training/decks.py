@@ -17,7 +17,7 @@ from typing import Any
 try:
     from royalegym import StateMutator as _StateMutator
 except ImportError:
-    class _StateMutator:
+    class _StateMutator:  # type: ignore[no-redef]
         pass
 
 

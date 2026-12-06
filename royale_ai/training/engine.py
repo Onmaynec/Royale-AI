@@ -5,7 +5,7 @@ from .config import TrainingConfig
 from .decks import load_decks, make_universal_mutator
 
 
-def make_training_env(config: TrainingConfig):
+def make_training_env(config: TrainingConfig, *, state_mutator=None):
     try:
         from royalegym import (
             ClashParallelEnv, RustEngine, SpatialObsBuilder, TileActionParser,
@@ -18,7 +18,7 @@ def make_training_env(config: TrainingConfig):
         ) from exc
     return ClashParallelEnv(
         RustEngine(),
-        state_mutator=make_universal_mutator(
+        state_mutator=state_mutator if state_mutator is not None else make_universal_mutator(
             load_decks(config.curated_decks), config.random_deck_fraction
         ),
         obs_builder=SpatialObsBuilder(),

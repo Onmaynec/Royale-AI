@@ -1,0 +1,1007 @@
+{
+  "schema": 1,
+  "scope": "CPU simulator only: short locally created checkpoints, no user models",
+  "league": {
+    "schema": 1,
+    "candidate_fingerprint": {
+      "policy.json": "e0efe91c6a792f58b8adcf73204a7cd0e711556158107f4da472b2c911913c12",
+      "actor.safetensors": "5d2c58360bd3ee87a375904351e5cd7ae3db63263b3fc6533238c9baf28eafa7"
+    },
+    "suite_sha256": "f0fb7c0f1093fd51e54e02b9da53450ba81746fb17bd05ffe4db23acc67da6f6",
+    "factory_config_sha256": "5e9a9f47a7ba40cc697a754316c0b48d22d6de77cfc27c4b866ff2cf89055f53",
+    "heldout_decks_sha256": "75f28249d419bc04b14ef5d61830ed238af445aeb6b2c212d1877a5cedb40512",
+    "seeds": [12218748, 19884615, 12760852, 10169121, 17580858, 15009999, 14989226, 10401938, 11833502, 12441086, 13677786, 16039273, 19055131, 16553853, 19343562, 16309806, 16089934, 15390700, 14558880, 19623543],
+    "runtime": {
+      "royalegym": "0.1.35",
+      "royalelearn": "0.5.27",
+      "royalesim": "0.1.67",
+      "torch": "2.15.0+cpu"
+    },
+    "elapsed_seconds": 249.88985667499946,
+    "limitations": ["Offline simulator only; curated combinations are isolated, but random training may have sampled them.", "Fewer than 20 independent seed pairs is an exploratory sample, not a strength claim.", "Both decoders are compared on each observed distribution; only the selected decoder affects the trajectory. Choice means exclude forced NOOPs.", "Reference frozen actors always use stochastic decoding.", "Intervals are per matchup and not corrected for multiple comparisons; external exports may lack training provenance."],
+    "source_report_sha256": "aed50b34482757a0115c7bee2721ee6b0d8269e54bc3f3e679c538d935d48d81",
+    "results": [
+      {
+        "mode": "argmax",
+        "opponent": "random",
+        "opponent_fingerprint": null,
+        "evaluation": {
+          "pairs": 20,
+          "games": 40,
+          "a_wins": 0,
+          "draws": 0,
+          "a_losses": 40,
+          "a_score": 0.0,
+          "a_score_ci95_bootstrap_pairs": [0.0, 0.0],
+          "a_demonstrably_better": false,
+          "notes": ["Score counts draws as half a point.", "Bootstrap resamples pairs; interval is approximate and simulator-only.", "Same seed is used for both seat assignments; seat swap may change deck assignment."],
+          "a_score_ci95_bounded_pairs": [0, 0.303681]
+        },
+        "distribution": {
+          "calls": 12426,
+          "forced_noop": 371,
+          "choice_rows": 12055,
+          "greedy_wait_on_choice": 12050,
+          "sample_wait_on_choice": 11,
+          "actual_wait_on_choice": 12050,
+          "choice_sums": {
+            "legal_actions": 15539353.0,
+            "p_noop": 9.88482737520102,
+            "p_play": 12045.1151726248,
+            "normalized_entropy": 12054.99774499487,
+            "noop_logit_margin": 126.39717208454385,
+            "legal_logit_std": 19.463847159980894
+          },
+          "greedy_wait_choice_fraction": 0.9995852343425964,
+          "sample_wait_choice_fraction": 0.0009124844462878474,
+          "forced_wait_fraction": 0.0298567519716723,
+          "choice_means": {
+            "legal_actions": 1289.0379925342181,
+            "p_noop": 0.0008199773849192053,
+            "p_play": 0.999180022615081,
+            "normalized_entropy": 0.9999998129402629,
+            "noop_logit_margin": 0.010485041234719524,
+            "legal_logit_std": 0.0016145870725824052
+          }
+        },
+        "pairs": [
+          {"seed":12218748,"a_deck":"holdout_control","b_deck":"holdout_pressure","a_scores":[0.0,0.0],"a_blue_crowns":[0,3],"a_red_crowns":[3,0],"a_blue_winner":1,"a_red_winner":0},
+          {"seed":19884615,"a_deck":"holdout_pressure","b_deck":"holdout_mixed","a_scores":[0.0,0.0],"a_blue_crowns":[0,3],"a_red_crowns":[3,0],"a_blue_winner":1,"a_red_winner":0},
+          {"seed":12760852,"a_deck":"holdout_mixed","b_deck":"holdout_control","a_scores":[0.0,0.0],"a_blue_crowns":[0,2],"a_red_crowns":[3,0],"a_blue_winner":1,"a_red_winner":0},
+          {"seed":10169121,"a_deck":"holdout_control","b_deck":"holdout_pressure","a_scores":[0.0,0.0],"a_blue_crowns":[0,2],"a_red_crowns":[3,0],"a_blue_winner":1,"a_red_winner":0},
+          {"seed":17580858,"a_deck":"holdout_pressure","b_deck":"holdout_mixed","a_scores":[0.0,0.0],"a_blue_crowns":[0,3],"a_red_crowns":[3,0],"a_blue_winner":1,"a_red_winner":0},
+          {"seed":15009999,"a_deck":"holdout_mixed","b_deck":"holdout_control","a_scores":[0.0,0.0],"a_blue_crowns":[0,3],"a_red_crowns":[1,0],"a_blue_winner":1,"a_red_winner":0},
+          {"seed":14989226,"a_deck":"holdout_control","b_deck":"holdout_pressure","a_scores":[0.0,0.0],"a_blue_crowns":[0,3],"a_red_crowns":[1,0],"a_blue_winner":1,"a_red_winner":0},
+          {"seed":10401938,"a_deck":"holdout_pressure","b_deck":"holdout_mixed","a_scores":[0.0,0.0],"a_blue_crowns":[0,3],"a_red_crowns":[3,0],"a_blue_winner":1,"a_red_winner":0},
+          {"seed":11833502,"a_deck":"holdout_mixed","b_deck":"holdout_control","a_scores":[0.0,0.0],"a_blue_crowns":[0,3],"a_red_crowns":[3,0],"a_blue_winner":1,"a_red_winner":0},
+          {"seed":12441086,"a_deck":"holdout_control","b_deck":"holdout_pressure","a_scores":[0.0,0.0],"a_blue_crowns":[0,3],"a_red_crowns":[3,0],"a_blue_winner":1,"a_red_winner":0},
+          {"seed":13677786,"a_deck":"holdout_pressure","b_deck":"holdout_mixed","a_scores":[0.0,0.0],"a_blue_crowns":[0,3],"a_red_crowns":[3,0],"a_blue_winner":1,"a_red_winner":0},
+          {"seed":16039273,"a_deck":"holdout_mixed","b_deck":"holdout_control","a_scores":[0.0,0.0],"a_blue_crowns":[0,2],"a_red_crowns":[1,0],"a_blue_winner":1,"a_red_winner":0},
+          {"seed":19055131,"a_deck":"holdout_control","b_deck":"holdout_pressure","a_scores":[0.0,0.0],"a_blue_crowns":[0,3],"a_red_crowns":[2,0],"a_blue_winner":1,"a_red_winner":0},
+          {"seed":16553853,"a_deck":"holdout_pressure","b_deck":"holdout_mixed","a_scores":[0.0,0.0],"a_blue_crowns":[0,1],"a_red_crowns":[3,0],"a_blue_winner":1,"a_red_winner":0},
+          {"seed":19343562,"a_deck":"holdout_mixed","b_deck":"holdout_control","a_scores":[0.0,0.0],"a_blue_crowns":[0,1],"a_red_crowns":[1,0],"a_blue_winner":1,"a_red_winner":0},
+          {"seed":16309806,"a_deck":"holdout_control","b_deck":"holdout_pressure","a_scores":[0.0,0.0],"a_blue_crowns":[0,3],"a_red_crowns":[3,0],"a_blue_winner":1,"a_red_winner":0},
+          {"seed":16089934,"a_deck":"holdout_pressure","b_deck":"holdout_mixed","a_scores":[0.0,0.0],"a_blue_crowns":[0,3],"a_red_crowns":[3,0],"a_blue_winner":1,"a_red_winner":0},
+          {"seed":15390700,"a_deck":"holdout_mixed","b_deck":"holdout_control","a_scores":[0.0,0.0],"a_blue_crowns":[0,3],"a_red_crowns":[3,0],"a_blue_winner":1,"a_red_winner":0},
+          {"seed":14558880,"a_deck":"holdout_control","b_deck":"holdout_pressure","a_scores":[0.0,0.0],"a_blue_crowns":[0,3],"a_red_crowns":[3,0],"a_blue_winner":1,"a_red_winner":0},
+          {"seed":19623543,"a_deck":"holdout_pressure","b_deck":"holdout_mixed","a_scores":[0.0,0.0],"a_blue_crowns":[0,3],"a_red_crowns":[3,0],"a_blue_winner":1,"a_red_winner":0}
+        ]
+      },
+      {
+        "mode": "argmax",
+        "opponent": "defend",
+        "opponent_fingerprint": null,
+        "evaluation": {
+          "pairs": 20,
+          "games": 40,
+          "a_wins": 0,
+          "draws": 0,
+          "a_losses": 40,
+          "a_score": 0.0,
+          "a_score_ci95_bootstrap_pairs": [0.0, 0.0],
+          "a_demonstrably_better": false,
+          "notes": ["Score counts draws as half a point.", "Bootstrap resamples pairs; interval is approximate and simulator-only.", "Same seed is used for both seat assignments; seat swap may change deck assignment."],
+          "a_score_ci95_bounded_pairs": [0, 0.303681]
+        },
+        "distribution": {
+          "calls": 12597,
+          "forced_noop": 360,
+          "choice_rows": 12237,
+          "greedy_wait_on_choice": 12237,
+          "sample_wait_on_choice": 12,
+          "actual_wait_on_choice": 12237,
+          "choice_sums": {
+            "legal_actions": 16032704.0,
+            "p_noop": 9.841756839028948,
+            "p_play": 12227.158243160982,
+            "normalized_entropy": 12236.997715703215,
+            "noop_logit_margin": 140.40479298122227,
+            "legal_logit_std": 19.771605801821305
+          },
+          "greedy_wait_choice_fraction": 1.0,
+          "sample_wait_choice_fraction": 0.000980632507967639,
+          "forced_wait_fraction": 0.02857823291259824,
+          "choice_means": {
+            "legal_actions": 1310.1825610852334,
+            "p_noop": 0.0008042622243220517,
+            "p_play": 0.9991957377756788,
+            "normalized_entropy": 0.9999998133286929,
+            "noop_logit_margin": 0.01147379202265443,
+            "legal_logit_std": 0.0016157232819989627
+          }
+        },
+        "pairs": [
+          {"seed":12218748,"a_deck":"holdout_control","b_deck":"holdout_pressure","a_scores":[0.0,0.0],"a_blue_crowns":[0,3],"a_red_crowns":[3,0],"a_blue_winner":1,"a_red_winner":0},
+          {"seed":19884615,"a_deck":"holdout_pressure","b_deck":"holdout_mixed","a_scores":[0.0,0.0],"a_blue_crowns":[0,3],"a_red_crowns":[3,0],"a_blue_winner":1,"a_red_winner":0},
+          {"seed":12760852,"a_deck":"holdout_mixed","b_deck":"holdout_control","a_scores":[0.0,0.0],"a_blue_crowns":[0,1],"a_red_crowns":[3,0],"a_blue_winner":1,"a_red_winner":0},
+          {"seed":10169121,"a_deck":"holdout_control","b_deck":"holdout_pressure","a_scores":[0.0,0.0],"a_blue_crowns":[0,3],"a_red_crowns":[1,0],"a_blue_winner":1,"a_red_winner":0},
+          {"seed":17580858,"a_deck":"holdout_pressure","b_deck":"holdout_mixed","a_scores":[0.0,0.0],"a_blue_crowns":[0,3],"a_red_crowns":[3,0],"a_blue_winner":1,"a_red_winner":0},
+          {"seed":15009999,"a_deck":"holdout_mixed","b_deck":"holdout_control","a_scores":[0.0,0.0],"a_blue_crowns":[0,3],"a_red_crowns":[3,0],"a_blue_winner":1,"a_red_winner":0},
+          {"seed":14989226,"a_deck":"holdout_control","b_deck":"holdout_pressure","a_scores":[0.0,0.0],"a_blue_crowns":[0,1],"a_red_crowns":[1,0],"a_blue_winner":1,"a_red_winner":0},
+          {"seed":10401938,"a_deck":"holdout_pressure","b_deck":"holdout_mixed","a_scores":[0.0,0.0],"a_blue_crowns":[0,3],"a_red_crowns":[3,0],"a_blue_winner":1,"a_red_winner":0},
+          {"seed":11833502,"a_deck":"holdout_mixed","b_deck":"holdout_control","a_scores":[0.0,0.0],"a_blue_crowns":[0,1],"a_red_crowns":[3,0],"a_blue_winner":1,"a_red_winner":0},
+          {"seed":12441086,"a_deck":"holdout_control","b_deck":"holdout_pressure","a_scores":[0.0,0.0],"a_blue_crowns":[0,2],"a_red_crowns":[1,0],"a_blue_winner":1,"a_red_winner":0},
+          {"seed":13677786,"a_deck":"holdout_pressure","b_deck":"holdout_mixed","a_scores":[0.0,0.0],"a_blue_crowns":[0,3],"a_red_crowns":[3,0],"a_blue_winner":1,"a_red_winner":0},
+          {"seed":16039273,"a_deck":"holdout_mixed","b_deck":"holdout_control","a_scores":[0.0,0.0],"a_blue_crowns":[0,1],"a_red_crowns":[3,0],"a_blue_winner":1,"a_red_winner":0},
+          {"seed":19055131,"a_deck":"holdout_control","b_deck":"holdout_pressure","a_scores":[0.0,0.0],"a_blue_crowns":[0,1],"a_red_crowns":[3,0],"a_blue_winner":1,"a_red_winner":0},
+          {"seed":16553853,"a_deck":"holdout_pressure","b_deck":"holdout_mixed","a_scores":[0.0,0.0],"a_blue_crowns":[0,2],"a_red_crowns":[3,0],"a_blue_winner":1,"a_red_winner":0},
+          {"seed":19343562,"a_deck":"holdout_mixed","b_deck":"holdout_control","a_scores":[0.0,0.0],"a_blue_crowns":[0,3],"a_red_crowns":[3,0],"a_blue_winner":1,"a_red_winner":0},
+          {"seed":16309806,"a_deck":"holdout_control","b_deck":"holdout_pressure","a_scores":[0.0,0.0],"a_blue_crowns":[0,1],"a_red_crowns":[3,0],"a_blue_winner":1,"a_red_winner":0},
+          {"seed":16089934,"a_deck":"holdout_pressure","b_deck":"holdout_mixed","a_scores":[0.0,0.0],"a_blue_crowns":[0,3],"a_red_crowns":[3,0],"a_blue_winner":1,"a_red_winner":0},
+          {"seed":15390700,"a_deck":"holdout_mixed","b_deck":"holdout_control","a_scores":[0.0,0.0],"a_blue_crowns":[0,3],"a_red_crowns":[3,0],"a_blue_winner":1,"a_red_winner":0},
+          {"seed":14558880,"a_deck":"holdout_control","b_deck":"holdout_pressure","a_scores":[0.0,0.0],"a_blue_crowns":[0,3],"a_red_crowns":[1,0],"a_blue_winner":1,"a_red_winner":0},
+          {"seed":19623543,"a_deck":"holdout_pressure","b_deck":"holdout_mixed","a_scores":[0.0,0.0],"a_blue_crowns":[0,3],"a_red_crowns":[3,0],"a_blue_winner":1,"a_red_winner":0}
+        ]
+      },
+      {
+        "mode": "argmax",
+        "opponent": "push",
+        "opponent_fingerprint": null,
+        "evaluation": {
+          "pairs": 20,
+          "games": 40,
+          "a_wins": 0,
+          "draws": 0,
+          "a_losses": 40,
+          "a_score": 0.0,
+          "a_score_ci95_bootstrap_pairs": [0.0, 0.0],
+          "a_demonstrably_better": false,
+          "notes": ["Score counts draws as half a point.", "Bootstrap resamples pairs; interval is approximate and simulator-only.", "Same seed is used for both seat assignments; seat swap may change deck assignment."],
+          "a_score_ci95_bounded_pairs": [0, 0.303681]
+        },
+        "distribution": {
+          "calls": 9283,
+          "forced_noop": 360,
+          "choice_rows": 8923,
+          "greedy_wait_on_choice": 8923,
+          "sample_wait_on_choice": 7,
+          "actual_wait_on_choice": 8923,
+          "choice_sums": {
+            "legal_actions": 11675849.0,
+            "p_noop": 7.173420714811232,
+            "p_play": 8915.826579285185,
+            "normalized_entropy": 8922.998188599342,
+            "noop_logit_margin": 106.33103423099965,
+            "legal_logit_std": 15.0310001505098
+          },
+          "greedy_wait_choice_fraction": 1.0,
+          "sample_wait_choice_fraction": 0.000784489521461392,
+          "forced_wait_fraction": 0.03878056662716794,
+          "choice_means": {
+            "legal_actions": 1308.5115992379244,
+            "p_noop": 0.0008039247691147856,
+            "p_play": 0.9991960752308848,
+            "normalized_entropy": 0.9999997969964521,
+            "noop_logit_margin": 0.01191651173719597,
+            "legal_logit_std": 0.0016845231593085061
+          }
+        },
+        "pairs": [
+          {"seed":12218748,"a_deck":"holdout_control","b_deck":"holdout_pressure","a_scores":[0.0,0.0],"a_blue_crowns":[0,3],"a_red_crowns":[3,0],"a_blue_winner":1,"a_red_winner":0},
+          {"seed":19884615,"a_deck":"holdout_pressure","b_deck":"holdout_mixed","a_scores":[0.0,0.0],"a_blue_crowns":[0,3],"a_red_crowns":[3,0],"a_blue_winner":1,"a_red_winner":0},
+          {"seed":12760852,"a_deck":"holdout_mixed","b_deck":"holdout_control","a_scores":[0.0,0.0],"a_blue_crowns":[0,3],"a_red_crowns":[3,0],"a_blue_winner":1,"a_red_winner":0},
+          {"seed":10169121,"a_deck":"holdout_control","b_deck":"holdout_pressure","a_scores":[0.0,0.0],"a_blue_crowns":[0,3],"a_red_crowns":[3,0],"a_blue_winner":1,"a_red_winner":0},
+          {"seed":17580858,"a_deck":"holdout_pressure","b_deck":"holdout_mixed","a_scores":[0.0,0.0],"a_blue_crowns":[0,3],"a_red_crowns":[3,0],"a_blue_winner":1,"a_red_winner":0},
+          {"seed":15009999,"a_deck":"holdout_mixed","b_deck":"holdout_control","a_scores":[0.0,0.0],"a_blue_crowns":[0,3],"a_red_crowns":[3,0],"a_blue_winner":1,"a_red_winner":0},
+          {"seed":14989226,"a_deck":"holdout_control","b_deck":"holdout_pressure","a_scores":[0.0,0.0],"a_blue_crowns":[0,3],"a_red_crowns":[3,0],"a_blue_winner":1,"a_red_winner":0},
+          {"seed":10401938,"a_deck":"holdout_pressure","b_deck":"holdout_mixed","a_scores":[0.0,0.0],"a_blue_crowns":[0,3],"a_red_crowns":[3,0],"a_blue_winner":1,"a_red_winner":0},
+          {"seed":11833502,"a_deck":"holdout_mixed","b_deck":"holdout_control","a_scores":[0.0,0.0],"a_blue_crowns":[0,3],"a_red_crowns":[3,0],"a_blue_winner":1,"a_red_winner":0},
+          {"seed":12441086,"a_deck":"holdout_control","b_deck":"holdout_pressure","a_scores":[0.0,0.0],"a_blue_crowns":[0,3],"a_red_crowns":[1,0],"a_blue_winner":1,"a_red_winner":0},
+          {"seed":13677786,"a_deck":"holdout_pressure","b_deck":"holdout_mixed","a_scores":[0.0,0.0],"a_blue_crowns":[0,3],"a_red_crowns":[3,0],"a_blue_winner":1,"a_red_winner":0},
+          {"seed":16039273,"a_deck":"holdout_mixed","b_deck":"holdout_control","a_scores":[0.0,0.0],"a_blue_crowns":[0,3],"a_red_crowns":[3,0],"a_blue_winner":1,"a_red_winner":0},
+          {"seed":19055131,"a_deck":"holdout_control","b_deck":"holdout_pressure","a_scores":[0.0,0.0],"a_blue_crowns":[0,3],"a_red_crowns":[3,0],"a_blue_winner":1,"a_red_winner":0},
+          {"seed":16553853,"a_deck":"holdout_pressure","b_deck":"holdout_mixed","a_scores":[0.0,0.0],"a_blue_crowns":[0,3],"a_red_crowns":[3,0],"a_blue_winner":1,"a_red_winner":0},
+          {"seed":19343562,"a_deck":"holdout_mixed","b_deck":"holdout_control","a_scores":[0.0,0.0],"a_blue_crowns":[0,3],"a_red_crowns":[3,0],"a_blue_winner":1,"a_red_winner":0},
+          {"seed":16309806,"a_deck":"holdout_control","b_deck":"holdout_pressure","a_scores":[0.0,0.0],"a_blue_crowns":[0,3],"a_red_crowns":[3,0],"a_blue_winner":1,"a_red_winner":0},
+          {"seed":16089934,"a_deck":"holdout_pressure","b_deck":"holdout_mixed","a_scores":[0.0,0.0],"a_blue_crowns":[0,3],"a_red_crowns":[3,0],"a_blue_winner":1,"a_red_winner":0},
+          {"seed":15390700,"a_deck":"holdout_mixed","b_deck":"holdout_control","a_scores":[0.0,0.0],"a_blue_crowns":[0,3],"a_red_crowns":[3,0],"a_blue_winner":1,"a_red_winner":0},
+          {"seed":14558880,"a_deck":"holdout_control","b_deck":"holdout_pressure","a_scores":[0.0,0.0],"a_blue_crowns":[0,3],"a_red_crowns":[3,0],"a_blue_winner":1,"a_red_winner":0},
+          {"seed":19623543,"a_deck":"holdout_pressure","b_deck":"holdout_mixed","a_scores":[0.0,0.0],"a_blue_crowns":[0,3],"a_red_crowns":[3,0],"a_blue_winner":1,"a_red_winner":0}
+        ]
+      },
+      {
+        "mode": "argmax",
+        "opponent": "patient",
+        "opponent_fingerprint": null,
+        "evaluation": {
+          "pairs": 20,
+          "games": 40,
+          "a_wins": 0,
+          "draws": 0,
+          "a_losses": 40,
+          "a_score": 0.0,
+          "a_score_ci95_bootstrap_pairs": [0.0, 0.0],
+          "a_demonstrably_better": false,
+          "notes": ["Score counts draws as half a point.", "Bootstrap resamples pairs; interval is approximate and simulator-only.", "Same seed is used for both seat assignments; seat swap may change deck assignment."],
+          "a_score_ci95_bounded_pairs": [0, 0.303681]
+        },
+        "distribution": {
+          "calls": 8731,
+          "forced_noop": 360,
+          "choice_rows": 8371,
+          "greedy_wait_on_choice": 8371,
+          "sample_wait_on_choice": 6,
+          "actual_wait_on_choice": 8371,
+          "choice_sums": {
+            "legal_actions": 11013462.0,
+            "p_noop": 6.704999744376118,
+            "p_play": 8364.295000255639,
+            "normalized_entropy": 8370.99829678614,
+            "noop_logit_margin": 103.75444679055363,
+            "legal_logit_std": 14.11641230309828
+          },
+          "greedy_wait_choice_fraction": 1.0,
+          "sample_wait_choice_fraction": 0.0007167602436984828,
+          "forced_wait_fraction": 0.041232390333295156,
+          "choice_means": {
+            "legal_actions": 1315.66861784733,
+            "p_noop": 0.0008009795417962153,
+            "p_play": 0.9991990204582056,
+            "normalized_entropy": 0.9999997965340031,
+            "noop_logit_margin": 0.012394510427733083,
+            "legal_logit_std": 0.001686347187086164
+          }
+        },
+        "pairs": [
+          {"seed":12218748,"a_deck":"holdout_control","b_deck":"holdout_pressure","a_scores":[0.0,0.0],"a_blue_crowns":[0,3],"a_red_crowns":[3,0],"a_blue_winner":1,"a_red_winner":0},
+          {"seed":19884615,"a_deck":"holdout_pressure","b_deck":"holdout_mixed","a_scores":[0.0,0.0],"a_blue_crowns":[0,3],"a_red_crowns":[3,0],"a_blue_winner":1,"a_red_winner":0},
+          {"seed":12760852,"a_deck":"holdout_mixed","b_deck":"holdout_control","a_scores":[0.0,0.0],"a_blue_crowns":[0,3],"a_red_crowns":[3,0],"a_blue_winner":1,"a_red_winner":0},
+          {"seed":10169121,"a_deck":"holdout_control","b_deck":"holdout_pressure","a_scores":[0.0,0.0],"a_blue_crowns":[0,3],"a_red_crowns":[3,0],"a_blue_winner":1,"a_red_winner":0},
+          {"seed":17580858,"a_deck":"holdout_pressure","b_deck":"holdout_mixed","a_scores":[0.0,0.0],"a_blue_crowns":[0,3],"a_red_crowns":[3,0],"a_blue_winner":1,"a_red_winner":0},
+          {"seed":15009999,"a_deck":"holdout_mixed","b_deck":"holdout_control","a_scores":[0.0,0.0],"a_blue_crowns":[0,3],"a_red_crowns":[3,0],"a_blue_winner":1,"a_red_winner":0},
+          {"seed":14989226,"a_deck":"holdout_control","b_deck":"holdout_pressure","a_scores":[0.0,0.0],"a_blue_crowns":[0,3],"a_red_crowns":[3,0],"a_blue_winner":1,"a_red_winner":0},
+          {"seed":10401938,"a_deck":"holdout_pressure","b_deck":"holdout_mixed","a_scores":[0.0,0.0],"a_blue_crowns":[0,3],"a_red_crowns":[3,0],"a_blue_winner":1,"a_red_winner":0},
+          {"seed":11833502,"a_deck":"holdout_mixed","b_deck":"holdout_control","a_scores":[0.0,0.0],"a_blue_crowns":[0,3],"a_red_crowns":[1,0],"a_blue_winner":1,"a_red_winner":0},
+          {"seed":12441086,"a_deck":"holdout_control","b_deck":"holdout_pressure","a_scores":[0.0,0.0],"a_blue_crowns":[0,3],"a_red_crowns":[3,0],"a_blue_winner":1,"a_red_winner":0},
+          {"seed":13677786,"a_deck":"holdout_pressure","b_deck":"holdout_mixed","a_scores":[0.0,0.0],"a_blue_crowns":[0,3],"a_red_crowns":[3,0],"a_blue_winner":1,"a_red_winner":0},
+          {"seed":16039273,"a_deck":"holdout_mixed","b_deck":"holdout_control","a_scores":[0.0,0.0],"a_blue_crowns":[0,3],"a_red_crowns":[1,0],"a_blue_winner":1,"a_red_winner":0},
+          {"seed":19055131,"a_deck":"holdout_control","b_deck":"holdout_pressure","a_scores":[0.0,0.0],"a_blue_crowns":[0,3],"a_red_crowns":[3,0],"a_blue_winner":1,"a_red_winner":0},
+          {"seed":16553853,"a_deck":"holdout_pressure","b_deck":"holdout_mixed","a_scores":[0.0,0.0],"a_blue_crowns":[0,3],"a_red_crowns":[3,0],"a_blue_winner":1,"a_red_winner":0},
+          {"seed":19343562,"a_deck":"holdout_mixed","b_deck":"holdout_control","a_scores":[0.0,0.0],"a_blue_crowns":[0,1],"a_red_crowns":[3,0],"a_blue_winner":1,"a_red_winner":0},
+          {"seed":16309806,"a_deck":"holdout_control","b_deck":"holdout_pressure","a_scores":[0.0,0.0],"a_blue_crowns":[0,3],"a_red_crowns":[3,0],"a_blue_winner":1,"a_red_winner":0},
+          {"seed":16089934,"a_deck":"holdout_pressure","b_deck":"holdout_mixed","a_scores":[0.0,0.0],"a_blue_crowns":[0,3],"a_red_crowns":[3,0],"a_blue_winner":1,"a_red_winner":0},
+          {"seed":15390700,"a_deck":"holdout_mixed","b_deck":"holdout_control","a_scores":[0.0,0.0],"a_blue_crowns":[0,3],"a_red_crowns":[3,0],"a_blue_winner":1,"a_red_winner":0},
+          {"seed":14558880,"a_deck":"holdout_control","b_deck":"holdout_pressure","a_scores":[0.0,0.0],"a_blue_crowns":[0,3],"a_red_crowns":[3,0],"a_blue_winner":1,"a_red_winner":0},
+          {"seed":19623543,"a_deck":"holdout_pressure","b_deck":"holdout_mixed","a_scores":[0.0,0.0],"a_blue_crowns":[0,3],"a_red_crowns":[3,0],"a_blue_winner":1,"a_red_winner":0}
+        ]
+      },
+      {
+        "mode": "argmax",
+        "opponent": "frozen-1",
+        "opponent_fingerprint": {
+          "policy.json": "e0efe91c6a792f58b8adcf73204a7cd0e711556158107f4da472b2c911913c12",
+          "actor.safetensors": "e6830e2368fb2c29b4d94336e2c8a09c23fac5642d248bdcc871a513b32c3c93"
+        },
+        "evaluation": {
+          "pairs": 20,
+          "games": 40,
+          "a_wins": 0,
+          "draws": 0,
+          "a_losses": 40,
+          "a_score": 0.0,
+          "a_score_ci95_bootstrap_pairs": [0.0, 0.0],
+          "a_demonstrably_better": false,
+          "notes": ["Score counts draws as half a point.", "Bootstrap resamples pairs; interval is approximate and simulator-only.", "Same seed is used for both seat assignments; seat swap may change deck assignment."],
+          "a_score_ci95_bounded_pairs": [0, 0.303681]
+        },
+        "distribution": {
+          "calls": 12632,
+          "forced_noop": 360,
+          "choice_rows": 12272,
+          "greedy_wait_on_choice": 12272,
+          "sample_wait_on_choice": 12,
+          "actual_wait_on_choice": 12272,
+          "choice_sums": {
+            "legal_actions": 15998607.0,
+            "p_noop": 9.931359993012597,
+            "p_play": 12262.068640007034,
+            "normalized_entropy": 12271.997642983053,
+            "noop_logit_margin": 149.2209993507713,
+            "legal_logit_std": 20.07651257592103
+          },
+          "greedy_wait_choice_fraction": 1.0,
+          "sample_wait_choice_fraction": 0.0009778357235984355,
+          "forced_wait_fraction": 0.028499050031665613,
+          "choice_means": {
+            "legal_actions": 1303.6674543676663,
+            "p_noop": 0.0008092698820903355,
+            "p_play": 0.9991907301179134,
+            "normalized_entropy": 0.9999998079353857,
+            "noop_logit_margin": 0.012159468656353594,
+            "legal_logit_std": 0.0016359609335007358
+          }
+        },
+        "pairs": [
+          {"seed":12218748,"a_deck":"holdout_control","b_deck":"holdout_pressure","a_scores":[0.0,0.0],"a_blue_crowns":[0,3],"a_red_crowns":[2,0],"a_blue_winner":1,"a_red_winner":0},
+          {"seed":19884615,"a_deck":"holdout_pressure","b_deck":"holdout_mixed","a_scores":[0.0,0.0],"a_blue_crowns":[0,3],"a_red_crowns":[3,0],"a_blue_winner":1,"a_red_winner":0},
+          {"seed":12760852,"a_deck":"holdout_mixed","b_deck":"holdout_control","a_scores":[0.0,0.0],"a_blue_crowns":[0,3],"a_red_crowns":[3,0],"a_blue_winner":1,"a_red_winner":0},
+          {"seed":10169121,"a_deck":"holdout_control","b_deck":"holdout_pressure","a_scores":[0.0,0.0],"a_blue_crowns":[0,1],"a_red_crowns":[1,0],"a_blue_winner":1,"a_red_winner":0},
+          {"seed":17580858,"a_deck":"holdout_pressure","b_deck":"holdout_mixed","a_scores":[0.0,0.0],"a_blue_crowns":[0,3],"a_red_crowns":[3,0],"a_blue_winner":1,"a_red_winner":0},
+          {"seed":15009999,"a_deck":"holdout_mixed","b_deck":"holdout_control","a_scores":[0.0,0.0],"a_blue_crowns":[0,2],"a_red_crowns":[2,0],"a_blue_winner":1,"a_red_winner":0},
+          {"seed":14989226,"a_deck":"holdout_control","b_deck":"holdout_pressure","a_scores":[0.0,0.0],"a_blue_crowns":[0,2],"a_red_crowns":[3,0],"a_blue_winner":1,"a_red_winner":0},
+          {"seed":10401938,"a_deck":"holdout_pressure","b_deck":"holdout_mixed","a_scores":[0.0,0.0],"a_blue_crowns":[0,3],"a_red_crowns":[3,0],"a_blue_winner":1,"a_red_winner":0},
+          {"seed":11833502,"a_deck":"holdout_mixed","b_deck":"holdout_control","a_scores":[0.0,0.0],"a_blue_crowns":[0,3],"a_red_crowns":[1,0],"a_blue_winner":1,"a_red_winner":0},
+          {"seed":12441086,"a_deck":"holdout_control","b_deck":"holdout_pressure","a_scores":[0.0,0.0],"a_blue_crowns":[0,3],"a_red_crowns":[2,0],"a_blue_winner":1,"a_red_winner":0},
+          {"seed":13677786,"a_deck":"holdout_pressure","b_deck":"holdout_mixed","a_scores":[0.0,0.0],"a_blue_crowns":[0,3],"a_red_crowns":[3,0],"a_blue_winner":1,"a_red_winner":0},
+          {"seed":16039273,"a_deck":"holdout_mixed","b_deck":"holdout_control","a_scores":[0.0,0.0],"a_blue_crowns":[0,3],"a_red_crowns":[1,0],"a_blue_winner":1,"a_red_winner":0},
+          {"seed":19055131,"a_deck":"holdout_control","b_deck":"holdout_pressure","a_scores":[0.0,0.0],"a_blue_crowns":[0,1],"a_red_crowns":[3,0],"a_blue_winner":1,"a_red_winner":0},
+          {"seed":16553853,"a_deck":"holdout_pressure","b_deck":"holdout_mixed","a_scores":[0.0,0.0],"a_blue_crowns":[0,3],"a_red_crowns":[3,0],"a_blue_winner":1,"a_red_winner":0},
+          {"seed":19343562,"a_deck":"holdout_mixed","b_deck":"holdout_control","a_scores":[0.0,0.0],"a_blue_crowns":[0,3],"a_red_crowns":[3,0],"a_blue_winner":1,"a_red_winner":0},
+          {"seed":16309806,"a_deck":"holdout_control","b_deck":"holdout_pressure","a_scores":[0.0,0.0],"a_blue_crowns":[0,3],"a_red_crowns":[3,0],"a_blue_winner":1,"a_red_winner":0},
+          {"seed":16089934,"a_deck":"holdout_pressure","b_deck":"holdout_mixed","a_scores":[0.0,0.0],"a_blue_crowns":[0,3],"a_red_crowns":[3,0],"a_blue_winner":1,"a_red_winner":0},
+          {"seed":15390700,"a_deck":"holdout_mixed","b_deck":"holdout_control","a_scores":[0.0,0.0],"a_blue_crowns":[0,2],"a_red_crowns":[3,0],"a_blue_winner":1,"a_red_winner":0},
+          {"seed":14558880,"a_deck":"holdout_control","b_deck":"holdout_pressure","a_scores":[0.0,0.0],"a_blue_crowns":[0,3],"a_red_crowns":[3,0],"a_blue_winner":1,"a_red_winner":0},
+          {"seed":19623543,"a_deck":"holdout_pressure","b_deck":"holdout_mixed","a_scores":[0.0,0.0],"a_blue_crowns":[0,3],"a_red_crowns":[3,0],"a_blue_winner":1,"a_red_winner":0}
+        ]
+      },
+      {
+        "mode": "stochastic",
+        "opponent": "random",
+        "opponent_fingerprint": null,
+        "evaluation": {
+          "pairs": 20,
+          "games": 40,
+          "a_wins": 28,
+          "draws": 0,
+          "a_losses": 12,
+          "a_score": 0.7,
+          "a_score_ci95_bootstrap_pairs": [0.525, 0.85],
+          "a_demonstrably_better": false,
+          "notes": ["Score counts draws as half a point.", "Bootstrap resamples pairs; interval is approximate and simulator-only.", "Same seed is used for both seat assignments; seat swap may change deck assignment."],
+          "a_score_ci95_bounded_pairs": [0.396319, 1]
+        },
+        "distribution": {
+          "calls": 15036,
+          "forced_noop": 13414,
+          "choice_rows": 1622,
+          "greedy_wait_on_choice": 1613,
+          "sample_wait_on_choice": 6,
+          "actual_wait_on_choice": 6,
+          "choice_sums": {
+            "legal_actions": 636244.0,
+            "p_noop": 5.410626420953513,
+            "p_play": 1616.5893735790469,
+            "normalized_entropy": 1621.9995361253814,
+            "noop_logit_margin": 22.438100538682193,
+            "legal_logit_std": 2.883646906684597
+          },
+          "greedy_wait_choice_fraction": 0.9944512946979038,
+          "sample_wait_choice_fraction": 0.0036991368680641184,
+          "forced_wait_fraction": 0.8921255653099228,
+          "choice_means": {
+            "legal_actions": 392.2589395807645,
+            "p_noop": 0.003335774612178491,
+            "p_play": 0.9966642253878217,
+            "normalized_entropy": 0.999999714010716,
+            "noop_logit_margin": 0.01383360082532811,
+            "legal_logit_std": 0.0017778340978326739
+          }
+        },
+        "pairs": [
+          {"seed":12218748,"a_deck":"holdout_control","b_deck":"holdout_pressure","a_scores":[0.0,0.0],"a_blue_crowns":[0,3],"a_red_crowns":[1,0],"a_blue_winner":1,"a_red_winner":0},
+          {"seed":19884615,"a_deck":"holdout_pressure","b_deck":"holdout_mixed","a_scores":[1.0,1.0],"a_blue_crowns":[1,0],"a_red_crowns":[1,2],"a_blue_winner":0,"a_red_winner":1},
+          {"seed":12760852,"a_deck":"holdout_mixed","b_deck":"holdout_control","a_scores":[1.0,1.0],"a_blue_crowns":[1,0],"a_red_crowns":[0,1],"a_blue_winner":0,"a_red_winner":1},
+          {"seed":10169121,"a_deck":"holdout_control","b_deck":"holdout_pressure","a_scores":[1.0,1.0],"a_blue_crowns":[1,0],"a_red_crowns":[1,2],"a_blue_winner":0,"a_red_winner":1},
+          {"seed":17580858,"a_deck":"holdout_pressure","b_deck":"holdout_mixed","a_scores":[1.0,1.0],"a_blue_crowns":[1,0],"a_red_crowns":[0,1],"a_blue_winner":0,"a_red_winner":1},
+          {"seed":15009999,"a_deck":"holdout_mixed","b_deck":"holdout_control","a_scores":[1.0,1.0],"a_blue_crowns":[1,0],"a_red_crowns":[0,1],"a_blue_winner":0,"a_red_winner":1},
+          {"seed":14989226,"a_deck":"holdout_control","b_deck":"holdout_pressure","a_scores":[0.0,1.0],"a_blue_crowns":[0,1],"a_red_crowns":[0,1],"a_blue_winner":1,"a_red_winner":1},
+          {"seed":10401938,"a_deck":"holdout_pressure","b_deck":"holdout_mixed","a_scores":[0.0,1.0],"a_blue_crowns":[0,1],"a_red_crowns":[0,1],"a_blue_winner":1,"a_red_winner":1},
+          {"seed":11833502,"a_deck":"holdout_mixed","b_deck":"holdout_control","a_scores":[1.0,1.0],"a_blue_crowns":[2,0],"a_red_crowns":[0,1],"a_blue_winner":0,"a_red_winner":1},
+          {"seed":12441086,"a_deck":"holdout_control","b_deck":"holdout_pressure","a_scores":[0.0,0.0],"a_blue_crowns":[0,1],"a_red_crowns":[1,0],"a_blue_winner":1,"a_red_winner":0},
+          {"seed":13677786,"a_deck":"holdout_pressure","b_deck":"holdout_mixed","a_scores":[1.0,1.0],"a_blue_crowns":[1,0],"a_red_crowns":[1,2],"a_blue_winner":0,"a_red_winner":1},
+          {"seed":16039273,"a_deck":"holdout_mixed","b_deck":"holdout_control","a_scores":[1.0,1.0],"a_blue_crowns":[3,0],"a_red_crowns":[1,3],"a_blue_winner":0,"a_red_winner":1},
+          {"seed":19055131,"a_deck":"holdout_control","b_deck":"holdout_pressure","a_scores":[0.0,1.0],"a_blue_crowns":[0,1],"a_red_crowns":[0,1],"a_blue_winner":1,"a_red_winner":1},
+          {"seed":16553853,"a_deck":"holdout_pressure","b_deck":"holdout_mixed","a_scores":[1.0,1.0],"a_blue_crowns":[1,0],"a_red_crowns":[1,2],"a_blue_winner":0,"a_red_winner":1},
+          {"seed":19343562,"a_deck":"holdout_mixed","b_deck":"holdout_control","a_scores":[1.0,1.0],"a_blue_crowns":[1,0],"a_red_crowns":[1,2],"a_blue_winner":0,"a_red_winner":1},
+          {"seed":16309806,"a_deck":"holdout_control","b_deck":"holdout_pressure","a_scores":[0.0,1.0],"a_blue_crowns":[0,1],"a_red_crowns":[0,1],"a_blue_winner":1,"a_red_winner":1},
+          {"seed":16089934,"a_deck":"holdout_pressure","b_deck":"holdout_mixed","a_scores":[1.0,0.0],"a_blue_crowns":[2,1],"a_red_crowns":[1,0],"a_blue_winner":0,"a_red_winner":0},
+          {"seed":15390700,"a_deck":"holdout_mixed","b_deck":"holdout_control","a_scores":[1.0,1.0],"a_blue_crowns":[2,1],"a_red_crowns":[1,2],"a_blue_winner":0,"a_red_winner":1},
+          {"seed":14558880,"a_deck":"holdout_control","b_deck":"holdout_pressure","a_scores":[1.0,0.0],"a_blue_crowns":[3,1],"a_red_crowns":[1,0],"a_blue_winner":0,"a_red_winner":0},
+          {"seed":19623543,"a_deck":"holdout_pressure","b_deck":"holdout_mixed","a_scores":[0.0,0.0],"a_blue_crowns":[0,1],"a_red_crowns":[1,0],"a_blue_winner":1,"a_red_winner":0}
+        ]
+      },
+      {
+        "mode": "stochastic",
+        "opponent": "defend",
+        "opponent_fingerprint": null,
+        "evaluation": {
+          "pairs": 20,
+          "games": 40,
+          "a_wins": 9,
+          "draws": 0,
+          "a_losses": 31,
+          "a_score": 0.225,
+          "a_score_ci95_bootstrap_pairs": [0.075, 0.375],
+          "a_demonstrably_better": false,
+          "notes": ["Score counts draws as half a point.", "Bootstrap resamples pairs; interval is approximate and simulator-only.", "Same seed is used for both seat assignments; seat swap may change deck assignment."],
+          "a_score_ci95_bounded_pairs": [0, 0.528681]
+        },
+        "distribution": {
+          "calls": 18788,
+          "forced_noop": 16551,
+          "choice_rows": 2237,
+          "greedy_wait_on_choice": 2237,
+          "sample_wait_on_choice": 9,
+          "actual_wait_on_choice": 9,
+          "choice_sums": {
+            "legal_actions": 846969.0,
+            "p_noop": 7.737892218160448,
+            "p_play": 2229.2621077818403,
+            "normalized_entropy": 2236.999189553223,
+            "noop_logit_margin": 39.97236857097596,
+            "legal_logit_std": 4.491256256094455
+          },
+          "greedy_wait_choice_fraction": 1.0,
+          "sample_wait_choice_fraction": 0.004023245417970496,
+          "forced_wait_fraction": 0.8809346391313605,
+          "choice_means": {
+            "legal_actions": 378.6182387125615,
+            "p_noop": 0.003459048823495954,
+            "p_play": 0.9965409511765044,
+            "normalized_entropy": 0.9999996377081909,
+            "noop_logit_margin": 0.017868738744289656,
+            "legal_logit_std": 0.0020077140170292602
+          }
+        },
+        "pairs": [
+          {"seed":12218748,"a_deck":"holdout_control","b_deck":"holdout_pressure","a_scores":[0.0,0.0],"a_blue_crowns":[0,1],"a_red_crowns":[1,0],"a_blue_winner":1,"a_red_winner":0},
+          {"seed":19884615,"a_deck":"holdout_pressure","b_deck":"holdout_mixed","a_scores":[0.0,0.0],"a_blue_crowns":[0,1],"a_red_crowns":[1,0],"a_blue_winner":1,"a_red_winner":0},
+          {"seed":12760852,"a_deck":"holdout_mixed","b_deck":"holdout_control","a_scores":[1.0,1.0],"a_blue_crowns":[1,0],"a_red_crowns":[0,1],"a_blue_winner":0,"a_red_winner":1},
+          {"seed":10169121,"a_deck":"holdout_control","b_deck":"holdout_pressure","a_scores":[0.0,0.0],"a_blue_crowns":[0,1],"a_red_crowns":[1,0],"a_blue_winner":1,"a_red_winner":0},
+          {"seed":17580858,"a_deck":"holdout_pressure","b_deck":"holdout_mixed","a_scores":[0.0,0.0],"a_blue_crowns":[1,2],"a_red_crowns":[2,1],"a_blue_winner":1,"a_red_winner":0},
+          {"seed":15009999,"a_deck":"holdout_mixed","b_deck":"holdout_control","a_scores":[0.0,1.0],"a_blue_crowns":[0,1],"a_red_crowns":[1,2],"a_blue_winner":1,"a_red_winner":1},
+          {"seed":14989226,"a_deck":"holdout_control","b_deck":"holdout_pressure","a_scores":[0.0,0.0],"a_blue_crowns":[0,1],"a_red_crowns":[1,0],"a_blue_winner":1,"a_red_winner":0},
+          {"seed":10401938,"a_deck":"holdout_pressure","b_deck":"holdout_mixed","a_scores":[0.0,0.0],"a_blue_crowns":[0,1],"a_red_crowns":[1,0],"a_blue_winner":1,"a_red_winner":0},
+          {"seed":11833502,"a_deck":"holdout_mixed","b_deck":"holdout_control","a_scores":[1.0,1.0],"a_blue_crowns":[1,0],"a_red_crowns":[0,1],"a_blue_winner":0,"a_red_winner":1},
+          {"seed":12441086,"a_deck":"holdout_control","b_deck":"holdout_pressure","a_scores":[0.0,0.0],"a_blue_crowns":[0,1],"a_red_crowns":[1,0],"a_blue_winner":1,"a_red_winner":0},
+          {"seed":13677786,"a_deck":"holdout_pressure","b_deck":"holdout_mixed","a_scores":[1.0,0.0],"a_blue_crowns":[1,0],"a_red_crowns":[1,0],"a_blue_winner":0,"a_red_winner":0},
+          {"seed":16039273,"a_deck":"holdout_mixed","b_deck":"holdout_control","a_scores":[1.0,0.0],"a_blue_crowns":[2,1],"a_red_crowns":[1,0],"a_blue_winner":0,"a_red_winner":0},
+          {"seed":19055131,"a_deck":"holdout_control","b_deck":"holdout_pressure","a_scores":[0.0,0.0],"a_blue_crowns":[0,1],"a_red_crowns":[1,0],"a_blue_winner":1,"a_red_winner":0},
+          {"seed":16553853,"a_deck":"holdout_pressure","b_deck":"holdout_mixed","a_scores":[0.0,0.0],"a_blue_crowns":[1,2],"a_red_crowns":[1,0],"a_blue_winner":1,"a_red_winner":0},
+          {"seed":19343562,"a_deck":"holdout_mixed","b_deck":"holdout_control","a_scores":[0.0,1.0],"a_blue_crowns":[0,1],"a_red_crowns":[0,1],"a_blue_winner":1,"a_red_winner":1},
+          {"seed":16309806,"a_deck":"holdout_control","b_deck":"holdout_pressure","a_scores":[0.0,0.0],"a_blue_crowns":[0,1],"a_red_crowns":[1,0],"a_blue_winner":1,"a_red_winner":0},
+          {"seed":16089934,"a_deck":"holdout_pressure","b_deck":"holdout_mixed","a_scores":[0.0,0.0],"a_blue_crowns":[1,3],"a_red_crowns":[1,0],"a_blue_winner":1,"a_red_winner":0},
+          {"seed":15390700,"a_deck":"holdout_mixed","b_deck":"holdout_control","a_scores":[0.0,0.0],"a_blue_crowns":[0,1],"a_red_crowns":[1,0],"a_blue_winner":1,"a_red_winner":0},
+          {"seed":14558880,"a_deck":"holdout_control","b_deck":"holdout_pressure","a_scores":[0.0,0.0],"a_blue_crowns":[0,1],"a_red_crowns":[1,0],"a_blue_winner":1,"a_red_winner":0},
+          {"seed":19623543,"a_deck":"holdout_pressure","b_deck":"holdout_mixed","a_scores":[0.0,1.0],"a_blue_crowns":[0,1],"a_red_crowns":[0,1],"a_blue_winner":1,"a_red_winner":1}
+        ]
+      },
+      {
+        "mode": "stochastic",
+        "opponent": "push",
+        "opponent_fingerprint": null,
+        "evaluation": {
+          "pairs": 20,
+          "games": 40,
+          "a_wins": 19,
+          "draws": 0,
+          "a_losses": 21,
+          "a_score": 0.475,
+          "a_score_ci95_bootstrap_pairs": [0.275, 0.675],
+          "a_demonstrably_better": false,
+          "notes": ["Score counts draws as half a point.", "Bootstrap resamples pairs; interval is approximate and simulator-only.", "Same seed is used for both seat assignments; seat swap may change deck assignment."],
+          "a_score_ci95_bounded_pairs": [0.171319, 0.778681]
+        },
+        "distribution": {
+          "calls": 15180,
+          "forced_noop": 13547,
+          "choice_rows": 1633,
+          "greedy_wait_on_choice": 1633,
+          "sample_wait_on_choice": 6,
+          "actual_wait_on_choice": 6,
+          "choice_sums": {
+            "legal_actions": 655859.0,
+            "p_noop": 5.320746267920967,
+            "p_play": 1627.6792537320782,
+            "normalized_entropy": 1632.9994435293888,
+            "noop_logit_margin": 29.931787510868162,
+            "legal_logit_std": 3.194356528904946
+          },
+          "greedy_wait_choice_fraction": 1.0,
+          "sample_wait_choice_fraction": 0.003674219228413962,
+          "forced_wait_fraction": 0.8924242424242425,
+          "choice_means": {
+            "legal_actions": 401.6282914880588,
+            "p_noop": 0.003258264707851174,
+            "p_play": 0.9967417352921484,
+            "normalized_entropy": 0.9999996592341635,
+            "noop_logit_margin": 0.018329324868872114,
+            "legal_logit_std": 0.0019561276968187054
+          }
+        },
+        "pairs": [
+          {"seed":12218748,"a_deck":"holdout_control","b_deck":"holdout_pressure","a_scores":[0.0,0.0],"a_blue_crowns":[0,3],"a_red_crowns":[3,1],"a_blue_winner":1,"a_red_winner":0},
+          {"seed":19884615,"a_deck":"holdout_pressure","b_deck":"holdout_mixed","a_scores":[1.0,0.0],"a_blue_crowns":[3,1],"a_red_crowns":[3,1],"a_blue_winner":0,"a_red_winner":0},
+          {"seed":12760852,"a_deck":"holdout_mixed","b_deck":"holdout_control","a_scores":[1.0,1.0],"a_blue_crowns":[1,0],"a_red_crowns":[1,3],"a_blue_winner":0,"a_red_winner":1},
+          {"seed":10169121,"a_deck":"holdout_control","b_deck":"holdout_pressure","a_scores":[0.0,0.0],"a_blue_crowns":[1,3],"a_red_crowns":[3,1],"a_blue_winner":1,"a_red_winner":0},
+          {"seed":17580858,"a_deck":"holdout_pressure","b_deck":"holdout_mixed","a_scores":[0.0,0.0],"a_blue_crowns":[0,1],"a_red_crowns":[3,1],"a_blue_winner":1,"a_red_winner":0},
+          {"seed":15009999,"a_deck":"holdout_mixed","b_deck":"holdout_control","a_scores":[1.0,1.0],"a_blue_crowns":[2,1],"a_red_crowns":[1,3],"a_blue_winner":0,"a_red_winner":1},
+          {"seed":14989226,"a_deck":"holdout_control","b_deck":"holdout_pressure","a_scores":[1.0,0.0],"a_blue_crowns":[3,1],"a_red_crowns":[3,0],"a_blue_winner":0,"a_red_winner":0},
+          {"seed":10401938,"a_deck":"holdout_pressure","b_deck":"holdout_mixed","a_scores":[0.0,0.0],"a_blue_crowns":[1,3],"a_red_crowns":[3,1],"a_blue_winner":1,"a_red_winner":0},
+          {"seed":11833502,"a_deck":"holdout_mixed","b_deck":"holdout_control","a_scores":[1.0,1.0],"a_blue_crowns":[1,0],"a_red_crowns":[0,1],"a_blue_winner":0,"a_red_winner":1},
+          {"seed":12441086,"a_deck":"holdout_control","b_deck":"holdout_pressure","a_scores":[0.0,0.0],"a_blue_crowns":[1,3],"a_red_crowns":[3,1],"a_blue_winner":1,"a_red_winner":0},
+          {"seed":13677786,"a_deck":"holdout_pressure","b_deck":"holdout_mixed","a_scores":[0.0,0.0],"a_blue_crowns":[1,3],"a_red_crowns":[3,1],"a_blue_winner":1,"a_red_winner":0},
+          {"seed":16039273,"a_deck":"holdout_mixed","b_deck":"holdout_control","a_scores":[1.0,1.0],"a_blue_crowns":[3,1],"a_red_crowns":[0,1],"a_blue_winner":0,"a_red_winner":1},
+          {"seed":19055131,"a_deck":"holdout_control","b_deck":"holdout_pressure","a_scores":[1.0,0.0],"a_blue_crowns":[3,1],"a_red_crowns":[3,1],"a_blue_winner":0,"a_red_winner":0},
+          {"seed":16553853,"a_deck":"holdout_pressure","b_deck":"holdout_mixed","a_scores":[1.0,0.0],"a_blue_crowns":[3,1],"a_red_crowns":[1,0],"a_blue_winner":0,"a_red_winner":0},
+          {"seed":19343562,"a_deck":"holdout_mixed","b_deck":"holdout_control","a_scores":[1.0,1.0],"a_blue_crowns":[2,1],"a_red_crowns":[1,3],"a_blue_winner":0,"a_red_winner":1},
+          {"seed":16309806,"a_deck":"holdout_control","b_deck":"holdout_pressure","a_scores":[1.0,1.0],"a_blue_crowns":[3,1],"a_red_crowns":[1,3],"a_blue_winner":0,"a_red_winner":1},
+          {"seed":16089934,"a_deck":"holdout_pressure","b_deck":"holdout_mixed","a_scores":[0.0,0.0],"a_blue_crowns":[0,3],"a_red_crowns":[3,1],"a_blue_winner":1,"a_red_winner":0},
+          {"seed":15390700,"a_deck":"holdout_mixed","b_deck":"holdout_control","a_scores":[1.0,1.0],"a_blue_crowns":[1,0],"a_red_crowns":[1,3],"a_blue_winner":0,"a_red_winner":1},
+          {"seed":14558880,"a_deck":"holdout_control","b_deck":"holdout_pressure","a_scores":[1.0,0.0],"a_blue_crowns":[3,1],"a_red_crowns":[1,0],"a_blue_winner":0,"a_red_winner":0},
+          {"seed":19623543,"a_deck":"holdout_pressure","b_deck":"holdout_mixed","a_scores":[0.0,0.0],"a_blue_crowns":[1,3],"a_red_crowns":[3,1],"a_blue_winner":1,"a_red_winner":0}
+        ]
+      },
+      {
+        "mode": "stochastic",
+        "opponent": "patient",
+        "opponent_fingerprint": null,
+        "evaluation": {
+          "pairs": 20,
+          "games": 40,
+          "a_wins": 15,
+          "draws": 0,
+          "a_losses": 25,
+          "a_score": 0.375,
+          "a_score_ci95_bootstrap_pairs": [0.2, 0.55],
+          "a_demonstrably_better": false,
+          "notes": ["Score counts draws as half a point.", "Bootstrap resamples pairs; interval is approximate and simulator-only.", "Same seed is used for both seat assignments; seat swap may change deck assignment."],
+          "a_score_ci95_bounded_pairs": [0.071319, 0.678681]
+        },
+        "distribution": {
+          "calls": 14033,
+          "forced_noop": 12574,
+          "choice_rows": 1459,
+          "greedy_wait_on_choice": 1459,
+          "sample_wait_on_choice": 5,
+          "actual_wait_on_choice": 5,
+          "choice_sums": {
+            "legal_actions": 588755.0,
+            "p_noop": 4.736298424001117,
+            "p_play": 1454.263701575999,
+            "normalized_entropy": 1458.999503434654,
+            "noop_logit_margin": 27.136876061558723,
+            "legal_logit_std": 2.851122242201909
+          },
+          "greedy_wait_choice_fraction": 1.0,
+          "sample_wait_choice_fraction": 0.003427004797806717,
+          "forced_wait_fraction": 0.8960307845792062,
+          "choice_means": {
+            "legal_actions": 403.53324194653874,
+            "p_noop": 0.0032462634845792436,
+            "p_play": 0.9967537365154209,
+            "normalized_entropy": 0.9999996596536352,
+            "noop_logit_margin": 0.018599640892089597,
+            "legal_logit_std": 0.0019541619206318774
+          }
+        },
+        "pairs": [
+          {"seed":12218748,"a_deck":"holdout_control","b_deck":"holdout_pressure","a_scores":[0.0,0.0],"a_blue_crowns":[0,3],"a_red_crowns":[3,1],"a_blue_winner":1,"a_red_winner":0},
+          {"seed":19884615,"a_deck":"holdout_pressure","b_deck":"holdout_mixed","a_scores":[1.0,1.0],"a_blue_crowns":[3,0],"a_red_crowns":[1,2],"a_blue_winner":0,"a_red_winner":1},
+          {"seed":12760852,"a_deck":"holdout_mixed","b_deck":"holdout_control","a_scores":[1.0,1.0],"a_blue_crowns":[3,1],"a_red_crowns":[0,1],"a_blue_winner":0,"a_red_winner":1},
+          {"seed":10169121,"a_deck":"holdout_control","b_deck":"holdout_pressure","a_scores":[0.0,0.0],"a_blue_crowns":[1,3],"a_red_crowns":[3,1],"a_blue_winner":1,"a_red_winner":0},
+          {"seed":17580858,"a_deck":"holdout_pressure","b_deck":"holdout_mixed","a_scores":[0.0,1.0],"a_blue_crowns":[1,3],"a_red_crowns":[1,2],"a_blue_winner":1,"a_red_winner":1},
+          {"seed":15009999,"a_deck":"holdout_mixed","b_deck":"holdout_control","a_scores":[0.0,0.0],"a_blue_crowns":[1,3],"a_red_crowns":[3,1],"a_blue_winner":1,"a_red_winner":0},
+          {"seed":14989226,"a_deck":"holdout_control","b_deck":"holdout_pressure","a_scores":[0.0,0.0],"a_blue_crowns":[1,3],"a_red_crowns":[3,0],"a_blue_winner":1,"a_red_winner":0},
+          {"seed":10401938,"a_deck":"holdout_pressure","b_deck":"holdout_mixed","a_scores":[0.0,1.0],"a_blue_crowns":[1,3],"a_red_crowns":[1,3],"a_blue_winner":1,"a_red_winner":1},
+          {"seed":11833502,"a_deck":"holdout_mixed","b_deck":"holdout_control","a_scores":[1.0,1.0],"a_blue_crowns":[2,1],"a_red_crowns":[1,2],"a_blue_winner":0,"a_red_winner":1},
+          {"seed":12441086,"a_deck":"holdout_control","b_deck":"holdout_pressure","a_scores":[0.0,0.0],"a_blue_crowns":[1,3],"a_red_crowns":[3,1],"a_blue_winner":1,"a_red_winner":0},
+          {"seed":13677786,"a_deck":"holdout_pressure","b_deck":"holdout_mixed","a_scores":[1.0,0.0],"a_blue_crowns":[2,1],"a_red_crowns":[3,1],"a_blue_winner":0,"a_red_winner":0},
+          {"seed":16039273,"a_deck":"holdout_mixed","b_deck":"holdout_control","a_scores":[1.0,1.0],"a_blue_crowns":[2,1],"a_red_crowns":[0,2],"a_blue_winner":0,"a_red_winner":1},
+          {"seed":19055131,"a_deck":"holdout_control","b_deck":"holdout_pressure","a_scores":[0.0,0.0],"a_blue_crowns":[1,3],"a_red_crowns":[3,1],"a_blue_winner":1,"a_red_winner":0},
+          {"seed":16553853,"a_deck":"holdout_pressure","b_deck":"holdout_mixed","a_scores":[0.0,1.0],"a_blue_crowns":[1,3],"a_red_crowns":[0,1],"a_blue_winner":1,"a_red_winner":1},
+          {"seed":19343562,"a_deck":"holdout_mixed","b_deck":"holdout_control","a_scores":[1.0,0.0],"a_blue_crowns":[1,0],"a_red_crowns":[3,1],"a_blue_winner":0,"a_red_winner":0},
+          {"seed":16309806,"a_deck":"holdout_control","b_deck":"holdout_pressure","a_scores":[0.0,1.0],"a_blue_crowns":[1,3],"a_red_crowns":[1,3],"a_blue_winner":1,"a_red_winner":1},
+          {"seed":16089934,"a_deck":"holdout_pressure","b_deck":"holdout_mixed","a_scores":[0.0,0.0],"a_blue_crowns":[0,3],"a_red_crowns":[1,0],"a_blue_winner":1,"a_red_winner":0},
+          {"seed":15390700,"a_deck":"holdout_mixed","b_deck":"holdout_control","a_scores":[0.0,1.0],"a_blue_crowns":[1,3],"a_red_crowns":[1,3],"a_blue_winner":1,"a_red_winner":1},
+          {"seed":14558880,"a_deck":"holdout_control","b_deck":"holdout_pressure","a_scores":[0.0,0.0],"a_blue_crowns":[1,3],"a_red_crowns":[1,0],"a_blue_winner":1,"a_red_winner":0},
+          {"seed":19623543,"a_deck":"holdout_pressure","b_deck":"holdout_mixed","a_scores":[0.0,0.0],"a_blue_crowns":[1,3],"a_red_crowns":[3,1],"a_blue_winner":1,"a_red_winner":0}
+        ]
+      },
+      {
+        "mode": "stochastic",
+        "opponent": "frozen-1",
+        "opponent_fingerprint": {
+          "policy.json": "e0efe91c6a792f58b8adcf73204a7cd0e711556158107f4da472b2c911913c12",
+          "actor.safetensors": "e6830e2368fb2c29b4d94336e2c8a09c23fac5642d248bdcc871a513b32c3c93"
+        },
+        "evaluation": {
+          "pairs": 20,
+          "games": 40,
+          "a_wins": 22,
+          "draws": 0,
+          "a_losses": 18,
+          "a_score": 0.55,
+          "a_score_ci95_bootstrap_pairs": [0.375, 0.725],
+          "a_demonstrably_better": false,
+          "notes": ["Score counts draws as half a point.", "Bootstrap resamples pairs; interval is approximate and simulator-only.", "Same seed is used for both seat assignments; seat swap may change deck assignment."],
+          "a_score_ci95_bounded_pairs": [0.246319, 0.853681]
+        },
+        "distribution": {
+          "calls": 17602,
+          "forced_noop": 15583,
+          "choice_rows": 2019,
+          "greedy_wait_on_choice": 2019,
+          "sample_wait_on_choice": 11,
+          "actual_wait_on_choice": 11,
+          "choice_sums": {
+            "legal_actions": 771980.0,
+            "p_noop": 6.934735294012656,
+            "p_play": 2012.0652647059844,
+            "normalized_entropy": 2018.9992896168876,
+            "noop_logit_margin": 37.54326453618705,
+            "legal_logit_std": 3.990155564476205
+          },
+          "greedy_wait_choice_fraction": 1.0,
+          "sample_wait_choice_fraction": 0.005448241703813769,
+          "forced_wait_fraction": 0.8852971253266674,
+          "choice_means": {
+            "legal_actions": 382.35760277365034,
+            "p_noop": 0.0034347376394317265,
+            "p_play": 0.9965652623605669,
+            "normalized_entropy": 0.9999996481510092,
+            "noop_logit_margin": 0.01859497995848789,
+            "legal_logit_std": 0.001976302904643985
+          }
+        },
+        "pairs": [
+          {"seed":12218748,"a_deck":"holdout_control","b_deck":"holdout_pressure","a_scores":[0.0,0.0],"a_blue_crowns":[0,3],"a_red_crowns":[1,0],"a_blue_winner":1,"a_red_winner":0},
+          {"seed":19884615,"a_deck":"holdout_pressure","b_deck":"holdout_mixed","a_scores":[0.0,0.0],"a_blue_crowns":[1,2],"a_red_crowns":[1,0],"a_blue_winner":1,"a_red_winner":0},
+          {"seed":12760852,"a_deck":"holdout_mixed","b_deck":"holdout_control","a_scores":[0.0,1.0],"a_blue_crowns":[0,1],"a_red_crowns":[0,1],"a_blue_winner":1,"a_red_winner":1},
+          {"seed":10169121,"a_deck":"holdout_control","b_deck":"holdout_pressure","a_scores":[0.0,0.0],"a_blue_crowns":[0,1],"a_red_crowns":[1,0],"a_blue_winner":1,"a_red_winner":0},
+          {"seed":17580858,"a_deck":"holdout_pressure","b_deck":"holdout_mixed","a_scores":[1.0,1.0],"a_blue_crowns":[1,0],"a_red_crowns":[0,1],"a_blue_winner":0,"a_red_winner":1},
+          {"seed":15009999,"a_deck":"holdout_mixed","b_deck":"holdout_control","a_scores":[1.0,1.0],"a_blue_crowns":[1,0],"a_red_crowns":[0,1],"a_blue_winner":0,"a_red_winner":1},
+          {"seed":14989226,"a_deck":"holdout_control","b_deck":"holdout_pressure","a_scores":[0.0,0.0],"a_blue_crowns":[0,1],"a_red_crowns":[1,0],"a_blue_winner":1,"a_red_winner":0},
+          {"seed":10401938,"a_deck":"holdout_pressure","b_deck":"holdout_mixed","a_scores":[1.0,0.0],"a_blue_crowns":[1,0],"a_red_crowns":[1,0],"a_blue_winner":0,"a_red_winner":0},
+          {"seed":11833502,"a_deck":"holdout_mixed","b_deck":"holdout_control","a_scores":[0.0,1.0],"a_blue_crowns":[0,1],"a_red_crowns":[0,1],"a_blue_winner":1,"a_red_winner":1},
+          {"seed":12441086,"a_deck":"holdout_control","b_deck":"holdout_pressure","a_scores":[0.0,1.0],"a_blue_crowns":[0,1],"a_red_crowns":[0,1],"a_blue_winner":1,"a_red_winner":1},
+          {"seed":13677786,"a_deck":"holdout_pressure","b_deck":"holdout_mixed","a_scores":[1.0,1.0],"a_blue_crowns":[1,0],"a_red_crowns":[1,2],"a_blue_winner":0,"a_red_winner":1},
+          {"seed":16039273,"a_deck":"holdout_mixed","b_deck":"holdout_control","a_scores":[1.0,1.0],"a_blue_crowns":[1,0],"a_red_crowns":[1,2],"a_blue_winner":0,"a_red_winner":1},
+          {"seed":19055131,"a_deck":"holdout_control","b_deck":"holdout_pressure","a_scores":[0.0,0.0],"a_blue_crowns":[0,1],"a_red_crowns":[1,0],"a_blue_winner":1,"a_red_winner":0},
+          {"seed":16553853,"a_deck":"holdout_pressure","b_deck":"holdout_mixed","a_scores":[1.0,1.0],"a_blue_crowns":[2,1],"a_red_crowns":[0,1],"a_blue_winner":0,"a_red_winner":1},
+          {"seed":19343562,"a_deck":"holdout_mixed","b_deck":"holdout_control","a_scores":[1.0,1.0],"a_blue_crowns":[1,0],"a_red_crowns":[1,2],"a_blue_winner":0,"a_red_winner":1},
+          {"seed":16309806,"a_deck":"holdout_control","b_deck":"holdout_pressure","a_scores":[0.0,1.0],"a_blue_crowns":[0,1],"a_red_crowns":[0,1],"a_blue_winner":1,"a_red_winner":1},
+          {"seed":16089934,"a_deck":"holdout_pressure","b_deck":"holdout_mixed","a_scores":[1.0,1.0],"a_blue_crowns":[1,0],"a_red_crowns":[0,1],"a_blue_winner":0,"a_red_winner":1},
+          {"seed":15390700,"a_deck":"holdout_mixed","b_deck":"holdout_control","a_scores":[1.0,0.0],"a_blue_crowns":[1,0],"a_red_crowns":[1,0],"a_blue_winner":0,"a_red_winner":0},
+          {"seed":14558880,"a_deck":"holdout_control","b_deck":"holdout_pressure","a_scores":[1.0,0.0],"a_blue_crowns":[1,0],"a_red_crowns":[1,0],"a_blue_winner":0,"a_red_winner":0},
+          {"seed":19623543,"a_deck":"holdout_pressure","b_deck":"holdout_mixed","a_scores":[0.0,1.0],"a_blue_crowns":[0,1],"a_red_crowns":[0,1],"a_blue_winner":1,"a_red_winner":1}
+        ]
+      }
+    ],
+    "total_games": 400,
+    "candidate_timesteps": 256,
+    "reference_timesteps": 128,
+    "effective_training_seed": 20260921,
+    "note": "Conservative bounded intervals calculated from recorded pair mean scores using final v0.8.0 formula; raw bootstrap retained."
+  },
+  "ablation": {
+    "source_report_sha256": "097373ad7197824eef424cd34444016efb0330e923be2b9436c0aa7d9fdaed5a",
+    "factor": "ppo_ent_coef",
+    "control": 0.01,
+    "variant": 0.001,
+    "seeds": [197, 198],
+    "config_sha256": "e69e35e8252edb3b4b2d3abc77e3510018cbd86bfe83f0e33b87bc7a8d436a08",
+    "evaluation": {
+      "suite_sha256": "32f49c86e7105ddb5b9be88f667ff5d81c10e31bd13f8edbe768caf46bf19fc8",
+      "decks_sha256": "75f28249d419bc04b14ef5d61830ed238af445aeb6b2c212d1877a5cedb40512",
+      "seeds": [12218748, 19884615],
+      "mode": "stochastic"
+    },
+    "timesteps_per_trial": 256,
+    "total_evaluation_games": 32,
+    "trials": [
+      {
+        "seed": 197,
+        "label": "control",
+        "elapsed_seconds": 5.003178919000675,
+        "statistics": {
+          "ppo/kl": {
+            "last": 0.0,
+            "mean_recent": 5.684341970784096e-15,
+            "samples": 2
+          },
+          "ppo/entropy_normalised": {
+            "last": 1.0,
+            "mean_recent": 0.9999999403953552,
+            "samples": 2
+          },
+          "policy/forced_noop_frac": {
+            "last": 0.921875,
+            "mean_recent": 0.921875,
+            "samples": 2
+          },
+          "throughput/discarded_rows_frac": {
+            "last": 0.5,
+            "mean_recent": 0.5,
+            "samples": 2
+          },
+          "ppo/samples_unused_frac": {
+            "last": 0.0,
+            "mean_recent": 0.0,
+            "samples": 2
+          },
+          "ppo/update_magnitude_actor": {
+            "last": 0.01884012669324875,
+            "mean_recent": 0.0225792545825243,
+            "samples": 2
+          },
+          "throughput/rollout_capacity_ratio": {
+            "last": 0.2836321422706043,
+            "mean_recent": 0.336717129140511,
+            "samples": 2
+          },
+          "throughput/overall_steps_per_second": {
+            "last": 161.82767181362638,
+            "mean_recent": 159.1264330608547,
+            "samples": 2
+          },
+          "time/collection": {
+            "last": 0.6058462789997066,
+            "mean_recent": 0.5496038334999866,
+            "samples": 2
+          },
+          "time/update": {
+            "last": 0.171837477999361,
+            "mean_recent": 0.18207539549985086,
+            "samples": 2
+          }
+        },
+        "league": {
+          "file": "197-control.league.json",
+          "sha256": "a95c409bf7e8469383b494f3c60303289bf7db36e444d6db860a065d7b6308c1",
+          "results": [
+            {
+              "opponent": "random",
+              "score": 0.25,
+              "ci95": [0.0, 0.5]
+            },
+            {
+              "opponent": "defend",
+              "score": 0.0,
+              "ci95": [0.0, 0.0]
+            }
+          ]
+        }
+      },
+      {
+        "seed": 197,
+        "label": "variant",
+        "elapsed_seconds": 1.8239596260000326,
+        "statistics": {
+          "ppo/kl": {
+            "last": 0.0,
+            "mean_recent": 5.684341970784096e-15,
+            "samples": 2
+          },
+          "ppo/entropy_normalised": {
+            "last": 0.9999998807907104,
+            "mean_recent": 0.9999998807907104,
+            "samples": 2
+          },
+          "policy/forced_noop_frac": {
+            "last": 0.921875,
+            "mean_recent": 0.921875,
+            "samples": 2
+          },
+          "throughput/discarded_rows_frac": {
+            "last": 0.5,
+            "mean_recent": 0.5,
+            "samples": 2
+          },
+          "ppo/samples_unused_frac": {
+            "last": 0.0,
+            "mean_recent": 0.0,
+            "samples": 2
+          },
+          "ppo/update_magnitude_actor": {
+            "last": 0.01884012669324875,
+            "mean_recent": 0.022579253651201725,
+            "samples": 2
+          },
+          "throughput/rollout_capacity_ratio": {
+            "last": 0.2557280699710906,
+            "mean_recent": 0.25505848844273327,
+            "samples": 2
+          },
+          "throughput/overall_steps_per_second": {
+            "last": 266.7543666103553,
+            "mean_recent": 271.6513098684701,
+            "samples": 2
+          },
+          "time/collection": {
+            "last": 0.36995214100079465,
+            "mean_recent": 0.31446184250035003,
+            "samples": 2
+          },
+          "time/update": {
+            "last": 0.09460714699980599,
+            "mean_recent": 0.08024331749993507,
+            "samples": 2
+          }
+        },
+        "league": {
+          "file": "197-variant.league.json",
+          "sha256": "ced3a06e5837ef59936487fae8199d7ff7445551449d3dd4d9db8abc6d3b0ae1",
+          "results": [
+            {
+              "opponent": "random",
+              "score": 0.25,
+              "ci95": [0.0, 0.5]
+            },
+            {
+              "opponent": "defend",
+              "score": 0.0,
+              "ci95": [0.0, 0.0]
+            }
+          ]
+        }
+      },
+      {
+        "seed": 198,
+        "label": "variant",
+        "elapsed_seconds": 1.9777160680005181,
+        "statistics": {
+          "ppo/kl": {
+            "last": 0.0,
+            "mean_recent": 0.0,
+            "samples": 2
+          },
+          "ppo/entropy_normalised": {
+            "last": 0.9999998211860657,
+            "mean_recent": 0.9999997317790985,
+            "samples": 2
+          },
+          "policy/forced_noop_frac": {
+            "last": 0.921875,
+            "mean_recent": 0.9296875,
+            "samples": 2
+          },
+          "throughput/discarded_rows_frac": {
+            "last": 0.5,
+            "mean_recent": 0.5,
+            "samples": 2
+          },
+          "ppo/samples_unused_frac": {
+            "last": 0.0,
+            "mean_recent": 0.0,
+            "samples": 2
+          },
+          "ppo/update_magnitude_actor": {
+            "last": 0.02213599719107151,
+            "mean_recent": 0.024122152477502823,
+            "samples": 2
+          },
+          "throughput/rollout_capacity_ratio": {
+            "last": 0.22417462459814105,
+            "mean_recent": 0.2808570058168273,
+            "samples": 2
+          },
+          "throughput/overall_steps_per_second": {
+            "last": 278.9056642948452,
+            "mean_recent": 267.38961551222843,
+            "samples": 2
+          },
+          "time/collection": {
+            "last": 0.3648652479996599,
+            "mean_recent": 0.3253022929998224,
+            "samples": 2
+          },
+          "time/update": {
+            "last": 0.0817935299992314,
+            "mean_recent": 0.08912090549983986,
+            "samples": 2
+          }
+        },
+        "league": {
+          "file": "198-variant.league.json",
+          "sha256": "da88a94da4216b3f58c2d94b363bb432048156fce2dbc61b774b23f8a9dfd8c1",
+          "results": [
+            {
+              "opponent": "random",
+              "score": 0.25,
+              "ci95": [0.0, 0.5]
+            },
+            {
+              "opponent": "defend",
+              "score": 0.0,
+              "ci95": [0.0, 0.0]
+            }
+          ]
+        }
+      },
+      {
+        "seed": 198,
+        "label": "control",
+        "elapsed_seconds": 1.732210605000546,
+        "statistics": {
+          "ppo/kl": {
+            "last": 0.0,
+            "mean_recent": 0.0,
+            "samples": 2
+          },
+          "ppo/entropy_normalised": {
+            "last": 0.9999997019767761,
+            "mean_recent": 0.9999996721744537,
+            "samples": 2
+          },
+          "policy/forced_noop_frac": {
+            "last": 0.921875,
+            "mean_recent": 0.9296875,
+            "samples": 2
+          },
+          "throughput/discarded_rows_frac": {
+            "last": 0.5,
+            "mean_recent": 0.5,
+            "samples": 2
+          },
+          "ppo/samples_unused_frac": {
+            "last": 0.0,
+            "mean_recent": 0.0,
+            "samples": 2
+          },
+          "ppo/update_magnitude_actor": {
+            "last": 0.02213599719107151,
+            "mean_recent": 0.024122152477502823,
+            "samples": 2
+          },
+          "throughput/rollout_capacity_ratio": {
+            "last": 0.31444494385508165,
+            "mean_recent": 0.36431719325468326,
+            "samples": 2
+          },
+          "throughput/overall_steps_per_second": {
+            "last": 284.968131646446,
+            "mean_recent": 274.95233444673966,
+            "samples": 2
+          },
+          "time/collection": {
+            "last": 0.33159777899982146,
+            "mean_recent": 0.2968817900000431,
+            "samples": 2
+          },
+          "time/update": {
+            "last": 0.10426924500006862,
+            "mean_recent": 0.10642777599969122,
+            "samples": 2
+          }
+        },
+        "league": {
+          "file": "198-control.league.json",
+          "sha256": "377cdd13d6a3840992e4e8ac26b51cc6877c8369c911821cf3dabb6c24a74434",
+          "results": [
+            {
+              "opponent": "random",
+              "score": 0.25,
+              "ci95": [0.0, 0.5]
+            },
+            {
+              "opponent": "defend",
+              "score": 0.0,
+              "ci95": [0.0, 0.0]
+            }
+          ]
+        }
+      }
+    ]
+  }
+}

@@ -1,0 +1,5 @@
+[
+  {"id":"holdout_control","weight":1,"cards":["Knight","Valkyrie","Skeletons","IceSpirits","Fireball","Zap","Cannon","Musketeer"]},
+  {"id":"holdout_pressure","weight":1,"cards":["HogRider","Archer","Giant","Minions","Fireball","Log","Cannon","Musketeer"]},
+  {"id":"holdout_mixed","weight":1,"cards":["HogRider","Knight","Skeletons","Minions","Fireball","Zap","Cannon","Musketeer"]}
+]

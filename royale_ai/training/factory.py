@@ -28,7 +28,8 @@ def get_factory_config() -> TrainingConfig:
     path = Path(config_path)
     if not path.is_absolute():
         raise RuntimeError(f"{FACTORY_CONFIG_ENV} must be an absolute path: {path}")
-    return TrainingConfig.load(path)
+    from .artifacts import load_snapshot
+    return load_snapshot(path)
 
 
 def build_env():

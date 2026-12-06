@@ -75,6 +75,32 @@ def build_parser() -> argparse.ArgumentParser:
                        default=Path("runs/universal_v020/environment_factory_config.json"))
     arena.add_argument("--output", type=Path, default=Path("reports/arena.json"))
 
+    league = sub.add_parser("league", help="Независимая офлайн-оценка замороженных политик")
+    league.add_argument("--candidate", type=Path, required=True)
+    league.add_argument("--reference", type=Path, action="append", default=[])
+    league.add_argument("--factory-config", type=Path, required=True)
+    league.add_argument("--suite", type=Path, default=Path("configs/evaluation.json"))
+    league.add_argument("--mode", choices=["argmax", "stochastic", "both"], default="both")
+    league.add_argument("--output", type=Path, required=True)
+    ablation = sub.add_parser("ablation", help="Однофакторный эксперимент PPO с новыми запусками")
+    ablation.add_argument("--config", type=Path, required=True)
+    ablation.add_argument("--root", type=Path, required=True)
+    ablation.add_argument("--factor", required=True)
+    ablation.add_argument("--value", type=float, required=True)
+    ablation.add_argument("--seeds", type=int, nargs="+", required=True)
+    ablation.add_argument("--evaluation-suite", type=Path, help="Одинаковая независимая оценка для всех вариантов")
+    ablation.add_argument("--execute", action="store_true", help="Запустить обучение вместо плана")
+    bundle = sub.add_parser("bundle", help="Переносимый архив полного эксперимента")
+    bs = bundle.add_subparsers(dest="bundle_action", required=True)
+    create = bs.add_parser("create")
+    create.add_argument("--run", type=Path, required=True)
+    create.add_argument("--dest", type=Path, required=True)
+    check_bundle = bs.add_parser("verify")
+    check_bundle.add_argument("--bundle", type=Path, required=True)
+    restore = bs.add_parser("restore")
+    restore.add_argument("--bundle", type=Path, required=True)
+    restore.add_argument("--dest", type=Path, required=True)
+
     training = sub.add_parser("train", help="Train one universal neural policy in the offline simulator")
     training.add_argument("--config", type=Path, default=Path("configs/train.json"))
     training.add_argument("--steps", type=int, default=None, help="Override total training steps")
@@ -197,6 +223,30 @@ def main() -> int:
                              ensure_ascii=False, indent=2))
             print(json.dumps({k: v for k, v in result['evaluation'].items() if k != 'games_detail'},
                              ensure_ascii=False, indent=2))
+            return 0
+        if args.command == "league":
+            from royale_ai.training.research import evaluate_league
+            modes = ("argmax", "stochastic") if args.mode == "both" else (args.mode,)
+            result = evaluate_league(args.candidate, args.factory_config, args.suite,
+                                     args.output, references=tuple(args.reference), modes=modes)
+            print(json.dumps({**result, "results": [{k:v for k,v in x.items() if k != "pairs"}
+                                                      for x in result["results"]]}, ensure_ascii=False, indent=2))
+            return 0
+        if args.command == "ablation":
+            from royale_ai.training.ablation import ablation
+            result = ablation(args.config, args.root, args.factor, args.value, args.seeds,
+                              execute=args.execute, evaluation_suite=args.evaluation_suite)
+            print(json.dumps(result, ensure_ascii=False, indent=2))
+            return 0
+        if args.command == "bundle":
+            from royale_ai.training.artifacts import build_bundle, verify_bundle, restore_bundle
+            if args.bundle_action == "create":
+                result = build_bundle(args.run, args.dest)
+            elif args.bundle_action == "verify":
+                result = verify_bundle(args.bundle)
+            else:
+                result = restore_bundle(args.bundle, args.dest)
+            print(json.dumps({k:v for k,v in result.items() if k != "files"}, ensure_ascii=False, indent=2))
             return 0
         if args.command == "train":
             from royale_ai.training.run import plan_training, train

@@ -70,8 +70,8 @@ def diagnose_policy_from_traces(report_dir: Path) -> dict:
         'greedy_noop_collapse_observed': collapse,
         'diagnosis': (
             'In the supplied arena experiments, argmax selected only NOOP while '
-            'the stochastic decoder did place cards. This proves a decoding-mode '
-            'failure for this checkpoint; it does not prove an optimizer bug.'
+            'the stochastic decoder did place cards. This establishes the observed decoding-mode '
+            'difference for this checkpoint; it does not prove an optimizer bug.'
             if collapse else 'Available traces do not establish greedy NOOP collapse.'),
         'next_experiment': (
             'Evaluate stochastic policies on frozen checkpoints, then test a single '
