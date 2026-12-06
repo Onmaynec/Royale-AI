@@ -7,12 +7,10 @@ if ($LASTEXITCODE -ne 0) { throw "Python 3.12 is required; install it from pytho
 $python = Join-Path (Get-Location) ".venv\Scripts\python.exe"
 & $python -m pip install --upgrade pip
 if ($LASTEXITCODE -ne 0) { throw "pip upgrade failed" }
-& $python -m pip install torch --index-url https://download.pytorch.org/whl/cu128
+& $python -m pip install "torch==2.11.0" --index-url https://download.pytorch.org/whl/cu128
 if ($LASTEXITCODE -ne 0) { throw "PyTorch CUDA installation failed. Check NVIDIA driver and network." }
-& $python -m pip install "royalegym[all]"
-if ($LASTEXITCODE -ne 0) { throw "RoyaleGym installation failed" }
-& $python -m pip install -r requirements.txt
-if ($LASTEXITCODE -ne 0) { throw "Capture dependencies installation failed" }
+& $python -m pip install -r requirements-training.txt
+if ($LASTEXITCODE -ne 0) { throw "Training dependencies installation failed" }
 & $python main.py doctor
 if ($LASTEXITCODE -ne 0) { throw "RoyaleGym / RoyaleLearn environment not ready" }
 & $python main.py roster

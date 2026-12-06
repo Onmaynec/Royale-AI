@@ -10,14 +10,15 @@ if not exist ".venv\Scripts\python.exe" (
 :menu
 cls
 echo ========================================================
-echo             ROYALE AI v0.5.8 - ANDROID USB
+for /f "delims=" %%v in ('".venv\Scripts\python.exe" main.py --version') do set "RA_VERSION=%%v"
+echo             ROYALE AI v%RA_VERSION% - ANDROID USB
 echo ========================================================
 echo 1. Check USB and foreground game
 echo 2. Optional: save automatic geometry profile
 echo 3. Add named card templates (optional, manual profile)
 echo 4. Capture screenshot
 echo 5. LIVE observe vision (NO PROFILE, NO TOUCHES)
-echo 6. LIVE AUTO-ARM test (TRAINING ONLY; SPACE/Q stop)
+echo 6. LIVE manual test (PRIVATE TRAINING ONLY; A/ENTER arm; SPACE/Q stop)
 echo 7. Legacy manual calibration (optional)
 echo 8. OFFLINE replay saved reports (NO USB, NO TOUCHES)
 echo 9. Show loaded version and file paths
@@ -59,9 +60,9 @@ goto done
 ".venv\Scripts\python.exe" -u main.py phone run
 goto done
 :execute
-echo AUTO-ARM ENABLED: you authorized test touches by choosing 6.
+echo Manual confirmation required after two stable HUD frames.
 echo Private training battle only. Do not play manually. SPACE/ESC/Q stops the test.
-".venv\Scripts\python.exe" -u main.py phone run --execute --auto-arm
+".venv\Scripts\python.exe" -u main.py phone run --execute
 :done
 pause
 goto menu

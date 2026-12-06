@@ -9,3 +9,10 @@ reports/
 data/phone/
 platform-tools/
 platform-tools-latest-windows/
+
+*.egg-info/
+build/
+dist/
+.ruff_cache/
+.mypy_cache/
+*.royale-lock

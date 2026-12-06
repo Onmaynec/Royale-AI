@@ -12,6 +12,7 @@ from html import escape
 import json
 from pathlib import Path
 import statistics
+import re
 
 
 class RunError(RuntimeError):
@@ -59,15 +60,43 @@ def latest_checkpoint(run: Path) -> tuple[Path, dict] | None:
     return path, _json(path / 'manifest.json')
 
 
+# Core files required by the supported RoyaleLearn full checkpoint layout.
+REQUIRED_CHECKPOINT_FILES = frozenset({
+    "actor_critic/actor.safetensors", "actor_critic/critic.safetensors",
+    "actor_critic/arch.json", "optimizers/actor_adam.pt", "optimizers/critic_adam.pt",
+    "optimizers/misc.json", "rng/rng.json", "rollout/state.json", "schedules/state.json",
+    "advantage/return_scaler.json", "ladder/champion.json", "ladder/pool.json",
+    "ladder/ratings.json", "matchmaker/matchmaker.json", "rating/elo.json",
+    "rating/ratings.json",
+})
+
+
 def validate_checkpoint(path: Path, manifest: dict) -> list[str]:
+    if not isinstance(manifest, dict):
+        return ["Invalid checkpoint manifest"]
     errors = []
-    for relative, expected in manifest.get('files', {}).items():
+    if type(manifest.get("format_version")) is not int or manifest["format_version"] != 1:
+        errors.append("Unsupported checkpoint format_version")
+    for key in ("iteration", "cumulative_env_steps", "cumulative_timesteps"):
+        if type(manifest.get(key)) is not int or manifest[key] < 0:
+            errors.append(f"Invalid manifest field: {key}")
+    if not isinstance(manifest.get("state_digest"), str) or not manifest["state_digest"]:
+        errors.append("Invalid manifest state_digest")
+    inventory = manifest.get("files")
+    if not isinstance(inventory, dict) or not inventory:
+        return errors + ["Missing or empty checkpoint inventory"]
+    errors.extend(f"Missing mandatory inventory entry: {name}"
+                  for name in sorted(REQUIRED_CHECKPOINT_FILES - inventory.keys()))
+    for relative, expected in inventory.items():
+        if not isinstance(relative, str) or not isinstance(expected, str) or not re.fullmatch(r"[a-f0-9]{64}", expected):
+            errors.append(f"Invalid checksum entry: {relative}")
+            continue
         target = (path / relative).resolve()
         if not target.is_relative_to(path.resolve()):
             errors.append(f'Unsafe path: {relative}')
             continue
-        if not target.is_file():
-            errors.append(f'Missing file: {relative}')
+        if not target.is_file() or target.stat().st_size == 0:
+            errors.append(f'Missing or empty file: {relative}')
             continue
         h = sha256()
         with target.open('rb') as stream:

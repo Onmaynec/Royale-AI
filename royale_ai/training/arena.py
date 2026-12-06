@@ -7,6 +7,7 @@ seed pairs, not individual games. Winning in the simulator != real-game skill.
 from __future__ import annotations
 
 import json
+import uuid
 import numbers
 import random
 import shutil
@@ -438,6 +439,21 @@ def evaluate_with_runner(a, b, play, *, pairs: int, seed: int,
 def evaluate(a: str | Path, b: str | Path, *, pairs: int = 20, seed: int = 42001,
              greedy: bool = True, factory_config: str | Path,
              output: str | Path = 'reports/arena.json') -> dict:
+    from .run import run_lock
+    destination = Path(output).resolve()
+    with run_lock(destination):
+        # Preserve old completed reports under a distinct name before starting.
+        # A failed run cannot masquerade as the previous result.
+        suffix = uuid.uuid4().hex
+        for path in (destination, destination.with_suffix(".progress.jsonl")):
+            if path.exists():
+                path.rename(path.with_name(path.name + ".previous-" + suffix))
+        return _evaluate(a, b, pairs=pairs, seed=seed, greedy=greedy,
+                         factory_config=factory_config, output=destination)
+
+
+def _evaluate(a: str | Path, b: str | Path, *, pairs: int, seed: int,
+              greedy: bool, factory_config: str | Path, output: str | Path) -> dict:
     if pairs < 1:
         raise ValueError('pairs must be positive')
     a_cp = resolve_policy(a)
@@ -552,7 +568,16 @@ def evaluate(a: str | Path, b: str | Path, *, pairs: int = 20, seed: int = 42001
         'evaluation': scores,
         'claim': 'Only a paired evaluation in the offline simulator; not a real-match win rate.',
     }
-    destination.write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding='utf-8')
+    temporary = None
+    try:
+        with tempfile.NamedTemporaryFile(mode="w", encoding="utf-8", dir=destination.parent,
+                                         delete=False) as stream:
+            temporary = Path(stream.name)
+            json.dump(report, stream, ensure_ascii=False, indent=2, allow_nan=False)
+        temporary.replace(destination)
+    finally:
+        if temporary is not None:
+            temporary.unlink(missing_ok=True)
     for warning in scores['diagnostics']['warnings']:
         print(f'[arena] WARNING: {warning}', flush=True)
     print(f'[arena] Finished {scores["games"]} battles. Report: {destination}', flush=True)

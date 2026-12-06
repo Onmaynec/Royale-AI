@@ -6,7 +6,7 @@ from dataclasses import replace
 from pathlib import Path
 
 from royale_ai.training.config import TrainingConfig
-from royale_ai.training.diagnostics import analyse, latest_checkpoint, validate_checkpoint, write_report, RunError
+from royale_ai.training.diagnostics import analyse, latest_checkpoint, validate_checkpoint, write_report, RunError, REQUIRED_CHECKPOINT_FILES
 from royale_ai.training.recovery import preflight
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -21,9 +21,14 @@ def mock_run(root: Path) -> Path:
     ]}))
     (cp / 'model.bin').write_bytes(b'fake non-executable weights for hash test')
     from hashlib import sha256
-    manifest = {'iteration': 1, 'cumulative_env_steps': 2000,
+    manifest = {'format_version': 1, 'iteration': 1, 'cumulative_env_steps': 2000,
                 'cumulative_timesteps': 3000, 'state_digest': '12345',
                 'files': {'model.bin': sha256((cp / 'model.bin').read_bytes()).hexdigest()}}
+    for name in REQUIRED_CHECKPOINT_FILES:
+        file = cp / name
+        file.parent.mkdir(parents=True, exist_ok=True)
+        file.write_bytes(b'fixture')
+        manifest['files'][name] = sha256(file.read_bytes()).hexdigest()
     (cp / 'manifest.json').write_text(json.dumps(manifest))
     original = TrainingConfig(save_dir=str(run), curated_decks=str(ROOT / 'configs/decks.json'))
     (run / 'experiment.json').write_text(json.dumps({'configuration': vars(original)}))

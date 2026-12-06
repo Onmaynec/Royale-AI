@@ -7,6 +7,7 @@ from pathlib import Path
 import time
 
 from .adb import AdbError
+from .session import SessionRuntime, SessionStorage, SessionStop
 from royale_ai import __version__
 from .autocal import LayoutScan, crop, scan_layout, VISION_REVISION
 
@@ -84,6 +85,8 @@ def run_live(args,client,*,clock=time.monotonic,sleep=time.sleep,write_png=_writ
     cv2=None
     if not args.headless:
         import cv2
+    if getattr(args, "auto_arm", False):
+        raise ValueError("--auto-arm отключён: необходимо ручное подтверждение после проверки HUD.")
     out=args.output or Path("reports/phone")/datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S_%f")
     out.mkdir(parents=True,exist_ok=False)
     window="Royale Phone | LIVE vision"
@@ -95,10 +98,9 @@ def run_live(args,client,*,clock=time.monotonic,sleep=time.sleep,write_png=_writ
     vision=None
     profile=None
     armed=False
-    auto_arm=bool(getattr(args,"auto_arm",False))
-    if auto_arm and (not args.execute or args.headless):
-        raise ValueError("Автоактивация требует явного разрешения касаний и окна предпросмотра.")
-    arm_requested=auto_arm
+    auto_arm=False
+    arm_requested=False
+    previous_ready=None
     armed_once=False
     last_arm_error=None
     locked=False
@@ -111,10 +113,11 @@ def run_live(args,client,*,clock=time.monotonic,sleep=time.sleep,write_png=_writ
     # Do not keep showing the previous battle when another app is foreground.
     blank=np.zeros((600,300,3),dtype=np.uint8)
     print(f"Vision engine: Royale AI {__version__} / {VISION_REVISION}",flush=True)
-    mode_text=("Автоактивация явно разрешена; жду подтверждения интерфейса." if auto_arm else
-               "A или ENTER — запросить касания после проверки." if args.execute else "Только наблюдение, без касаний.")
+    mode_text=("A или ENTER — запросить касания после проверки." if args.execute else "Только наблюдение, без касаний.")
     print(f"LiveVision: профиль не нужен. {mode_text}\n"
           f"Можно открыть бой после запуска. Q / SPACE / Ctrl+C — выход. Отчёт: {out}",flush=True)
+    runtime=SessionRuntime(client,cv2,window,start,args.max_seconds,clock=clock)
+    storage=SessionStorage(out)
     try:
         with (out/"events.jsonl").open("x",encoding="utf-8",buffering=1) as log:
             def emit(kind,**extra):
@@ -122,11 +125,10 @@ def run_live(args,client,*,clock=time.monotonic,sleep=time.sleep,write_png=_writ
                                       "frame":count,**extra},ensure_ascii=False,allow_nan=False)+"\n")
             emit("start",execution_enabled=args.execute,policy="live-visual-v0.3",
                  software_version=__version__,vision_revision=VISION_REVISION,auto_arm=auto_arm)
-            if arm_requested:
-                emit("arm_requested",source="auto")
             if cv2 is not None:
                 cv2.namedWindow(window,cv2.WINDOW_AUTOSIZE)
             while clock()-start<args.max_seconds:
+                storage.check(count)
                 tick=clock()
                 count+=1
                 frame=None
@@ -199,12 +201,12 @@ def run_live(args,client,*,clock=time.monotonic,sleep=time.sleep,write_png=_writ
                         last_sample=clock()
                     name=f"diagnostics/{count:06d}"
                     try:
-                        write_png(out/(name+".png"),frame)
+                        storage.write(write_png,out/(name+".png"),frame)
                         (out/(name+".json")).write_text(json.dumps(latest,ensure_ascii=False,indent=2),encoding="utf-8")
                     except (OSError,ValueError) as exc:
                         emit("diagnostic_write_failed",reason=str(exc))
                 if frame is not None and args.record_every and count%args.record_every==0:
-                    write_png(out/"frames"/f"{count:06d}.png",frame)
+                    storage.write(write_png,out/"frames"/f"{count:06d}.png",frame)
                 if state!=previous_state or status!=previous_status or count%10==0:
                     print(f"Кадр {count} | {status} | эликсир={scan.level} | карты={sum(scan.slot_visible)}/4 | арена={scan.divider_kind or '?'}"
                           +(f" | {'; '.join(scan.issues)}" if scan.issues else ""),flush=True)
@@ -212,19 +214,15 @@ def run_live(args,client,*,clock=time.monotonic,sleep=time.sleep,write_png=_writ
                     previous_status=status
                 if cv2 is not None:
                     cv2.imshow(window,_overlay(frame if frame is not None else blank,scan,status,armed,args.execute,arm_requested))
-                    key=cv2.waitKey(1)&0xff
-                    if key in (ord("q"),ord("Q"),32,27) or cv2.getWindowProperty(window,cv2.WND_PROP_VISIBLE)<1:
-                        reason="user_stop"
-                        break
-                    if key in (ord("a"),ord("A"),13,10) and args.execute and not armed and not locked:
-                        if not arm_requested:
-                            arm_requested=True
-                            emit("arm_requested",source="keyboard")
-                            print("Запрос активации принят. Жду готовый игровой интерфейс.",flush=True)
-                # The request is latched. No need to hit a particular key
-                # on a particular frame or use an English keyboard layout.
-                if (arm_requested and args.execute and not armed and not locked and frame is not None
-                        and scan.layout is not None and scan.level is not None and all(scan.slot_visible)):
+                    ready = (scan.layout is not None and scan.level is not None
+                             and len(scan.slot_visible) == 4 and all(scan.slot_visible))
+                    stable = ready and _same_geometry(previous_ready, scan.layout, frame.shape[1])
+                    previous_ready = scan.layout if ready else None
+                    arm_requested = bool(runtime.preview() and args.execute and not armed and not locked and stable)
+                    if arm_requested:
+                        emit("arm_requested",source="keyboard")
+                # Arm only on a deliberate keypress after two consecutive valid HUDs.
+                if arm_requested and not armed and not locked:
                     try:
                         candidate_profile,candidate_vision=_build_guard(client.serial,frame,scan.layout)
                         test=candidate_vision.analyse(frame)
@@ -233,14 +231,16 @@ def run_live(args,client,*,clock=time.monotonic,sleep=time.sleep,write_png=_writ
                             ctrl=Controller(profile,confirm_timeout=12.,clock=clock)
                             armed=True
                             armed_once=True
-                            emit("armed",source="auto" if auto_arm else "keyboard")
-                            print("Касания разрешены автоматически после проверки интерфейса. "
+                            emit("armed",source="keyboard")
+                            arm_requested=False
+                            print("Касания разрешены вручную после проверки интерфейса. "
                                   "Тестовая политика ждёт 10/10 эликсира.",flush=True)
                             # Never use the frame that armed us for dispatch.
                             continue
                         arm_error="Перепроверка якорей или слотов не прошла."
                     except ValueError as exc:
                         arm_error=str(exc)
+                    arm_requested=False
                     if arm_error!=last_arm_error:
                         print(f"Активация ожидает: {arm_error}",flush=True)
                         emit("arm_wait",reason=arm_error)
@@ -250,19 +250,24 @@ def run_live(args,client,*,clock=time.monotonic,sleep=time.sleep,write_png=_writ
                         reason="action_limit"
                         break
                     emit("dispatch_attempt",move=move.as_dict())
-                    result=ctrl.dispatch(client,vision,move,sleep=sleep)
+                    if runtime.bound:
+                        runtime.check()
+                    result=ctrl.dispatch(client,vision,move,sleep=lambda seconds: runtime.pause(seconds,sleep))
                     emit("dispatch_"+result,move=move.as_dict())
                     print(f"{result}: {move.card} -> {move.deploy}",flush=True)
                 elif armed and status=="CONFIRMED":
                     emit("placement_confirmed",move=move.as_dict() if move else None)
-                sleep(max(0,args.interval-(clock()-tick)))
+                runtime.pause(max(0,args.interval-(clock()-tick)),sleep)
             emit("end",reason=reason)
+    except SessionStop as exc:
+        reason=str(exc)
     except KeyboardInterrupt:
         reason="interrupted"
     except BaseException as exc:
         reason=f"error: {type(exc).__name__}: {exc}"
         raise
     finally:
+        runtime.close()
         if cv2 is not None:
             cv2.destroyAllWindows()
         summary={"software_version":__version__,"vision_revision":VISION_REVISION,"frames":count,"captured_frames":captured,"actions_sent":ctrl.actions if ctrl else 0,
@@ -272,4 +277,4 @@ def run_live(args,client,*,clock=time.monotonic,sleep=time.sleep,write_png=_writ
                  "scope":"live visual prototype, no PPO inference"}
         (out/"summary.json").write_text(json.dumps(summary,ensure_ascii=False,indent=2),encoding="utf-8")
     print(f"Остановлено: {reason}. Кадров: {captured}. Диагностика: {out/'diagnostics'}",flush=True)
-    return 0
+    return 1 if locked or (ctrl is not None and ctrl.pending is not None) else 0
