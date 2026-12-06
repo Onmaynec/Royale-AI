@@ -203,7 +203,7 @@ def run_loop(args, client):
         return run_live(args, client)
     import cv2
     from .controller import Controller, plan_move
-    from .session import SessionRuntime, SessionStorage, SessionStop
+    from .session import SessionRuntime, SessionStorage, SessionStop, emit_event, exit_status
     from .profile import Profile, write_image, save_json
     from .vision import Vision
     profile = Profile.load(args.profile)
@@ -227,12 +227,10 @@ def run_loop(args, client):
           "Q / SPACE / Ctrl+C — остановка.",flush=True)
     runtime=SessionRuntime(client,None if args.headless else cv2,window,start,args.max_seconds)
     storage=SessionStorage(out)
-    previous_ready=False
     try:
         with (out/"events.jsonl").open("x",encoding="utf-8",buffering=1) as log:
             def emit(kind,**extra):
-                event = {"event":kind,"utc":datetime.now(timezone.utc).isoformat(),"frame":count,**extra}
-                log.write(json.dumps(event,ensure_ascii=False,allow_nan=False)+"\n")
+                emit_event(log,count,kind,**extra)
             emit("start",execution_enabled=args.execute,policy=policy_name)
             if not args.headless:
                 cv2.namedWindow(window,cv2.WINDOW_AUTOSIZE)
@@ -258,14 +256,10 @@ def run_loop(args, client):
                 if not args.headless:
                     cv2.imshow(window,_overlay(frame,profile,scene,move,status,armed))
                     ready = scene.battle and scene.elixir is not None and len(scene.slots)==4 and all(s.visible for s in scene.slots)
-                    stable = ready and previous_ready
-                    previous_ready = ready
-                    if runtime.preview() and args.execute and not armed:
-                        if stable:
-                            armed = True
-                            emit("armed")
-                            continue
-                        print("Не удалось разрешить касания: нужны два последовательных готовых кадра.",flush=True)
+                    if runtime.confirm_arm(True if ready else None, allowed=args.execute and not armed):
+                        armed = True
+                        emit("armed",source="keyboard")
+                        continue
                 if armed and status=="ready" and move:
                     if ctrl.actions >= args.max_actions:
                         reason = "action_limit"
@@ -300,7 +294,7 @@ def run_loop(args, client):
                   "policy":policy_name,"scope":"calibrated visual prototype, no PPO inference",
                   "last_scene":latest.as_dict() if latest else None})
     print(f"Остановлено: {reason}. Отправлено {ctrl.actions}, подтверждено {ctrl.confirmed}.")
-    return 0 if reason not in {"confirmation_timeout","battle_lost"} else 1
+    return exit_status(ctrl)
 
 
 def handle(args):

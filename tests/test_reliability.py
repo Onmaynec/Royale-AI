@@ -20,7 +20,7 @@ from royale_ai.phone.autocal import scan_layout, VISION_REVISION
 from royale_ai.phone.controller import Controller
 from royale_ai.phone.live import _build_guard
 from royale_ai.phone.replay import replay
-from royale_ai.phone.session import SessionRuntime, SessionStop, SessionStorage
+from royale_ai.phone.session import SessionRuntime, SessionStop, SessionStorage, exit_status
 from royale_ai.training.config import TrainingConfig
 from royale_ai.training.diagnostics import validate_checkpoint, latest_checkpoint, RunError
 from royale_ai.training.recovery import preflight
@@ -89,6 +89,13 @@ class ReliabilityTests(unittest.TestCase):
             build.assert_called_once()
             events = [json.loads(row) for row in (args.output/"events.jsonl").read_text().splitlines()]
             self.assertEqual([e["frame"] for e in events if e["event"] == "armed"], [4])
+
+    def test_both_modes_report_unconfirmed_input_as_failure(self):
+        self.assertEqual(exit_status(None), 0)
+        self.assertEqual(exit_status(SimpleNamespace(stopped=False,pending=None)), 0)
+        self.assertEqual(exit_status(SimpleNamespace(stopped=False,pending=object())), 1)
+        self.assertEqual(exit_status(SimpleNamespace(stopped=True,pending=None)), 1)
+        self.assertEqual(exit_status(None,locked=True), 1)
 
     def test_key_during_adb_wait_cannot_arm_later(self):
         keys = iter([ord("a"), 255])

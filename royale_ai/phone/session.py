@@ -2,6 +2,8 @@
 from __future__ import annotations
 
 import time
+import json
+from datetime import datetime, timezone
 from pathlib import Path
 
 MAX_SESSION_BYTES = 512 * 1024 * 1024
@@ -18,6 +20,7 @@ class SessionRuntime:
         self.client, self.cv2, self.window = client, cv2, window
         self.clock, self.deadline = clock, start + duration
         self.preview_ready = False
+        self.previous_ready = None
         self.previous_callback = getattr(client, "stop_check", None)
         # Native ADB uses this callback while waiting for the child process.
         from .adb import AdbClient
@@ -40,6 +43,13 @@ class SessionRuntime:
         self.preview_ready = True
         return self.check(allow_arm=True)
 
+    def confirm_arm(self, observed, *, allowed, compatible=lambda a, b: a == b):
+        """Both loops require two compatible ready frames and a fresh key."""
+        stable = (observed is not None and self.previous_ready is not None
+                  and compatible(self.previous_ready, observed))
+        self.previous_ready = observed
+        return bool(self.preview() and allowed and stable)
+
     def pause(self, seconds, sleep=time.sleep):
         if not self.bound:
             sleep(seconds)
@@ -52,6 +62,17 @@ class SessionRuntime:
     def close(self):
         if self.bound:
             self.client.stop_check = self.previous_callback
+
+
+def emit_event(log, frame, kind, **extra):
+    log.write(json.dumps({"event": kind, "utc": datetime.now(timezone.utc).isoformat(),
+                          "frame": frame, **extra}, ensure_ascii=False, allow_nan=False) + "\n")
+
+
+def exit_status(controller, *, locked=False):
+    """No successful exit with outstanding or blocked input."""
+    return int(locked or (controller is not None and
+        (controller.stopped or controller.pending is not None)))
 
 
 class SessionStorage:

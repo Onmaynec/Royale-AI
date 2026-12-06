@@ -7,7 +7,7 @@ from pathlib import Path
 import time
 
 from .adb import AdbError
-from .session import SessionRuntime, SessionStorage, SessionStop
+from .session import SessionRuntime, SessionStorage, SessionStop, emit_event, exit_status
 from royale_ai import __version__
 from .autocal import LayoutScan, crop, scan_layout, VISION_REVISION
 
@@ -100,7 +100,6 @@ def run_live(args,client,*,clock=time.monotonic,sleep=time.sleep,write_png=_writ
     armed=False
     auto_arm=False
     arm_requested=False
-    previous_ready=None
     armed_once=False
     last_arm_error=None
     locked=False
@@ -121,8 +120,7 @@ def run_live(args,client,*,clock=time.monotonic,sleep=time.sleep,write_png=_writ
     try:
         with (out/"events.jsonl").open("x",encoding="utf-8",buffering=1) as log:
             def emit(kind,**extra):
-                log.write(json.dumps({"event":kind,"utc":datetime.now(timezone.utc).isoformat(),
-                                      "frame":count,**extra},ensure_ascii=False,allow_nan=False)+"\n")
+                emit_event(log,count,kind,**extra)
             emit("start",execution_enabled=args.execute,policy="live-visual-v0.3",
                  software_version=__version__,vision_revision=VISION_REVISION,auto_arm=auto_arm)
             if cv2 is not None:
@@ -216,9 +214,9 @@ def run_live(args,client,*,clock=time.monotonic,sleep=time.sleep,write_png=_writ
                     cv2.imshow(window,_overlay(frame if frame is not None else blank,scan,status,armed,args.execute,arm_requested))
                     ready = (scan.layout is not None and scan.level is not None
                              and len(scan.slot_visible) == 4 and all(scan.slot_visible))
-                    stable = ready and _same_geometry(previous_ready, scan.layout, frame.shape[1])
-                    previous_ready = scan.layout if ready else None
-                    arm_requested = bool(runtime.preview() and args.execute and not armed and not locked and stable)
+                    arm_requested = runtime.confirm_arm(scan.layout if ready else None,
+                        allowed=args.execute and not armed and not locked,
+                        compatible=lambda a,b: _same_geometry(a,b,frame.shape[1]))
                     if arm_requested:
                         emit("arm_requested",source="keyboard")
                 # Arm only on a deliberate keypress after two consecutive valid HUDs.
@@ -277,4 +275,4 @@ def run_live(args,client,*,clock=time.monotonic,sleep=time.sleep,write_png=_writ
                  "scope":"live visual prototype, no PPO inference"}
         (out/"summary.json").write_text(json.dumps(summary,ensure_ascii=False,indent=2),encoding="utf-8")
     print(f"Остановлено: {reason}. Кадров: {captured}. Диагностика: {out/'diagnostics'}",flush=True)
-    return 1 if locked or (ctrl is not None and ctrl.pending is not None) else 0
+    return exit_status(ctrl,locked=locked)
