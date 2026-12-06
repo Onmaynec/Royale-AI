@@ -96,6 +96,8 @@ class PerceptionTest(unittest.TestCase):
         self.assertEqual(r["stages"]["analysis"]["p95_ms"],19)
         self.assertEqual(r["input_bytes"],99)
         self.assertFalse(r["gpu_used"])
+        with patch("royale_ai.phone.profiling.sys.platform","win32"):
+            self.assertIsNone(p.report()["process_peak_rss_bytes"])
 
     def test_abstention_not_reported_as_correct(self):
         m=FieldMetrics()

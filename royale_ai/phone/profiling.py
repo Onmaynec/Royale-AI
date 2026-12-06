@@ -4,6 +4,7 @@ from __future__ import annotations
 from contextlib import contextmanager
 import math
 import time
+import sys
 from pathlib import Path
 from statistics import median
 
@@ -54,13 +55,13 @@ class StageProfiler:
                       "max_ms":round(max(values),3)}
                 for name,values in sorted(self.samples.items()) if values}
         rss=None
-        try:
-            import resource
-            import sys
-            peak=resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
-            rss=int(peak if sys.platform=="darwin" else peak*1024)
-        except (ImportError,AttributeError):
-            pass
+        if sys.platform != "win32":
+            try:
+                import resource
+                peak=resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
+                rss=int(peak if sys.platform=="darwin" else peak*1024)
+            except (ImportError,AttributeError):
+                pass
         stored=None
         if storage is not None:
             stored=sum(p.stat().st_size for p in Path(storage).rglob("*") if p.is_file() and not p.is_symlink())
