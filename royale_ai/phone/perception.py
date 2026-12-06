@@ -85,7 +85,7 @@ def observation(scan: LayoutScan, resolution, *, temporal=None):
 
 def inspect_frame(frame, *, settings=DEFAULT_SETTINGS, tracker=None, session=None, index=None, timestamp=None):
     scan=scan_layout(frame,settings=settings)
-    shape=getattr(frame,"shape",())
+    shape: tuple[int, ...] = getattr(frame,"shape",())
     resolution=(int(shape[1]),int(shape[0])) if len(shape)>=2 else (0,0)
     temporal=(tracker.update(scan,resolution,session=session,index=index,timestamp=timestamp,settings=settings)
               if tracker is not None else None)

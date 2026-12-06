@@ -1,0 +1,750 @@
+{
+  "schema": 1,
+  "tool": "simulator_audit",
+  "runtime": {
+    "royalegym": "0.1.35",
+    "royalesim": "0.1.67",
+    "royalelearn": "0.5.27"
+  },
+  "seed": 42001,
+  "heldout_decks": [
+    "holdout_control",
+    "holdout_pressure",
+    "holdout_mixed"
+  ],
+  "passed": false,
+  "checks": [
+    {
+      "name": "holdout_control/tick0/blue/hidden_deck",
+      "pass": true,
+      "evidence": {
+        "observer_differences": {
+          "spatial": 0,
+          "vector": 0,
+          "action_mask": 0,
+          "mask_planes": 0
+        },
+        "changed_seat_differences": {
+          "spatial": 0,
+          "vector": 18,
+          "action_mask": 0,
+          "mask_planes": 0
+        },
+        "changed_vector_fields": [],
+        "changed_values": {}
+      }
+    },
+    {
+      "name": "holdout_control/tick0/red/hidden_deck",
+      "pass": true,
+      "evidence": {
+        "observer_differences": {
+          "spatial": 0,
+          "vector": 0,
+          "action_mask": 0,
+          "mask_planes": 0
+        },
+        "changed_seat_differences": {
+          "spatial": 0,
+          "vector": 20,
+          "action_mask": 0,
+          "mask_planes": 0
+        },
+        "changed_vector_fields": [],
+        "changed_values": {}
+      }
+    },
+    {
+      "name": "holdout_control/tick0/blue/hidden_elixir",
+      "pass": false,
+      "evidence": {
+        "observer_differences": {
+          "spatial": 0,
+          "vector": 1,
+          "action_mask": 0,
+          "mask_planes": 0
+        },
+        "changed_seat_differences": {
+          "spatial": 0,
+          "vector": 3,
+          "action_mask": 0,
+          "mask_planes": 0
+        },
+        "changed_vector_fields": [
+          "enemy_elixir"
+        ],
+        "changed_values": {
+          "enemy_elixir": [
+            0.6000000238418579,
+            0.30000001192092896
+          ]
+        }
+      }
+    },
+    {
+      "name": "holdout_control/tick0/red/hidden_elixir",
+      "pass": false,
+      "evidence": {
+        "observer_differences": {
+          "spatial": 0,
+          "vector": 1,
+          "action_mask": 0,
+          "mask_planes": 0
+        },
+        "changed_seat_differences": {
+          "spatial": 0,
+          "vector": 2,
+          "action_mask": 0,
+          "mask_planes": 0
+        },
+        "changed_vector_fields": [
+          "enemy_elixir"
+        ],
+        "changed_values": {
+          "enemy_elixir": [
+            0.6000000238418579,
+            0.30000001192092896
+          ]
+        }
+      }
+    },
+    {
+      "name": "holdout_control/tick0/repeat",
+      "pass": true,
+      "evidence": {}
+    },
+    {
+      "name": "holdout_control/tick100/blue/hidden_deck",
+      "pass": true,
+      "evidence": {
+        "observer_differences": {
+          "spatial": 0,
+          "vector": 0,
+          "action_mask": 0,
+          "mask_planes": 0
+        },
+        "changed_seat_differences": {
+          "spatial": 0,
+          "vector": 18,
+          "action_mask": 343,
+          "mask_planes": 343
+        },
+        "changed_vector_fields": [],
+        "changed_values": {}
+      }
+    },
+    {
+      "name": "holdout_control/tick100/red/hidden_deck",
+      "pass": true,
+      "evidence": {
+        "observer_differences": {
+          "spatial": 0,
+          "vector": 0,
+          "action_mask": 0,
+          "mask_planes": 0
+        },
+        "changed_seat_differences": {
+          "spatial": 0,
+          "vector": 20,
+          "action_mask": 665,
+          "mask_planes": 665
+        },
+        "changed_vector_fields": [],
+        "changed_values": {}
+      }
+    },
+    {
+      "name": "holdout_control/tick100/blue/hidden_elixir",
+      "pass": false,
+      "evidence": {
+        "observer_differences": {
+          "spatial": 0,
+          "vector": 1,
+          "action_mask": 0,
+          "mask_planes": 0
+        },
+        "changed_seat_differences": {
+          "spatial": 0,
+          "vector": 2,
+          "action_mask": 247,
+          "mask_planes": 247
+        },
+        "changed_vector_fields": [
+          "enemy_elixir"
+        ],
+        "changed_values": {
+          "enemy_elixir": [
+            0.7785000205039978,
+            0.47850000858306885
+          ]
+        }
+      }
+    },
+    {
+      "name": "holdout_control/tick100/red/hidden_elixir",
+      "pass": false,
+      "evidence": {
+        "observer_differences": {
+          "spatial": 0,
+          "vector": 1,
+          "action_mask": 0,
+          "mask_planes": 0
+        },
+        "changed_seat_differences": {
+          "spatial": 0,
+          "vector": 1,
+          "action_mask": 0,
+          "mask_planes": 0
+        },
+        "changed_vector_fields": [
+          "enemy_elixir"
+        ],
+        "changed_values": {
+          "enemy_elixir": [
+            0.7785000205039978,
+            0.47850000858306885
+          ]
+        }
+      }
+    },
+    {
+      "name": "holdout_control/tick100/repeat",
+      "pass": true,
+      "evidence": {}
+    },
+    {
+      "name": "holdout_control/reveal",
+      "pass": true,
+      "evidence": {
+        "reveal": {
+          "enemy_elixir": false,
+          "enemy_hand": false,
+          "enemy_next_card": false,
+          "enemy_deck": false,
+          "enemy_spell_aim": false
+        }
+      }
+    },
+    {
+      "name": "holdout_control/legal_choice",
+      "pass": true,
+      "evidence": {
+        "legal_non_noop": 988
+      }
+    },
+    {
+      "name": "holdout_control/wait_and_play",
+      "pass": true,
+      "evidence": {
+        "action": 7,
+        "cost": 3,
+        "spent_vs_noop": 3000,
+        "successful_deploys": 1,
+        "tick_delta": 10
+      }
+    },
+    {
+      "name": "holdout_pressure/tick0/blue/hidden_deck",
+      "pass": true,
+      "evidence": {
+        "observer_differences": {
+          "spatial": 0,
+          "vector": 0,
+          "action_mask": 0,
+          "mask_planes": 0
+        },
+        "changed_seat_differences": {
+          "spatial": 0,
+          "vector": 18,
+          "action_mask": 0,
+          "mask_planes": 0
+        },
+        "changed_vector_fields": [],
+        "changed_values": {}
+      }
+    },
+    {
+      "name": "holdout_pressure/tick0/red/hidden_deck",
+      "pass": true,
+      "evidence": {
+        "observer_differences": {
+          "spatial": 0,
+          "vector": 0,
+          "action_mask": 0,
+          "mask_planes": 0
+        },
+        "changed_seat_differences": {
+          "spatial": 0,
+          "vector": 18,
+          "action_mask": 0,
+          "mask_planes": 0
+        },
+        "changed_vector_fields": [],
+        "changed_values": {}
+      }
+    },
+    {
+      "name": "holdout_pressure/tick0/blue/hidden_elixir",
+      "pass": false,
+      "evidence": {
+        "observer_differences": {
+          "spatial": 0,
+          "vector": 1,
+          "action_mask": 0,
+          "mask_planes": 0
+        },
+        "changed_seat_differences": {
+          "spatial": 0,
+          "vector": 2,
+          "action_mask": 0,
+          "mask_planes": 0
+        },
+        "changed_vector_fields": [
+          "enemy_elixir"
+        ],
+        "changed_values": {
+          "enemy_elixir": [
+            0.6000000238418579,
+            0.30000001192092896
+          ]
+        }
+      }
+    },
+    {
+      "name": "holdout_pressure/tick0/red/hidden_elixir",
+      "pass": false,
+      "evidence": {
+        "observer_differences": {
+          "spatial": 0,
+          "vector": 1,
+          "action_mask": 0,
+          "mask_planes": 0
+        },
+        "changed_seat_differences": {
+          "spatial": 0,
+          "vector": 3,
+          "action_mask": 0,
+          "mask_planes": 0
+        },
+        "changed_vector_fields": [
+          "enemy_elixir"
+        ],
+        "changed_values": {
+          "enemy_elixir": [
+            0.6000000238418579,
+            0.30000001192092896
+          ]
+        }
+      }
+    },
+    {
+      "name": "holdout_pressure/tick0/repeat",
+      "pass": true,
+      "evidence": {}
+    },
+    {
+      "name": "holdout_pressure/tick100/blue/hidden_deck",
+      "pass": true,
+      "evidence": {
+        "observer_differences": {
+          "spatial": 0,
+          "vector": 0,
+          "action_mask": 0,
+          "mask_planes": 0
+        },
+        "changed_seat_differences": {
+          "spatial": 0,
+          "vector": 18,
+          "action_mask": 665,
+          "mask_planes": 665
+        },
+        "changed_vector_fields": [],
+        "changed_values": {}
+      }
+    },
+    {
+      "name": "holdout_pressure/tick100/red/hidden_deck",
+      "pass": true,
+      "evidence": {
+        "observer_differences": {
+          "spatial": 0,
+          "vector": 0,
+          "action_mask": 0,
+          "mask_planes": 0
+        },
+        "changed_seat_differences": {
+          "spatial": 0,
+          "vector": 18,
+          "action_mask": 343,
+          "mask_planes": 343
+        },
+        "changed_vector_fields": [],
+        "changed_values": {}
+      }
+    },
+    {
+      "name": "holdout_pressure/tick100/blue/hidden_elixir",
+      "pass": false,
+      "evidence": {
+        "observer_differences": {
+          "spatial": 0,
+          "vector": 1,
+          "action_mask": 0,
+          "mask_planes": 0
+        },
+        "changed_seat_differences": {
+          "spatial": 0,
+          "vector": 1,
+          "action_mask": 0,
+          "mask_planes": 0
+        },
+        "changed_vector_fields": [
+          "enemy_elixir"
+        ],
+        "changed_values": {
+          "enemy_elixir": [
+            0.7785000205039978,
+            0.47850000858306885
+          ]
+        }
+      }
+    },
+    {
+      "name": "holdout_pressure/tick100/red/hidden_elixir",
+      "pass": false,
+      "evidence": {
+        "observer_differences": {
+          "spatial": 0,
+          "vector": 1,
+          "action_mask": 0,
+          "mask_planes": 0
+        },
+        "changed_seat_differences": {
+          "spatial": 0,
+          "vector": 2,
+          "action_mask": 247,
+          "mask_planes": 247
+        },
+        "changed_vector_fields": [
+          "enemy_elixir"
+        ],
+        "changed_values": {
+          "enemy_elixir": [
+            0.7785000205039978,
+            0.47850000858306885
+          ]
+        }
+      }
+    },
+    {
+      "name": "holdout_pressure/tick100/repeat",
+      "pass": true,
+      "evidence": {}
+    },
+    {
+      "name": "holdout_pressure/reveal",
+      "pass": true,
+      "evidence": {
+        "reveal": {
+          "enemy_elixir": false,
+          "enemy_hand": false,
+          "enemy_next_card": false,
+          "enemy_deck": false,
+          "enemy_spell_aim": false
+        }
+      }
+    },
+    {
+      "name": "holdout_pressure/legal_choice",
+      "pass": true,
+      "evidence": {
+        "legal_non_noop": 988
+      }
+    },
+    {
+      "name": "holdout_pressure/wait_and_play",
+      "pass": true,
+      "evidence": {
+        "action": 7,
+        "cost": 4,
+        "spent_vs_noop": 4000,
+        "successful_deploys": 1,
+        "tick_delta": 10
+      }
+    },
+    {
+      "name": "holdout_mixed/tick0/blue/hidden_deck",
+      "pass": true,
+      "evidence": {
+        "observer_differences": {
+          "spatial": 0,
+          "vector": 0,
+          "action_mask": 0,
+          "mask_planes": 0
+        },
+        "changed_seat_differences": {
+          "spatial": 0,
+          "vector": 20,
+          "action_mask": 0,
+          "mask_planes": 0
+        },
+        "changed_vector_fields": [],
+        "changed_values": {}
+      }
+    },
+    {
+      "name": "holdout_mixed/tick0/red/hidden_deck",
+      "pass": true,
+      "evidence": {
+        "observer_differences": {
+          "spatial": 0,
+          "vector": 0,
+          "action_mask": 0,
+          "mask_planes": 0
+        },
+        "changed_seat_differences": {
+          "spatial": 0,
+          "vector": 18,
+          "action_mask": 0,
+          "mask_planes": 0
+        },
+        "changed_vector_fields": [],
+        "changed_values": {}
+      }
+    },
+    {
+      "name": "holdout_mixed/tick0/blue/hidden_elixir",
+      "pass": false,
+      "evidence": {
+        "observer_differences": {
+          "spatial": 0,
+          "vector": 1,
+          "action_mask": 0,
+          "mask_planes": 0
+        },
+        "changed_seat_differences": {
+          "spatial": 0,
+          "vector": 2,
+          "action_mask": 0,
+          "mask_planes": 0
+        },
+        "changed_vector_fields": [
+          "enemy_elixir"
+        ],
+        "changed_values": {
+          "enemy_elixir": [
+            0.6000000238418579,
+            0.30000001192092896
+          ]
+        }
+      }
+    },
+    {
+      "name": "holdout_mixed/tick0/red/hidden_elixir",
+      "pass": false,
+      "evidence": {
+        "observer_differences": {
+          "spatial": 0,
+          "vector": 1,
+          "action_mask": 0,
+          "mask_planes": 0
+        },
+        "changed_seat_differences": {
+          "spatial": 0,
+          "vector": 2,
+          "action_mask": 0,
+          "mask_planes": 0
+        },
+        "changed_vector_fields": [
+          "enemy_elixir"
+        ],
+        "changed_values": {
+          "enemy_elixir": [
+            0.6000000238418579,
+            0.30000001192092896
+          ]
+        }
+      }
+    },
+    {
+      "name": "holdout_mixed/tick0/repeat",
+      "pass": true,
+      "evidence": {}
+    },
+    {
+      "name": "holdout_mixed/tick100/blue/hidden_deck",
+      "pass": true,
+      "evidence": {
+        "observer_differences": {
+          "spatial": 0,
+          "vector": 0,
+          "action_mask": 0,
+          "mask_planes": 0
+        },
+        "changed_seat_differences": {
+          "spatial": 0,
+          "vector": 20,
+          "action_mask": 665,
+          "mask_planes": 665
+        },
+        "changed_vector_fields": [],
+        "changed_values": {}
+      }
+    },
+    {
+      "name": "holdout_mixed/tick100/red/hidden_deck",
+      "pass": true,
+      "evidence": {
+        "observer_differences": {
+          "spatial": 0,
+          "vector": 0,
+          "action_mask": 0,
+          "mask_planes": 0
+        },
+        "changed_seat_differences": {
+          "spatial": 0,
+          "vector": 18,
+          "action_mask": 665,
+          "mask_planes": 665
+        },
+        "changed_vector_fields": [],
+        "changed_values": {}
+      }
+    },
+    {
+      "name": "holdout_mixed/tick100/blue/hidden_elixir",
+      "pass": false,
+      "evidence": {
+        "observer_differences": {
+          "spatial": 0,
+          "vector": 1,
+          "action_mask": 0,
+          "mask_planes": 0
+        },
+        "changed_seat_differences": {
+          "spatial": 0,
+          "vector": 1,
+          "action_mask": 0,
+          "mask_planes": 0
+        },
+        "changed_vector_fields": [
+          "enemy_elixir"
+        ],
+        "changed_values": {
+          "enemy_elixir": [
+            0.7785000205039978,
+            0.47850000858306885
+          ]
+        }
+      }
+    },
+    {
+      "name": "holdout_mixed/tick100/red/hidden_elixir",
+      "pass": false,
+      "evidence": {
+        "observer_differences": {
+          "spatial": 0,
+          "vector": 1,
+          "action_mask": 0,
+          "mask_planes": 0
+        },
+        "changed_seat_differences": {
+          "spatial": 0,
+          "vector": 1,
+          "action_mask": 0,
+          "mask_planes": 0
+        },
+        "changed_vector_fields": [
+          "enemy_elixir"
+        ],
+        "changed_values": {
+          "enemy_elixir": [
+            0.7785000205039978,
+            0.47850000858306885
+          ]
+        }
+      }
+    },
+    {
+      "name": "holdout_mixed/tick100/repeat",
+      "pass": true,
+      "evidence": {}
+    },
+    {
+      "name": "holdout_mixed/reveal",
+      "pass": true,
+      "evidence": {
+        "reveal": {
+          "enemy_elixir": false,
+          "enemy_hand": false,
+          "enemy_next_card": false,
+          "enemy_deck": false,
+          "enemy_spell_aim": false
+        }
+      }
+    },
+    {
+      "name": "holdout_mixed/legal_choice",
+      "pass": true,
+      "evidence": {
+        "legal_non_noop": 988
+      }
+    },
+    {
+      "name": "holdout_mixed/wait_and_play",
+      "pass": true,
+      "evidence": {
+        "action": 7,
+        "cost": 4,
+        "spent_vs_noop": 4000,
+        "successful_deploys": 1,
+        "tick_delta": 10
+      }
+    }
+  ],
+  "seat_diagnostics": [
+    {
+      "deck": "holdout_control",
+      "seat_difference_at_idle": {
+        "spatial": 10,
+        "vector": 0,
+        "action_mask": 40,
+        "mask_planes": 40
+      },
+      "blue_legal": 989,
+      "red_legal": 989,
+      "contract_sha256": "c6c63f3aa40ab69419f29798a073882657e3cb7a9e53c61cd611b8412fd9c98d"
+    },
+    {
+      "deck": "holdout_pressure",
+      "seat_difference_at_idle": {
+        "spatial": 10,
+        "vector": 0,
+        "action_mask": 40,
+        "mask_planes": 40
+      },
+      "blue_legal": 989,
+      "red_legal": 989,
+      "contract_sha256": "c6c63f3aa40ab69419f29798a073882657e3cb7a9e53c61cd611b8412fd9c98d"
+    },
+    {
+      "deck": "holdout_mixed",
+      "seat_difference_at_idle": {
+        "spatial": 10,
+        "vector": 0,
+        "action_mask": 40,
+        "mask_planes": 40
+      },
+      "blue_legal": 989,
+      "red_legal": 989,
+      "contract_sha256": "c6c63f3aa40ab69419f29798a073882657e3cb7a9e53c61cd611b8412fd9c98d"
+    }
+  ],
+  "limitations": [
+    "Controlled initial and idle observations only; no proof of absence of all leaks.",
+    "The elixir counter is seeded from the initial state by design in RoyaleGym 0.1.35; varying the initial bar tests sensitivity, not access to the live hidden bar.",
+    "Seat differences are diagnostic, not classified as bugs without geometry ground truth.",
+    "No external real-game ground truth; mechanics fidelity and unseen dynamics remain unverified.",
+    "Held-out curated combinations are distinct from training deck lists, not necessarily random training samples."
+  ]
+}

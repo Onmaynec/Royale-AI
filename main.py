@@ -118,6 +118,10 @@ def build_parser() -> argparse.ArgumentParser:
     report.add_argument("--verify-hashes", action="store_true")
     from royale_ai.phone.cli import register as register_phone
     register_phone(sub)
+    from royale_ai.training.lab_cli import register as register_lab
+    from royale_ai.training.observations_cli import register as register_observations
+    register_lab(sub)
+    register_observations(sub)
     return parser
 
 
@@ -129,6 +133,12 @@ def main() -> int:
             stream.reconfigure(encoding="utf-8", errors="backslashreplace")
     args = build_parser().parse_args()
     try:
+        if args.command == "lab":
+            from royale_ai.training.lab_cli import handle
+            return handle(args)
+        if args.command in ("observations", "simulator-audit"):
+            from royale_ai.training.observations_cli import handle as handle_observations
+            return handle_observations(args)
         if args.command == "phone":
             from royale_ai.phone.cli import handle
             return handle(args)
