@@ -1,2 +1,2 @@
-"""Royale AI: offline training and Android USB vision prototype."""
-__version__ = "0.5.8"
+"""Royale AI: лаборатория обучения и анализа Android-кадров."""
+__version__ = "0.6.0"

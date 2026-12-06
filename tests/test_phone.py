@@ -284,6 +284,31 @@ class PhoneVisionTests(unittest.TestCase):
         self.assertEqual(phone.taps,[move.select])
         self.assertTrue(ctrl.stopped)
 
+    def test_profile_arm_uses_shared_ready_gate(self):
+        from royale_ai.phone.cli import run_loop
+        from contextlib import ExitStack
+        frames = iter([self.frame(anchors=False), self.frame(elixir=1),
+                       self.frame(elixir=1), self.frame(elixir=1), self.frame(elixir=1)])
+        keys = iter([ord("a"), ord("a"), 255, ord("a"), ord("q")])
+        class Phone:
+            serial = "usb-device"
+            def capture_game(inner):
+                return next(frames)
+            def tap(inner, *a, **k):
+                raise AssertionError("Unexpected tap")
+        out = self.root / "manual"
+        args = argparse.Namespace(execute=True, headless=False, interval=.25, max_seconds=10.,
+                                   max_actions=3, record_every=0, profile=self.path, output=out)
+        with ExitStack() as stack:
+            for name in ("namedWindow", "imshow", "destroyAllWindows"):
+                stack.enter_context(patch("cv2."+name))
+            stack.enter_context(patch("cv2.waitKey", side_effect=lambda _:next(keys)))
+            stack.enter_context(patch("cv2.getWindowProperty",return_value=1))
+            stack.enter_context(patch("royale_ai.phone.cli._overlay",side_effect=lambda frame,*a: frame))
+            self.assertEqual(run_loop(args,Phone()),0)
+        events = [json.loads(row) for row in (out/"events.jsonl").read_text(encoding="utf-8").splitlines()]
+        self.assertEqual([e["frame"] for e in events if e["event"]=="armed"],[4])
+
     def test_observation_loop_sends_no_taps(self):
         from royale_ai.phone.cli import run_loop
         frame = self.frame()

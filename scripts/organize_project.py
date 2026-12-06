@@ -56,6 +56,28 @@ def sha256(path: Path) -> str:
     return hash_.hexdigest()
 
 
+def fingerprint(path: Path) -> dict:
+    """Hash a file or entire tree, rejecting links and unsupported entries."""
+    if path.is_symlink() or not path.exists():
+        raise RuntimeError(f"Missing file or symlink: {path}")
+    if path.is_file():
+        return {"file": sha256(path)}
+    if not path.is_dir():
+        raise RuntimeError(f"Unsupported path: {path}")
+    inventory = {}
+    for item in sorted(path.rglob("*")):
+        if item.is_symlink():
+            raise RuntimeError(f"Refusing symlink: {item}")
+        key = item.relative_to(path).as_posix()
+        if item.is_dir():
+            inventory[key] = "directory"
+        elif item.is_file():
+            inventory[key] = sha256(item)
+        else:
+            raise RuntimeError(f"Unsupported path: {item}")
+    return {"tree": inventory}
+
+
 def ensure_project() -> None:
     missing = [p for p in ("main.py", "royale_ai", "configs", "scripts") if not (ROOT / p).exists()]
     if missing:
@@ -141,19 +163,21 @@ def apply() -> None:
     backup_dir = BACKUP_ROOT / f"cleanup-{stamp}"
     originals = backup_dir / "originals"
     manifest = {"schema": 1, "created": dt.datetime.now(dt.timezone.utc).isoformat(),
-                "operations": entries, "readmes": [], "status": "backup_complete"}
+                "operations": entries, "readmes": [], "status": "backup_complete",
+                "before": {}, "after": {}}
 
     # Full backup before first modification; never copy training data.
     for entry in entries:
         src = ROOT / entry["source"]
         copy = originals / entry["source"]
+        manifest["before"][entry["source"]] = fingerprint(src)
         copy.parent.mkdir(parents=True, exist_ok=True)
         if src.is_dir():
             shutil.copytree(src, copy, symlinks=False)
         else:
             shutil.copy2(src, copy)
-            if sha256(src) != sha256(copy):
-                raise RuntimeError(f"Backup checksum mismatch: {src}")
+        if fingerprint(copy) != manifest["before"][entry["source"]]:
+            raise RuntimeError(f"Backup checksum mismatch: {src}")
     for name in MAIN_DOCS:
         src = ROOT / name
         if src.is_file():
@@ -163,6 +187,7 @@ def apply() -> None:
             if sha256(src) != sha256(copy):
                 raise RuntimeError(f"Backup checksum mismatch: {src}")
             manifest["readmes"].append(name)
+            manifest["before"][name] = fingerprint(src)
     backup_dir.mkdir(parents=True, exist_ok=True)
     manifest_path = backup_dir / "manifest.json"
     manifest_path.write_text(json.dumps(manifest, ensure_ascii=False, indent=2), encoding="utf-8")
@@ -178,6 +203,8 @@ def apply() -> None:
             print(f"MOVED {entry['source']} -> {entry['destination']}")
         for name in manifest["readmes"]:
             update_readme(ROOT / name)
+        manifest["after"] = {name: fingerprint(ROOT / name) for name in
+                             [e["destination"] for e in entries] + manifest["readmes"]}
         manifest["status"] = "complete"
     except Exception:
         manifest["status"] = "interrupted"
@@ -199,15 +226,34 @@ def restore_latest() -> None:
     if manifest.get("status") == "restored":
         print("Latest cleanup has already been restored.")
         return
+    if manifest.get("status") != "complete" or not manifest.get("before") or not manifest.get("after"):
+        raise RuntimeError("Restore refused: backup has no verified before/after hashes. "
+                           "Inspect the historical backup manually; no files changed.")
     operations = manifest["operations"]
-    # A source reappearing usually indicates changes after cleanup. Never overwrite it.
-    conflicts = [str(ROOT / e["source"]) for e in operations if (ROOT / e["source"]).exists()]
-    if conflicts:
-        raise RuntimeError("Restore refused: original paths already exist:\n" + "\n".join(conflicts))
+    known = {name: f"scripts/launchers/{name}" for name in ACTIVE}
+    known.update({name: f"scripts/legacy_launchers/{name}" for name in LEGACY})
+    known.update({name: f"docs/{name}" for name in SUPPORT_DOCS})
+    known[DUPLICATE_FOLDER] = f"project_legacy/old_unpacked/{DUPLICATE_FOLDER}"
     for entry in operations:
-        copy = backup_dir / "originals" / entry["source"]
-        if not copy.exists():
-            raise RuntimeError(f"Missing restoration backup: {copy}")
+        if known.get(entry["source"]) != entry["destination"]:
+            raise RuntimeError("Unexpected restore path; no files changed")
+    if any(name not in MAIN_DOCS for name in manifest.get("readmes", [])):
+        raise RuntimeError("Unexpected README path; no files changed")
+    conflicts = [str(ROOT / e["source"]) for e in operations
+                 if (ROOT / e["source"]).exists() or (ROOT / e["source"]).is_symlink()]
+    if conflicts:
+        raise RuntimeError("Restore refused: original paths already exist: " + ", ".join(conflicts))
+    # Verify all sources, backups and destinations before deleting or overwriting anything.
+    for source, destination in [(e["source"], e["destination"]) for e in operations] + [
+            (name, name) for name in manifest.get("readmes", [])]:
+        copy = backup_dir / "originals" / source
+        moved = ROOT / destination
+        if not moved.resolve().is_relative_to(ROOT.resolve()) or not copy.resolve().is_relative_to(backup_dir.resolve()):
+            raise RuntimeError("Restore path escapes its root")
+        if fingerprint(copy) != manifest["before"].get(source):
+            raise RuntimeError(f"Restore refused: backup changed: {copy}")
+        if fingerprint(moved) != manifest["after"].get(destination):
+            raise RuntimeError(f"Restore refused: destination changed: {moved}; no files changed")
     for entry in operations:
         target = ROOT / entry["source"]
         copy = backup_dir / "originals" / entry["source"]

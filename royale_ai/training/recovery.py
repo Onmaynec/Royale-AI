@@ -49,6 +49,10 @@ def preflight(cfg: TrainingConfig, resume: bool, verify_hashes: bool = True) -> 
                    if name in old and old.get(name) != getattr(cfg, name)}
         if changed:
             raise RunError(f'Unsafe resume: environment/model settings changed: {changed}')
+    if verify_hashes:
+        corrupt = validate_checkpoint(path, manifest)
+        if corrupt:
+            raise RunError('Checkpoint integrity failed: ' + '; '.join(corrupt))
     previous_total = int(manifest['cumulative_timesteps'])
     if cfg.timestep_limit <= previous_total:
         raise RunError(
@@ -74,10 +78,6 @@ def preflight(cfg: TrainingConfig, resume: bool, verify_hashes: bool = True) -> 
         fraction = params.get('random_fraction')
         if fraction is not None and fraction != cfg.random_deck_fraction:
             raise RunError('Random deck fraction has changed. Use a new save_dir.')
-    if verify_hashes:
-        corrupt = validate_checkpoint(path, manifest)
-        if corrupt:
-            raise RunError('Checkpoint integrity failed: ' + '; '.join(corrupt))
     return {
         'mode': 'resume',
         'checkpoint': str(path),
@@ -87,4 +87,5 @@ def preflight(cfg: TrainingConfig, resume: bool, verify_hashes: bool = True) -> 
         'iteration': manifest['iteration'],
         'state_digest': manifest['state_digest'],
         'hashes_verified': verify_hashes,
+        'effective_seed': (manifest.get('identity') or {}).get('master_seed', cfg.seed),
     }

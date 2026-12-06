@@ -178,7 +178,7 @@ class IntelligenceTest(unittest.TestCase):
             # and run/policy.json supplies the observation/network metadata.
             from hashlib import sha256
             model = cp/'actor_critic'/'actor.safetensors'
-            model.parent.mkdir(parents=True)
+            model.parent.mkdir(parents=True, exist_ok=True)
             model.write_bytes(b'mock actor weights checkpoint A')
             manifest=json.loads((cp/'manifest.json').read_text())
             manifest['files']['actor_critic/actor.safetensors']=sha256(model.read_bytes()).hexdigest()
@@ -244,7 +244,7 @@ class IntelligenceTest(unittest.TestCase):
             cp = run/'checkpoints'/'000000002000'
             from hashlib import sha256
             actor = cp/'actor_critic'/'actor.safetensors'
-            actor.parent.mkdir()
+            actor.parent.mkdir(exist_ok=True)
             actor.write_bytes(b'weights')
             manifest = json.loads((cp/'manifest.json').read_text())
             manifest['files']['actor_critic/actor.safetensors'] = sha256(b'weights').hexdigest()

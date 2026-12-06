@@ -34,7 +34,7 @@ def register(sub):
     run = commands.add_parser("run", help="Запустить распознавание; по умолчанию без касаний")
     run.add_argument("--profile", type=Path, help="Без указания: живое распознавание без профиля")
     run.add_argument("--execute", action="store_true", help="Разрешить тестовые касания (только тренировочный бой)")
-    run.add_argument("--auto-arm", action="store_true", help="Явно запросить автоактивацию при готовом HUD; требует --execute и окна")
+    run.add_argument("--auto-arm", action="store_true", help="Устаревший флаг; отклоняется в v0.6.0")
     run.add_argument("--headless", action="store_true", help="Только наблюдение без окна")
     run.add_argument("--interval", type=float, default=.6)
     run.add_argument("--max-seconds", type=float, default=360)
@@ -192,8 +192,8 @@ def run_loop(args, client):
     import math
     if args.execute and args.headless:
         raise ValueError("Режим касаний требует окна предпросмотра; Q/SPACE — стоп.")
-    if getattr(args,"auto_arm",False) and (not args.execute or args.profile is not None):
-        raise ValueError("--auto-arm разрешён только с --execute в живом режиме без профиля.")
+    if getattr(args,"auto_arm",False):
+        raise ValueError("--auto-arm отключён: требуется ручное подтверждение в окне.")
     if (not math.isfinite(args.interval) or not .25<=args.interval<=5 or
         not math.isfinite(args.max_seconds) or not 1<=args.max_seconds<=1800 or
         not 1<=args.max_actions<=500 or args.record_every<0):
@@ -203,6 +203,7 @@ def run_loop(args, client):
         return run_live(args, client)
     import cv2
     from .controller import Controller, plan_move
+    from .session import SessionRuntime, SessionStorage, SessionStop, emit_event, exit_status
     from .profile import Profile, write_image, save_json
     from .vision import Vision
     profile = Profile.load(args.profile)
@@ -224,15 +225,17 @@ def run_loop(args, client):
     window = "Royale Phone | vision test"
     print(f"Отчёт: {out}. {'A — разрешить касания.' if args.execute else 'Только наблюдение.'} "
           "Q / SPACE / Ctrl+C — остановка.",flush=True)
+    runtime=SessionRuntime(client,None if args.headless else cv2,window,start,args.max_seconds)
+    storage=SessionStorage(out)
     try:
         with (out/"events.jsonl").open("x",encoding="utf-8",buffering=1) as log:
             def emit(kind,**extra):
-                event = {"event":kind,"utc":datetime.now(timezone.utc).isoformat(),"frame":count,**extra}
-                log.write(json.dumps(event,ensure_ascii=False,allow_nan=False)+"\n")
+                emit_event(log,count,kind,**extra)
             emit("start",execution_enabled=args.execute,policy=policy_name)
             if not args.headless:
                 cv2.namedWindow(window,cv2.WINDOW_AUTOSIZE)
             while time.monotonic()-start<args.max_seconds:
+                storage.check(count)
                 tick = time.monotonic()
                 frame = client.capture_game()
                 count += 1
@@ -249,27 +252,21 @@ def run_loop(args, client):
                 emit("frame",capture_ms=round((time.monotonic()-tick)*1000),
                      scene=scene.as_dict(),status=status,move=move.as_dict() if move else None,armed=armed)
                 if args.record_every and count % args.record_every==0 and scene.battle:
-                    write_image(out/"frames"/f"{count:06d}.png",frame)
+                    storage.write(write_image,out/"frames"/f"{count:06d}.png",frame)
                 if not args.headless:
                     cv2.imshow(window,_overlay(frame,profile,scene,move,status,armed))
-                    key = cv2.waitKey(1)&0xff
-                    if key in (ord("q"),ord("Q"),32,27) or cv2.getWindowProperty(window,cv2.WND_PROP_VISIBLE)<1:
-                        reason = "user_stop"
-                        break
-                    if key in (ord("a"),ord("A")) and args.execute and not armed:
-                        if scene.battle and scene.elixir is not None and len(scene.slots)==4 and all(s.visible for s in scene.slots):
-                            armed = True
-                            emit("armed")
-                            # Never deploy using the pre-arm frame.
-                            continue
-                        print("Не удалось разрешить касания: проверьте якоря, эликсир и все четыре карты.",flush=True)
+                    ready = scene.battle and scene.elixir is not None and len(scene.slots)==4 and all(s.visible for s in scene.slots)
+                    if runtime.confirm_arm(True if ready else None, allowed=args.execute and not armed):
+                        armed = True
+                        emit("armed",source="keyboard")
+                        continue
                 if armed and status=="ready" and move:
                     if ctrl.actions >= args.max_actions:
                         reason = "action_limit"
                         break
                     # Log attempt before any tap, including partial ADB failures.
                     emit("dispatch_attempt",move=move.as_dict())
-                    result = ctrl.dispatch(client,vision,move)
+                    result = ctrl.dispatch(client,vision,move,sleep=runtime.pause)
                     emit("dispatch_"+result,move=move.as_dict())
                     print(f"{result}: {move.card} -> {move.deploy}",flush=True)
                 elif armed and status=="confirmed":
@@ -278,14 +275,17 @@ def run_loop(args, client):
                 elif count==1 or count%10==0:
                     print(f"Кадр {count} | бой={scene.battle} | эликсир={scene.elixir} | "
                           f"карты={[s.card.name if s.card else f'слот {s.index+1}' if s.visible else '?' for s in scene.slots]} | {status}",flush=True)
-                time.sleep(max(0,args.interval-(time.monotonic()-tick)))
+                runtime.pause(max(0,args.interval-(time.monotonic()-tick)))
             emit("end",reason=reason,actions=ctrl.actions,confirmed=ctrl.confirmed)
+    except SessionStop as exc:
+        reason = str(exc)
     except KeyboardInterrupt:
         reason = "interrupted"
     except BaseException as exc:
         reason = f"error: {type(exc).__name__}: {exc}"
         raise
     finally:
+        runtime.close()
         if not args.headless:
             cv2.destroyAllWindows()
         save_json(out/"summary.json",{"frames":count,"actions_sent":ctrl.actions,
@@ -294,7 +294,7 @@ def run_loop(args, client):
                   "policy":policy_name,"scope":"calibrated visual prototype, no PPO inference",
                   "last_scene":latest.as_dict() if latest else None})
     print(f"Остановлено: {reason}. Отправлено {ctrl.actions}, подтверждено {ctrl.confirmed}.")
-    return 0 if reason not in {"confirmation_timeout","battle_lost"} else 1
+    return exit_status(ctrl)
 
 
 def handle(args):
@@ -313,6 +313,8 @@ def handle(args):
         from .profile import Profile, read_image
         sample_cards(Profile.load(args.profile,require_cards=False),read_image(args.image))
         return 0
+    if action == "run" and getattr(args, "auto_arm", False):
+        raise ValueError("--auto-arm отключён: требуется ручное подтверждение.")
     client = _client(args)
     if action=="doctor":
         focus = client.foreground_info()

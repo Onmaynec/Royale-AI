@@ -10,6 +10,8 @@ import tempfile
 import cv2
 import numpy as np
 
+from .images import MAX_IMAGE_BYTES, MAX_IMAGE_PIXELS, decode_image
+
 SCHEMA = 1
 
 
@@ -52,7 +54,9 @@ class Rect:
 def read_image(path: Path):
     # imdecode/imencode also work with Cyrillic Windows paths.
     try:
-        frame = cv2.imdecode(np.frombuffer(path.read_bytes(), np.uint8), cv2.IMREAD_COLOR)
+        if path.stat().st_size > MAX_IMAGE_BYTES:
+            raise ValueError("Изображение превышает 32 МиБ.")
+        frame = decode_image(path.read_bytes())
     except OSError as exc:
         raise ValueError(f"Не найден образец: {path}") from exc
     if frame is None:
@@ -61,9 +65,11 @@ def read_image(path: Path):
 
 
 def write_image(path: Path, frame):
+    if frame.shape[0] * frame.shape[1] > MAX_IMAGE_PIXELS:
+        raise ValueError("Изображение превышает ограничение разрешения.")
     ok, raw = cv2.imencode(".png", frame)
-    if not ok:
-        raise ValueError("Не удалось кодировать изображение.")
+    if not ok or raw.nbytes > MAX_IMAGE_BYTES:
+        raise ValueError("Не удалось кодировать изображение в пределах лимита 32 МиБ.")
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_bytes(raw.tobytes())
 

@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+import math
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -29,6 +30,21 @@ class TrainingConfig:
     viewer: bool = False
 
     def __post_init__(self) -> None:
+        integers = ("n_envs", "trunk_channels", "trunk_blocks", "steps_per_update",
+                    "ppo_minibatch_size", "ppo_epochs", "checkpoint_every",
+                    "timestep_limit", "decision_ms", "seed")
+        for key in integers:
+            if type(getattr(self, key)) is not int:
+                raise ValueError(f"{key} must be an integer")
+        for key in ("random_deck_fraction", "policy_lr", "critic_lr", "ppo_ent_coef"):
+            value = getattr(self, key)
+            if type(value) not in (int, float) or not math.isfinite(value):
+                raise ValueError(f"{key} must be a finite number")
+        for key in ("opponent", "device", "save_dir", "curated_decks"):
+            if not isinstance(getattr(self, key), str):
+                raise ValueError(f"{key} must be a string")
+        if type(self.viewer) is not bool or not 0 <= self.seed < 2**32:
+            raise ValueError("Invalid viewer or seed (0..2**32-1)")
         if not 0 <= self.random_deck_fraction <= 1:
             raise ValueError("random_deck_fraction must be within [0,1]")
         if self.n_envs < 1 or self.n_envs > 128:
@@ -64,6 +80,7 @@ class TrainingConfig:
     def learner_args(self) -> dict:
         return {
             "n_envs": self.n_envs,
+            "seed": self.seed,
             "opponent": self.opponent,
             "device": self.device,
             "trunk_channels": self.trunk_channels,

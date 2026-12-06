@@ -1,4 +1,4 @@
-"""Royale AI v0.5.8 CLI: offline training and opt-in Android USB prototype.
+"""Royale AI CLI: offline training and opt-in Android USB prototype.
 
 Phone commands are opt-in; offline training and legacy capture are unchanged.
 """
@@ -11,12 +11,14 @@ from dataclasses import asdict
 from datetime import datetime
 from pathlib import Path
 
+from royale_ai import __version__
 from royale_ai.policy import decide
 from royale_ai.schema import Observation
 
 
 def build_parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(description="Royale AI v0.5.8 | offline trainer and Android USB prototype")
+    parser = argparse.ArgumentParser(description=f"Royale AI v{__version__} | обучение и анализ Android")
+    parser.add_argument("--version", action="version", version=__version__)
     sub = parser.add_subparsers(dest="command", required=True)
     sub.add_parser("windows", help="List visible Windows applications (including BlueStacks)")
     cap = sub.add_parser("capture", help="Record read-only BlueStacks frames")
@@ -94,6 +96,11 @@ def build_parser() -> argparse.ArgumentParser:
 
 
 def main() -> int:
+    # Redirected streams on Windows may default to CP1252, which cannot
+    # represent Russian diagnostics. Preserve native interactive consoles.
+    for stream in (sys.stdout, sys.stderr):
+        if not stream.isatty() and hasattr(stream, "reconfigure"):
+            stream.reconfigure(encoding="utf-8", errors="backslashreplace")
     args = build_parser().parse_args()
     try:
         if args.command == "phone":

@@ -11,7 +11,7 @@ from dataclasses import dataclass
 
 import numpy as np
 
-VISION_REVISION = "hud-v5-multiterrain"
+VISION_REVISION = "hud-v6-conservative"
 
 
 class LayoutError(ValueError):
@@ -91,7 +91,7 @@ def read_visual_elixir(current, full=None):
         elif i>count and portion>.24:
             return None,fractions
     # Require the rightmost columns to be filled before reporting 10.
-    if count==10 and occupied[-max(2,round(a.shape[1]*.015)):].mean()<.75:
+    if count==10 and not occupied[-max(2,round(a.shape[1]*.015)):].all():
         count=9
     return count,fractions
 

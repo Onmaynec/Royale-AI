@@ -1,0 +1,8 @@
+# Сначала установите PyTorch из CPU/CUDA-индекса согласно README.
+-r requirements.txt
+royalegym==0.1.35
+royalesim==0.1.67
+royalelearn[torch]==0.5.27
+gymnasium==1.4.0
+pettingzoo==1.28.0
+safetensors==0.8.0

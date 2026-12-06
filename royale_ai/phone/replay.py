@@ -9,16 +9,15 @@ from royale_ai import __version__
 from .autocal import scan_layout, VISION_REVISION
 
 IMAGE_SUFFIXES={".png",".jpg",".jpeg",".webp"}
-MAX_IMAGE_BYTES=32*1024*1024
+from .images import MAX_IMAGE_BYTES, decode_image
+
+MAX_REPLAY_IMAGES = 4096
+MAX_ARCHIVE_MEMBERS = 16384
+MAX_REPLAY_BYTES = 2 * 1024**3
 
 
 def _decode(raw):
-    import cv2
-    import numpy as np
-    frame=cv2.imdecode(np.frombuffer(raw,np.uint8),cv2.IMREAD_COLOR)
-    if frame is None:
-        raise ValueError("Не удалось декодировать снимок.")
-    return frame
+    return decode_image(raw)
 
 
 def _logged(raw):
@@ -38,20 +37,30 @@ def _bounded_read(path):
 def _entries(source):
     if source.is_dir():
         # Prefer diagnostics from sessions; direct image directories also work.
-        paths=sorted(p for p in source.rglob("*")
-                     if p.is_file() and p.suffix.lower() in IMAGE_SUFFIXES
-                     and ("diagnostics" in p.relative_to(source).parts or p.parent==source))
-        for path in paths:
+        paths=[]
+        for index, p in enumerate(source.rglob("*")):
+            if index >= MAX_ARCHIVE_MEMBERS:
+                raise ValueError("Превышен лимит количества файлов в папке replay.")
+            if (not p.is_symlink() and p.is_file() and p.suffix.lower() in IMAGE_SUFFIXES
+                    and (any(part in {"diagnostics", "frames"} for part in p.relative_to(source).parts) or p.parent==source)):
+                paths.append(p)
+                if len(paths) > MAX_REPLAY_IMAGES:
+                    raise ValueError("Превышен лимит количества кадров replay.")
+        for path in sorted(paths):
             meta=path.with_suffix(".json")
             old=_logged(_bounded_read(meta)) if meta.is_file() else {}
             yield str(path.relative_to(source)),_bounded_read(path),old
     elif source.suffix.lower()==".zip":
         # No extraction: archive paths are labels, never filesystem destinations.
+        if source.stat().st_size > MAX_REPLAY_BYTES:
+            raise ValueError("Превышен лимит размера ZIP.")
         with zipfile.ZipFile(source) as archive:
+            if len(archive.infolist()) > MAX_ARCHIVE_MEMBERS:
+                raise ValueError("Слишком много файлов в ZIP.")
             members={entry.filename:entry for entry in archive.infolist()}
             images=sorted(name for name,entry in members.items()
                           if not entry.is_dir() and PurePosixPath(name).suffix.lower() in IMAGE_SUFFIXES
-                          and ("diagnostics" in PurePosixPath(name).parts or len(PurePosixPath(name).parts)==1))
+                          and (any(part in {"diagnostics", "frames"} for part in PurePosixPath(name).parts) or len(PurePosixPath(name).parts)==1))
             for name in images:
                 meta=str(PurePosixPath(name).with_suffix(".json"))
                 entry=members[name]
@@ -70,7 +79,11 @@ def _entries(source):
 def replay(source,*,decoder=_decode):
     """Return one independent observation per saved frame with old/new results."""
     rows=[]
+    total_bytes=0
     for name,raw,old in _entries(Path(source)):
+        total_bytes += len(raw)
+        if len(rows) >= MAX_REPLAY_IMAGES or total_bytes > MAX_REPLAY_BYTES:
+            raise ValueError("Превышен лимит объёма или количества кадров replay.")
         frame=decoder(raw)
         scan=scan_layout(frame)
         rows.append({"file":name,"resolution":[int(frame.shape[1]),int(frame.shape[0])],

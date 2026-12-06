@@ -8,6 +8,7 @@ import subprocess
 import time
 from dataclasses import dataclass
 from pathlib import Path
+from typing import Callable
 
 GAME_PACKAGE = "com.supercell.clashroyale"
 
@@ -100,7 +101,8 @@ class AdbClient:
     def __init__(self, executable: str, *, serial: str | None = None, timeout: float = 10):
         self.executable = executable
         self.timeout = timeout
-        self.last_frame_started = None
+        self.last_frame_started: float | None = None
+        self.stop_check: Callable[[], None] | None = None
         # -d is ADB's physical USB selector; a TCP device or emulator must not
         # accidentally receive taps. Even when a serial is supplied, require
         # the same unique USB target and pin it for all subsequent commands.
@@ -115,8 +117,32 @@ class AdbClient:
 
     def _run(self, args: list[str]) -> bytes:
         try:
-            result = subprocess.run([self.executable, *args], stdout=subprocess.PIPE,
-                                    stderr=subprocess.PIPE, timeout=self.timeout, check=False)
+            if self.stop_check is None:
+                result = subprocess.run([self.executable, *args], stdout=subprocess.PIPE,
+                                        stderr=subprocess.PIPE, timeout=self.timeout, check=False)
+            else:
+                self.stop_check()
+                deadline = time.monotonic() + self.timeout
+                with subprocess.Popen([self.executable, *args], stdout=subprocess.PIPE,
+                                      stderr=subprocess.PIPE) as process:
+                    try:
+                        while True:
+                            self.stop_check()
+                            remaining = deadline - time.monotonic()
+                            if remaining <= 0:
+                                raise subprocess.TimeoutExpired(args, self.timeout)
+                            try:
+                                stdout, stderr = process.communicate(timeout=min(.1, remaining))
+                                self.stop_check()
+                                result = subprocess.CompletedProcess(args, process.returncode, stdout, stderr)
+                                break
+                            except subprocess.TimeoutExpired:
+                                if time.monotonic() >= deadline:
+                                    raise
+                    except BaseException:
+                        process.kill()
+                        process.communicate()
+                        raise
         except (OSError, subprocess.TimeoutExpired) as exc:
             raise AdbError(f"Ошибка ADB: {exc}") from exc
         if result.returncode:
@@ -151,14 +177,14 @@ class AdbClient:
                            f"статус: {info.status}, источник: {info.source}). Команды заблокированы.")
 
     def screenshot(self):
-        import cv2
-        import numpy as np
+        from .images import decode_image
         raw = self.command("exec-out", "screencap", "-p")
         if not raw.startswith(b"\x89PNG\r\n\x1a\n"):
             raise AdbError("Телефон не вернул PNG-снимок.")
-        frame = cv2.imdecode(np.frombuffer(raw, np.uint8), cv2.IMREAD_COLOR)
-        if frame is None or frame.ndim != 3 or frame.shape[2] != 3:
-            raise AdbError("Невозможно декодировать снимок телефона.")
+        try:
+            frame = decode_image(raw)
+        except ValueError as exc:
+            raise AdbError(str(exc)) from exc
         return frame
 
     def capture_game(self):
@@ -173,8 +199,12 @@ class AdbClient:
         self.last_frame_started = started
         return frame
 
-    def tap(self, x: int, y: int, *, width: int, height: int) -> None:
+    def tap(self, x: int, y: int, *, width: int, height: int, valid_until: float | None = None) -> None:
         if not (type(x) is int and type(y) is int and 0 <= x < width and 0 <= y < height):
             raise AdbError("Координаты касания за пределами кадра.")
         self.require_game()
+        if self.stop_check is not None:
+            self.stop_check()
+        if valid_until is not None and time.monotonic() > valid_until:
+            raise AdbError("Кадр устарел во время проверки активного окна.")
         self.command("shell", "input", "tap", str(x), str(y))

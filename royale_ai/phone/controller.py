@@ -149,13 +149,21 @@ class Controller:
         # Second tap is only attempted after a fresh foreground check inside
         # adb.tap. No automatic retry if either ADB command fails.
         try:
-            adb.tap(*move.select,width=w,height=h)
+            adb.tap(*move.select,width=w,height=h,valid_until=acquired+max_age)
             sleep(.12)
             selected_frame,acquired=self._capture(adb)
-            if (self.clock()-acquired > max_age or
+            selected_scene = vision.analyse(selected_frame)
+            if (self.clock()-acquired > max_age or not selected_scene.battle or
+                    len(selected_scene.slots) != 4 or selected_scene.elixir is None or
+                    not all(slot.visible for slot in selected_scene.slots) or
+                    (self.profile.automatic and selected_scene.elixir != 10) or
+                    (not self.profile.automatic and
+                     (selected_scene.slots[move.slot].card is None or
+                      selected_scene.slots[move.slot].card.name != move.card)) or
+                    (move.cost is not None and selected_scene.elixir < move.cost) or
                     min(vision.anchor_scores(selected_frame)) < self.profile.anchor_threshold):
                 raise RuntimeError("Интерфейс боя изменился после выбора карты; размещение заблокировано.")
-            adb.tap(*move.deploy,width=w,height=h)
+            adb.tap(*move.deploy,width=w,height=h,valid_until=acquired+max_age)
         except BaseException:
             self.stopped = True
             raise
