@@ -107,8 +107,8 @@ class BundleTest(unittest.TestCase):
             dest = root/'other machine'/'new run'
             self.assertEqual(restore_bundle(bundle, dest)['state_digest'], old['state_digest'])
             restored = load_snapshot(dest/'environment_factory_config.json')
-            self.assertEqual(Path(restored.save_dir), dest)
-            self.assertEqual(Path(restored.curated_decks), dest/'research/decks.json')
+            self.assertTrue(Path(restored.save_dir).samefile(dest))
+            self.assertTrue(Path(restored.curated_decks).samefile(dest/'research/decks.json'))
             self.assertFalse((dest/'bundle.json').exists())
             with self.assertRaisesRegex(RunError,'exists'):
                 restore_bundle(bundle, dest)
