@@ -172,6 +172,10 @@ def _league(path):
     for result in report["results"]:
         key = (result["mode"], result["opponent"], json.dumps(result["opponent_fingerprint"], sort_keys=True))
         score = result["evaluation"]["a_score"]
+        if key[0] == "grouped":
+            from .decoders import GROUPED_REVISION
+            if report.get("decoder_revision") != GROUPED_REVISION:
+                raise RunError("Unknown grouped decoder revision")
         pairs = result["pairs"]
         if ([p["seed"] for p in pairs] != report["seeds"] or any(
                 not isinstance(p["a_deck"], str) or not isinstance(p["b_deck"], str) or
@@ -185,18 +189,23 @@ def _league(path):
         ci = [round(max(0., score - delta), 6), round(min(1., score + delta), 6)]
         if "a_score_ci95_bounded_pairs" in result["evaluation"] and result["evaluation"]["a_score_ci95_bounded_pairs"] != ci:
             raise RunError("Invalid bounded interval")
-        if (key in matchups or key[0] not in ("argmax", "stochastic") or
+        if (key in matchups or key[0] not in ("argmax", "stochastic", "grouped") or
                 result["evaluation"]["games"] != 2 * len(report["seeds"]) or
                 type(score) not in (int, float) or not 0 <= score <= 1 or not isinstance(ci, list) or
                 len(ci) != 2 or not all(type(v) in (int, float) and math.isfinite(v) for v in ci) or
                 not 0 <= ci[0] <= score <= ci[1] <= 1):
             raise RunError("Malformed or duplicate league matchup")
         matchups[key] = {"mode": key[0], "opponent": key[1], "score": score, "ci95": ci,
-                         "deck_pairs": [[p["a_deck"], p["b_deck"]] for p in pairs]}
+                         "deck_pairs": [[p["a_deck"], p["b_deck"]] for p in pairs],
+                         "pair_scores": [sum(p["a_scores"])/2 for p in pairs]}
     if not isinstance(report.get("runtime"), dict) or not report["runtime"]:
         raise RunError("Missing runtime provenance")
     if not matchups:
         raise RunError("Empty league")
+    from .decoders import compare_decoders
+    derived = compare_decoders(report["results"], report["seeds"])
+    if "decoder_comparisons" in report and report["decoder_comparisons"] != derived:
+        raise RunError("Decoder comparison does not match pair traces")
     return report, matchups
 
 
@@ -211,13 +220,15 @@ def compare(a: Path, b: Path):
             raise RunError(f"Different evaluation design: {field}")
     if ma.keys() != mb.keys() or any(ma[k]["deck_pairs"] != mb[k]["deck_pairs"] for k in ma.keys() & mb.keys()):
         raise RunError("Different modes, opponents or frozen reference identities")
+    from .decoders import paired_delta
     return {"schema": 1, "a": ra["candidate_fingerprint"], "b": rb["candidate_fingerprint"],
             "seed_pairs": len(ra["seeds"]), "suite_sha256": ra["suite_sha256"],
             "environment_match": environment_field,
             "matchups": [{"mode": key[0], "opponent": key[1], "a": ma[key]["score"], "b": mb[key]["score"],
                           "delta": round(ma[key]["score"] - mb[key]["score"], 8),
-                          "a_ci95": ma[key]["ci95"], "b_ci95": mb[key]["ci95"]} for key in sorted(ma)],
-            "limitations": ["Descriptive deltas only; not a confidence interval of the difference.",
+                          "a_ci95": ma[key]["ci95"], "b_ci95": mb[key]["ci95"],
+                          **paired_delta(ma[key]["pair_scores"], mb[key]["pair_scores"])} for key in sorted(ma)],
+            "limitations": ["Paired deltas and bounded intervals use the seed pair as unit, not individual games.",
                             "Training progress is not evidence of strength."]}
 
 
@@ -236,7 +247,8 @@ def report_catalogue(roots):
                         reports.append({"id": f"{i+1}:{(path/name).relative_to(root).as_posix()}",
                                         "kind": "league", "seed_pairs": len(record["seeds"]),
                                         "actor_sha256": record["candidate_fingerprint"]["actor.safetensors"],
-                                        "matchups": list(matchups.values())})
+                                        "matchups": list(matchups.values()),
+                                        "decoder_comparisons": record.get("decoder_comparisons", [])})
                 except (OSError, ValueError, KeyError, TypeError, RunError, AttributeError):
                     continue
     return reports
@@ -272,6 +284,14 @@ th{background:#25354b}small{color:#b0c1db}p{max-width:85ch}</style><h1>Royale AI
     html += "<p>" + escape(f"Эксперименты: {len(data['experiments'])} · Независимые отчёты: {len(data['reports'])}") + "</p>"
     html += "<h2>Эксперименты и сохранения</h2>" + table(["ID", "Тип", "Запуск", "Checkpoint", "Шаги среды", "Проверка", "Метрики", "История"], rows)
     html += "<h2>Независимая лига</h2>" + table(["Отчёт", "Actor SHA", "Seed-пары", "Режим", "Противник", "Score", "CI95"], evaluations)
+    decoder_rows = []
+    for report in data["reports"]:
+        for entry in report["decoder_comparisons"]:
+            decoder_rows.append("<tr>" + "".join(cell(v) for v in (report["id"], entry["opponent"],
+                entry["reference_mode"], entry["seed_pairs"], entry["delta_score"],
+                entry["delta_ci95_bounded_pairs"], entry["direction_supported"])) + "</tr>")
+    html += "<h2>Парное сравнение grouped</h2>" + table(["Отчёт", "Противник", "Режим сравнения",
+        "Seed-пары", "Δ score", "CI95 разности", "Поддержанное направление"], decoder_rows)
     html += "<p><small>Сравнение допускается только при одинаковом дизайне оценки; используйте lab compare. Без доступа к телефону.</small></p></html>"
     output.parent.mkdir(parents=True, exist_ok=True)
     temp = output.with_name("." + output.name + "." + uuid4().hex)

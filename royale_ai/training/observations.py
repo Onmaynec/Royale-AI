@@ -197,7 +197,8 @@ def summarize(data):
 
 def evaluate(path: Path, candidate: Path, config: Path, *, mode="argmax", seed=0):
     from .research import _prepare, DistributionTrace
-    if mode not in ("argmax", "stochastic") or type(seed) is not int or not 0 <= seed < 2**32:
+    from .decoders import GROUPED_REVISION
+    if mode not in ("argmax", "stochastic", "grouped") or type(seed) is not int or not 0 <= seed < 2**32:
         raise ValueError("Invalid decoder or seed")
     if any(version(pkg) != expected for pkg, expected in RUNTIME.items()):
         raise RunError("Evaluation requires the pinned research runtime")
@@ -209,7 +210,7 @@ def evaluate(path: Path, candidate: Path, config: Path, *, mode="argmax", seed=0
         trace = DistributionTrace()
         player = actor.player(mode, seed, trace)
         actions = [player(obs) for obs in frames]
-        return {**summarize(data), "candidate_fingerprint": fp, "mode": mode, "decoder_seed": seed,
+        return {**summarize(data), "candidate_fingerprint": fp, "mode": mode, "decoder_revision": GROUPED_REVISION if mode == "grouped" else None, "decoder_seed": seed,
                 "legal_decisions": len(actions), "actions": actions,
                 "recorded_action_matches": sum(a == f["recorded_action"] for a, f in zip(actions, data["frames"])),
                 "distribution": trace.snapshot(),

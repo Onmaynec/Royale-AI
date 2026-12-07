@@ -80,7 +80,7 @@ def build_parser() -> argparse.ArgumentParser:
     league.add_argument("--reference", type=Path, action="append", default=[])
     league.add_argument("--factory-config", type=Path, required=True)
     league.add_argument("--suite", type=Path, default=Path("configs/evaluation.json"))
-    league.add_argument("--mode", choices=["argmax", "stochastic", "both"], default="both")
+    league.add_argument("--mode", choices=["argmax", "stochastic", "grouped", "both", "all"], default="both")
     league.add_argument("--output", type=Path, required=True)
     ablation = sub.add_parser("ablation", help="Однофакторный эксперимент PPO с новыми запусками")
     ablation.add_argument("--config", type=Path, required=True)
@@ -136,7 +136,7 @@ def main() -> int:
         if args.command == "lab":
             from royale_ai.training.lab_cli import handle
             return handle(args)
-        if args.command in ("observations", "simulator-audit"):
+        if args.command in ("observations", "simulator-audit", "simulator-dynamic-audit"):
             from royale_ai.training.observations_cli import handle as handle_observations
             return handle_observations(args)
         if args.command == "phone":
@@ -236,7 +236,8 @@ def main() -> int:
             return 0
         if args.command == "league":
             from royale_ai.training.research import evaluate_league
-            modes = ("argmax", "stochastic") if args.mode == "both" else (args.mode,)
+            modes = (("argmax", "stochastic", "grouped") if args.mode == "all" else
+                     ("argmax", "stochastic") if args.mode == "both" else (args.mode,))
             result = evaluate_league(args.candidate, args.factory_config, args.suite,
                                      args.output, references=tuple(args.reference), modes=modes)
             print(json.dumps({**result, "results": [{k:v for k,v in x.items() if k != "pairs"}
