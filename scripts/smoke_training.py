@@ -72,8 +72,10 @@ def main():
         suite_file = root / "suite.json"
         suite_file.write_text(json.dumps(suite))
         league = evaluate_league(run, run / "environment_factory_config.json", suite_file,
-                                 root / "league.json", references=(restored,))
-        assert len(league["results"]) == 4
+                                 root / "league.json", references=(restored,), modes=("argmax", "stochastic", "grouped"))
+        assert len(league["results"]) == 6
+        assert len(league["decoder_comparisons"]) == 4
+        assert all(r["direction_supported"] is None for r in league["decoder_comparisons"])
         assert all(r["evaluation"]["games"] == 2 and r["distribution"]["calls"] > 0
                    and not r["evaluation"]["a_demonstrably_better"] for r in league["results"])
         # Real simulator capture + frozen policy reader. Neither modifies a checkpoint.
@@ -86,19 +88,24 @@ def main():
         second = root / "observations-repeat.json"
         assert capture(config, second, frames=16, seed=731)["sha256"] == captured["sha256"]
         data, frames = load_capture(stored)
-        for mode in ("argmax", "stochastic"):
+        for mode in ("argmax", "stochastic", "grouped"):
             decisions = replay(stored, run, config, mode=mode)
             assert decisions == replay(stored, run, config, mode=mode)
             assert decisions["legal_decisions"] == len(frames)
             assert all(frame["action_mask"][action] for frame, action in zip(frames, decisions["actions"]))
-            native = Learner.load_policy(str(run / "final_model"), greedy=(mode == "argmax"))
-            assert [native(frame) for frame in frames] == decisions["actions"]
+            if mode != "grouped":
+                native = Learner.load_policy(str(run / "final_model"), greedy=(mode == "argmax"))
+                assert [native(frame) for frame in frames] == decisions["actions"]
         audit_result = audit(cfg, ROOT / "configs/evaluation_decks.json")
         # Initial bar sensitivity is a known limitation, NOT a silently passed check.
         failed = [r for r in audit_result["checks"] if not r["pass"]]
         assert len(audit_result["checks"]) == 39
         assert len(failed) == 12 and all(r["name"].endswith("/hidden_elixir") and
                                         r["evidence"]["changed_vector_fields"] == ["enemy_elixir"] for r in failed)
+        from royale_ai.training.dynamic_audit import audit_dynamic
+        dynamic = audit_dynamic(cfg, ROOT / "configs/evaluation_decks.json", seeds=(42001,))
+        assert dynamic["passed"] and len(dynamic["scenarios"]) == 6
+        assert dynamic["total_matched_frames"] == 366 and dynamic["total_matched_placements"] == 18
         entries = catalogue([run, restored], verify=True)["experiments"]
         assert len(entries) == 2 and all(r["status"] == "ready" for r in entries)
         assert select([run, restored], "2:.")[1]["timesteps"] >= 384
@@ -107,7 +114,8 @@ def main():
         second = evaluate_league(restored, restored / "environment_factory_config.json", suite_file,
                                  root / "league_b.json", modes=("argmax",))
         assert first["evaluation_environment_sha256"] == second["evaluation_environment_sha256"]
-        assert len(compare(root / "league_a.json", root / "league_b.json")["matchups"]) == 1
+        comparison = compare(root / "league_a.json", root / "league_b.json")["matchups"]
+        assert len(comparison) == 1 and comparison[0]["delta_ci95_bounded_pairs"] == [-1., 1.]
         panel = dashboard([run, restored], [root], root / "lab.html")
         assert len(panel["reports"]) >= 3
         print("CPU integration smoke: OK")

@@ -20,6 +20,7 @@ from .decks import load_decks, DeckSpec, _StateMutator
 from .diagnostics import RunError
 from .run import run_lock
 from .artifacts import sha_file, atomic_json, load_snapshot
+from .decoders import MODES, GROUPED_REVISION, grouped_action, compare_decoders
 
 
 def policy_fingerprint(path: Path) -> dict:
@@ -74,6 +75,7 @@ class DistributionTrace:
                 'actual_wait_on_choice': self.actual_wait, 'choice_sums': dict(self.sums),
                 'greedy_wait_choice_fraction': self.greedy_wait / self.choice if self.choice else None,
                 'sample_wait_choice_fraction': self.sample_wait / self.choice if self.choice else None,
+                'actual_wait_choice_fraction': self.actual_wait / self.choice if self.choice else None,
                 'forced_wait_fraction': self.forced / self.calls if self.calls else None,
                 'choice_means': {k: v / self.choice if self.choice else None for k, v in self.sums.items()}}
 
@@ -103,7 +105,9 @@ class FrozenActor:
         from royalelearn.ladder.actors import EvalActors
         from royalelearn.learn.distribution import MaskedCategorical
         from royalelearn.learn.decode import decode_actions
-        resolver = EvalActors(self.spec, self.net, None, release_mode=mode)
+        if mode not in MODES:
+            raise RunError("Unknown decoder")
+        resolver = EvalActors(self.spec, self.net, None, release_mode="argmax" if mode == "grouped" else mode)
         # One independent history and PRNG per seat and per battle.
         history: list[dict[str, np.ndarray]] = []
         rng = np.random.default_rng(seed)
@@ -115,7 +119,12 @@ class FrozenActor:
                 draw = torch.tensor([float(rng.random())], dtype=torch.float32, device=batch.mask.device)
                 greedy = int(decode_actions(dist, 'argmax', draw, vector=batch.vector)[0].item())
                 sampled = int(decode_actions(dist, 'stochastic', draw, vector=batch.vector)[0].item())
-                actual = greedy if mode == 'argmax' else sampled
+                if mode == 'grouped':
+                    actual = grouped_action(logits[0].cpu().numpy(), batch.mask[0].cpu().numpy(),
+                                            hand_size=self.spec.hand_size,
+                                            tile_count=math.prod(self.spec.tiles))
+                else:
+                    actual = greedy if mode == 'argmax' else sampled
                 trace.observe(logits[0].cpu().numpy(), batch.mask[0].cpu().numpy(), greedy, sampled, actual)
             return actual
         return act
@@ -204,11 +213,12 @@ def evaluate_league(candidate: Path, config_path: Path, suite: Path, output: Pat
                     references: tuple[Path, ...] = (), modes=('argmax', 'stochastic')) -> dict:
     from royalegym import play_battle
     from .engine import make_training_env
+    from .observations import read_contract, contract
     cfg = load_snapshot(config_path)
     seeds, baselines, decks, deck_hash = load_suite(suite, Path(cfg.curated_decks), cfg.seed)
     if len(references) > 16:
         raise ValueError('At most 16 frozen references per league')
-    if not modes or any(m not in ('argmax', 'stochastic') for m in modes) or len(set(modes)) != len(modes):
+    if not modes or any(m not in MODES for m in modes) or len(set(modes)) != len(modes):
         raise ValueError('Unknown or repeated decoder')
     output = Path(output).resolve()
     suite_hash = sha_file(suite)
@@ -217,6 +227,7 @@ def evaluate_league(candidate: Path, config_path: Path, suite: Path, output: Pat
     # learner hyperparameters. Held-out deck identities are bound separately.
     probe = make_training_env(cfg, state_mutator=FixedDecks(decks[0], decks[1]))
     try:
+        live_contract = read_contract(probe)
         probe.reset(seed=seeds[0])
         environment = probe.config()
         environment.pop("state_mutator", None)
@@ -229,12 +240,14 @@ def evaluate_league(candidate: Path, config_path: Path, suite: Path, output: Pat
             raise RunError('League output exists; choose a new report')
         scratch = Path(tmp)
         actor, fingerprint, candidate_run = _prepare(candidate, config_path, scratch, 'candidate')
+        if contract(actor.spec) != live_contract:
+            raise RunError("Candidate observation contract differs from evaluation environment")
         _check_training_separation(candidate_run, seeds, decks)
         opponents = [(name, name, None) for name in baselines]
         for i, reference in enumerate(references):
             ref, digest, ref_run = _prepare(reference, config_path, scratch, f'reference-{i}')
             _check_training_separation(ref_run, seeds, decks)
-            if ref.spec != actor.spec:
+            if contract(ref.spec) != live_contract:
                 raise RunError('Frozen actors have different observation/action specs')
             if digest == fingerprint or any(digest == item[2] for item in opponents):
                 raise RunError('Duplicate frozen policy')
@@ -292,11 +305,13 @@ def evaluate_league(candidate: Path, config_path: Path, suite: Path, output: Pat
                   'factory_config_sha256': config_hash, 'evaluation_environment_sha256': environment_hash,
                   'heldout_decks_sha256': deck_hash,
                   'seeds': seeds, 'runtime': {p: version(p) for p in ('royalegym','royalelearn','royalesim','torch')},
-                  'results': reports, 'elapsed_seconds': time.perf_counter() - begin,
+                  'results': reports, 'decoder_revision': GROUPED_REVISION if 'grouped' in modes else None,
+                  'decoder_comparisons': compare_decoders(reports, seeds), 'elapsed_seconds': time.perf_counter() - begin,
                   'limitations': ['Offline simulator only; curated combinations are isolated, but random training may have sampled them.',
                                   'Fewer than 20 independent seed pairs is an exploratory sample, not a strength claim.',
-                                  'Both decoders are compared on each observed distribution; only the selected decoder affects the trajectory. Choice means exclude forced NOOPs.',
+                                  'Native argmax/stochastic are traced on each observed distribution; only the selected decoder affects the trajectory. Choice means exclude forced NOOPs. Grouped is experimental and favors larger action groups.',
                                   'Reference frozen actors always use stochastic decoding.',
-                                  'Intervals are per matchup and not corrected for multiple comparisons; external exports may lack training provenance.']}
+                                  'Intervals are per matchup and not corrected for multiple comparisons; external exports may lack training provenance.',
+                                  'Paired decoder deltas use both seats per seed; different decoders change the trajectory. No improvement claim without supported intervals.']}
         atomic_json(output, report)
         return report

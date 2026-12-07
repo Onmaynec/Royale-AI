@@ -1,0 +1,19 @@
+{
+  "schema": 1,
+  "heldout_decks": "evaluation_decks.json",
+  "seeds": [
+    12218748,
+    19884615,
+    12760852,
+    10169121,
+    17580858,
+    15009999,
+    14989226,
+    10401938
+  ],
+  "opponents": [
+    "random",
+    "defend",
+    "push"
+  ]
+}

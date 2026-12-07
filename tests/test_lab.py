@@ -183,6 +183,27 @@ class LabTest(unittest.TestCase):
             with self.assertRaisesRegex(RunError, "Different evaluation design"):
                 lab.compare(a, b)
 
+    def test_grouped_revision_and_summary_verified(self):
+        from royale_ai.training.decoders import GROUPED_REVISION, compare_decoders
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            p = root / "league.json"
+            record = league_report(.5)
+            item = copy.deepcopy(record["results"][0])
+            item["mode"] = "grouped"
+            record["results"].append(item)
+            dump(p, record)
+            with self.assertRaisesRegex(RunError, "revision"):
+                lab._league(p)
+            record["decoder_revision"] = GROUPED_REVISION
+            record["decoder_comparisons"] = compare_decoders(record["results"], record["seeds"])
+            dump(p, record)
+            self.assertEqual(len(lab.report_catalogue([root])), 1)
+            record["decoder_comparisons"][0]["delta_score"] = 1.
+            dump(p, record)
+            with self.assertRaisesRegex(RunError, "pair traces"):
+                lab._league(p)
+
     def test_malformed_score_and_pair_assignments(self):
         with tempfile.TemporaryDirectory() as d:
             a, b = Path(d)/"a.json", Path(d)/"b.json"

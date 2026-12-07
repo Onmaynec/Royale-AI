@@ -1,0 +1,21 @@
+{
+  "random_deck_fraction": 0.65,
+  "n_envs": 2,
+  "opponent": "random",
+  "device": "cpu",
+  "trunk_channels": 16,
+  "trunk_blocks": 1,
+  "steps_per_update": 512,
+  "ppo_minibatch_size": 128,
+  "ppo_epochs": 2,
+  "policy_lr": 0.0002,
+  "critic_lr": 0.0002,
+  "ppo_ent_coef": 0.01,
+  "checkpoint_every": 2048,
+  "timestep_limit": 4096,
+  "decision_ms": 500,
+  "save_dir": "runs/decoder_study_v010",
+  "curated_decks": "configs/decks.json",
+  "seed": 521,
+  "viewer": false
+}

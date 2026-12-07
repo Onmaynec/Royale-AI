@@ -30,7 +30,7 @@ jobs:
       - run: python -m pip install -r requirements.txt
       - run: python -m pip install ruff mypy
       - run: python -m ruff check royale_ai scripts tests main.py
-      - run: python -m mypy royale_ai/training/config.py royale_ai/training/artifacts.py royale_ai/training/research.py royale_ai/training/ablation.py royale_ai/training/lab.py royale_ai/training/observations.py royale_ai/training/simulator_audit.py royale_ai/training/lab_cli.py royale_ai/training/observations_cli.py royale_ai/schema.py royale_ai/policy.py royale_ai/phone/session.py
+      - run: python -m mypy royale_ai/training/config.py royale_ai/training/artifacts.py royale_ai/training/research.py royale_ai/training/ablation.py royale_ai/training/lab.py royale_ai/training/observations.py royale_ai/training/simulator_audit.py royale_ai/training/lab_cli.py royale_ai/training/observations_cli.py royale_ai/training/decoders.py royale_ai/training/dynamic_audit.py royale_ai/schema.py royale_ai/policy.py royale_ai/phone/session.py
       - run: python -m compileall -q royale_ai main.py scripts tests
       - run: python scripts/check_version.py
       - run: python -m unittest discover -s tests -v

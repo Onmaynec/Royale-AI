@@ -1,0 +1,422 @@
+{
+  "schema": 1,
+  "tool": "simulator_dynamic_audit",
+  "runtime": {
+    "royalegym": "0.1.35",
+    "royalesim": "0.1.67",
+    "royalelearn": "0.5.27"
+  },
+  "seeds": [
+    42001,
+    42017
+  ],
+  "steps": 60,
+  "max_plays": 3,
+  "passed": true,
+  "scenarios": [
+    {
+      "seed": 42001,
+      "blue_deck": "holdout_control",
+      "red_deck": "holdout_pressure",
+      "changed_seat": "blue",
+      "observer": "red",
+      "initial_control": true,
+      "positive_control": true,
+      "public_matched_frames": 61,
+      "attempted_placements": 3,
+      "matched_successful_placements": 3,
+      "deployments": [
+        {
+          "tick": 90,
+          "action": 7,
+          "status": "matched_success"
+        },
+        {
+          "tick": 100,
+          "action": 1,
+          "status": "matched_success"
+        },
+        {
+          "tick": 120,
+          "action": 1159,
+          "status": "matched_success"
+        }
+      ],
+      "first_observation_difference": null,
+      "first_public_difference_tick": null,
+      "contract_sha256": "c6c63f3aa40ab69419f29798a073882657e3cb7a9e53c61cd611b8412fd9c98d",
+      "passed": true
+    },
+    {
+      "seed": 42001,
+      "blue_deck": "holdout_control",
+      "red_deck": "holdout_pressure",
+      "changed_seat": "red",
+      "observer": "blue",
+      "initial_control": true,
+      "positive_control": true,
+      "public_matched_frames": 61,
+      "attempted_placements": 3,
+      "matched_successful_placements": 3,
+      "deployments": [
+        {
+          "tick": 90,
+          "action": 7,
+          "status": "matched_success"
+        },
+        {
+          "tick": 100,
+          "action": 583,
+          "status": "matched_success"
+        },
+        {
+          "tick": 230,
+          "action": 1735,
+          "status": "matched_success"
+        }
+      ],
+      "first_observation_difference": null,
+      "first_public_difference_tick": null,
+      "contract_sha256": "c6c63f3aa40ab69419f29798a073882657e3cb7a9e53c61cd611b8412fd9c98d",
+      "passed": true
+    },
+    {
+      "seed": 42001,
+      "blue_deck": "holdout_pressure",
+      "red_deck": "holdout_mixed",
+      "changed_seat": "blue",
+      "observer": "red",
+      "initial_control": true,
+      "positive_control": true,
+      "public_matched_frames": 61,
+      "attempted_placements": 3,
+      "matched_successful_placements": 3,
+      "deployments": [
+        {
+          "tick": 90,
+          "action": 7,
+          "status": "matched_success"
+        },
+        {
+          "tick": 100,
+          "action": 583,
+          "status": "matched_success"
+        },
+        {
+          "tick": 230,
+          "action": 1735,
+          "status": "matched_success"
+        }
+      ],
+      "first_observation_difference": null,
+      "first_public_difference_tick": null,
+      "contract_sha256": "c6c63f3aa40ab69419f29798a073882657e3cb7a9e53c61cd611b8412fd9c98d",
+      "passed": true
+    },
+    {
+      "seed": 42001,
+      "blue_deck": "holdout_pressure",
+      "red_deck": "holdout_mixed",
+      "changed_seat": "red",
+      "observer": "blue",
+      "initial_control": true,
+      "positive_control": true,
+      "public_matched_frames": 61,
+      "attempted_placements": 3,
+      "matched_successful_placements": 3,
+      "deployments": [
+        {
+          "tick": 90,
+          "action": 7,
+          "status": "matched_success"
+        },
+        {
+          "tick": 100,
+          "action": 583,
+          "status": "matched_success"
+        },
+        {
+          "tick": 120,
+          "action": 1159,
+          "status": "matched_success"
+        }
+      ],
+      "first_observation_difference": null,
+      "first_public_difference_tick": null,
+      "contract_sha256": "c6c63f3aa40ab69419f29798a073882657e3cb7a9e53c61cd611b8412fd9c98d",
+      "passed": true
+    },
+    {
+      "seed": 42001,
+      "blue_deck": "holdout_mixed",
+      "red_deck": "holdout_control",
+      "changed_seat": "blue",
+      "observer": "red",
+      "initial_control": true,
+      "positive_control": true,
+      "public_matched_frames": 61,
+      "attempted_placements": 3,
+      "matched_successful_placements": 3,
+      "deployments": [
+        {
+          "tick": 90,
+          "action": 7,
+          "status": "matched_success"
+        },
+        {
+          "tick": 100,
+          "action": 583,
+          "status": "matched_success"
+        },
+        {
+          "tick": 120,
+          "action": 1159,
+          "status": "matched_success"
+        }
+      ],
+      "first_observation_difference": null,
+      "first_public_difference_tick": null,
+      "contract_sha256": "c6c63f3aa40ab69419f29798a073882657e3cb7a9e53c61cd611b8412fd9c98d",
+      "passed": true
+    },
+    {
+      "seed": 42001,
+      "blue_deck": "holdout_mixed",
+      "red_deck": "holdout_control",
+      "changed_seat": "red",
+      "observer": "blue",
+      "initial_control": true,
+      "positive_control": true,
+      "public_matched_frames": 61,
+      "attempted_placements": 3,
+      "matched_successful_placements": 3,
+      "deployments": [
+        {
+          "tick": 90,
+          "action": 7,
+          "status": "matched_success"
+        },
+        {
+          "tick": 100,
+          "action": 1,
+          "status": "matched_success"
+        },
+        {
+          "tick": 120,
+          "action": 1159,
+          "status": "matched_success"
+        }
+      ],
+      "first_observation_difference": null,
+      "first_public_difference_tick": null,
+      "contract_sha256": "c6c63f3aa40ab69419f29798a073882657e3cb7a9e53c61cd611b8412fd9c98d",
+      "passed": true
+    },
+    {
+      "seed": 42017,
+      "blue_deck": "holdout_control",
+      "red_deck": "holdout_pressure",
+      "changed_seat": "blue",
+      "observer": "red",
+      "initial_control": true,
+      "positive_control": true,
+      "public_matched_frames": 61,
+      "attempted_placements": 3,
+      "matched_successful_placements": 3,
+      "deployments": [
+        {
+          "tick": 90,
+          "action": 7,
+          "status": "matched_success"
+        },
+        {
+          "tick": 100,
+          "action": 1,
+          "status": "matched_success"
+        },
+        {
+          "tick": 120,
+          "action": 1159,
+          "status": "matched_success"
+        }
+      ],
+      "first_observation_difference": null,
+      "first_public_difference_tick": null,
+      "contract_sha256": "c6c63f3aa40ab69419f29798a073882657e3cb7a9e53c61cd611b8412fd9c98d",
+      "passed": true
+    },
+    {
+      "seed": 42017,
+      "blue_deck": "holdout_control",
+      "red_deck": "holdout_pressure",
+      "changed_seat": "red",
+      "observer": "blue",
+      "initial_control": true,
+      "positive_control": true,
+      "public_matched_frames": 61,
+      "attempted_placements": 3,
+      "matched_successful_placements": 3,
+      "deployments": [
+        {
+          "tick": 90,
+          "action": 7,
+          "status": "matched_success"
+        },
+        {
+          "tick": 100,
+          "action": 583,
+          "status": "matched_success"
+        },
+        {
+          "tick": 230,
+          "action": 1735,
+          "status": "matched_success"
+        }
+      ],
+      "first_observation_difference": null,
+      "first_public_difference_tick": null,
+      "contract_sha256": "c6c63f3aa40ab69419f29798a073882657e3cb7a9e53c61cd611b8412fd9c98d",
+      "passed": true
+    },
+    {
+      "seed": 42017,
+      "blue_deck": "holdout_pressure",
+      "red_deck": "holdout_mixed",
+      "changed_seat": "blue",
+      "observer": "red",
+      "initial_control": true,
+      "positive_control": true,
+      "public_matched_frames": 61,
+      "attempted_placements": 3,
+      "matched_successful_placements": 3,
+      "deployments": [
+        {
+          "tick": 90,
+          "action": 7,
+          "status": "matched_success"
+        },
+        {
+          "tick": 100,
+          "action": 583,
+          "status": "matched_success"
+        },
+        {
+          "tick": 230,
+          "action": 1735,
+          "status": "matched_success"
+        }
+      ],
+      "first_observation_difference": null,
+      "first_public_difference_tick": null,
+      "contract_sha256": "c6c63f3aa40ab69419f29798a073882657e3cb7a9e53c61cd611b8412fd9c98d",
+      "passed": true
+    },
+    {
+      "seed": 42017,
+      "blue_deck": "holdout_pressure",
+      "red_deck": "holdout_mixed",
+      "changed_seat": "red",
+      "observer": "blue",
+      "initial_control": true,
+      "positive_control": true,
+      "public_matched_frames": 61,
+      "attempted_placements": 3,
+      "matched_successful_placements": 3,
+      "deployments": [
+        {
+          "tick": 90,
+          "action": 7,
+          "status": "matched_success"
+        },
+        {
+          "tick": 100,
+          "action": 583,
+          "status": "matched_success"
+        },
+        {
+          "tick": 120,
+          "action": 1159,
+          "status": "matched_success"
+        }
+      ],
+      "first_observation_difference": null,
+      "first_public_difference_tick": null,
+      "contract_sha256": "c6c63f3aa40ab69419f29798a073882657e3cb7a9e53c61cd611b8412fd9c98d",
+      "passed": true
+    },
+    {
+      "seed": 42017,
+      "blue_deck": "holdout_mixed",
+      "red_deck": "holdout_control",
+      "changed_seat": "blue",
+      "observer": "red",
+      "initial_control": true,
+      "positive_control": true,
+      "public_matched_frames": 61,
+      "attempted_placements": 3,
+      "matched_successful_placements": 3,
+      "deployments": [
+        {
+          "tick": 90,
+          "action": 7,
+          "status": "matched_success"
+        },
+        {
+          "tick": 100,
+          "action": 583,
+          "status": "matched_success"
+        },
+        {
+          "tick": 120,
+          "action": 1159,
+          "status": "matched_success"
+        }
+      ],
+      "first_observation_difference": null,
+      "first_public_difference_tick": null,
+      "contract_sha256": "c6c63f3aa40ab69419f29798a073882657e3cb7a9e53c61cd611b8412fd9c98d",
+      "passed": true
+    },
+    {
+      "seed": 42017,
+      "blue_deck": "holdout_mixed",
+      "red_deck": "holdout_control",
+      "changed_seat": "red",
+      "observer": "blue",
+      "initial_control": true,
+      "positive_control": true,
+      "public_matched_frames": 61,
+      "attempted_placements": 3,
+      "matched_successful_placements": 3,
+      "deployments": [
+        {
+          "tick": 90,
+          "action": 7,
+          "status": "matched_success"
+        },
+        {
+          "tick": 100,
+          "action": 1,
+          "status": "matched_success"
+        },
+        {
+          "tick": 120,
+          "action": 1159,
+          "status": "matched_success"
+        }
+      ],
+      "first_observation_difference": null,
+      "first_public_difference_tick": null,
+      "contract_sha256": "c6c63f3aa40ab69419f29798a073882657e3cb7a9e53c61cd611b8412fd9c98d",
+      "passed": true
+    }
+  ],
+  "total_matched_frames": 732,
+  "total_matched_placements": 36,
+  "limitations": [
+    "Only hidden tail permutations with equal opening hands, next card and initial elixir.",
+    "Fixture uses private hand identity only to select identical public actions; never exposes it to the policy.",
+    "Strict matched transitions, not a proof of all hidden fields or external game fidelity.",
+    "Held-out curated deck sets are distinct; random training can still have sampled them."
+  ]
+}

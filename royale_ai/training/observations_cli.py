@@ -25,7 +25,7 @@ def register(sub):
     evaluate.add_argument("--capture", type=Path, required=True)
     evaluate.add_argument("--candidate", type=Path, required=True)
     evaluate.add_argument("--factory-config", type=Path, required=True)
-    evaluate.add_argument("--mode", choices=("argmax", "stochastic"), default="argmax")
+    evaluate.add_argument("--mode", choices=("argmax", "stochastic", "grouped"), default="argmax")
     evaluate.add_argument("--seed", type=int, default=0)
     evaluate.add_argument("--output", type=Path)
     gap = actions.add_parser("vision-gap")
@@ -37,16 +37,29 @@ def register(sub):
     audit.add_argument("--heldout", type=Path, default=Path("configs/evaluation_decks.json"))
     audit.add_argument("--seed", type=int, default=42001)
     audit.add_argument("--output", type=Path, required=True)
+    dynamic = sub.add_parser("simulator-dynamic-audit", help="Парные динамические тесты скрытой очереди")
+    source = dynamic.add_mutually_exclusive_group()
+    source.add_argument("--config", type=Path, default=Path("configs/train.json"))
+    source.add_argument("--factory-config", type=Path)
+    dynamic.add_argument("--heldout", type=Path, default=Path("configs/evaluation_decks.json"))
+    dynamic.add_argument("--seeds", type=int, nargs="+", default=[42001, 42017])
+    dynamic.add_argument("--steps", type=int, default=60)
+    dynamic.add_argument("--max-plays", type=int, default=3)
+    dynamic.add_argument("--output", type=Path, required=True)
 
 
 def handle(args):
     from . import observations as obs
-    if args.command == "simulator-audit":
-        from .simulator_audit import audit
+    if args.command in ("simulator-audit", "simulator-dynamic-audit"):
         if args.output.exists():
             raise ValueError("Choose a new report path")
-        result = audit(load_snapshot(args.factory_config) if args.factory_config else TrainingConfig.load(args.config),
-                       args.heldout, seed=args.seed)
+        cfg = load_snapshot(args.factory_config) if args.factory_config else TrainingConfig.load(args.config)
+        if args.command == "simulator-dynamic-audit":
+            from .dynamic_audit import audit_dynamic
+            result = audit_dynamic(cfg, args.heldout, seeds=args.seeds, steps=args.steps, max_plays=args.max_plays)
+        else:
+            from .simulator_audit import audit
+            result = audit(cfg, args.heldout, seed=args.seed)
         atomic_json(args.output, result)
         code = 0 if result["passed"] else 1
     else:
